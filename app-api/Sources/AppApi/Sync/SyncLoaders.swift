@@ -138,10 +138,10 @@ public extension DeletionsLoader {
 
 // MARK: - Search loaders (unauthenticated — Reader app)
 //
-// One-shot loaders: call `.load(from: query)` with the search query, get results back.
-// No pagination — search endpoints return an unpaginated array.
+// Call `.load(from: query)` with the search query. Results are cursor-paginated pages, so pass
+// the previous page's `nextCursor` back in the query to load more.
 
-public typealias PostSearchLoader      = RequestLoader<PostSearchQuery, PageResult<PostResponse>>
+public typealias PostSearchLoader      = RequestLoader<PostsQuery, PageResult<PostResponse>>
 public typealias CatalogueSearchLoader = RequestLoader<CatalogueSearchQuery, CatalogueSearchResponse>
 
 public extension PostSearchLoader {
