@@ -160,6 +160,8 @@ main article p {
 main article sup {
     line-height: 0;
     font-size: 1.3rem;
+    /* Keeps the marker off the cited word, which matters most after italic text leaning right. */
+    margin-inline-start: 0.2em;
 }
 
 main article p span.reference {

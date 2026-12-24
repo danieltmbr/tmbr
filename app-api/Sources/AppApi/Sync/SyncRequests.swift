@@ -62,11 +62,11 @@ public extension Request where Self == DeletionsRequest {
 
 // MARK: - Search requests
 //
-// Unpaginated one-shot requests — send the search query, get a complete result array back.
 // Each uses `.query(baseURL:path:)` so the `Input` struct is URL-encoded into query parameters
-// via `QueryItemEncoder`.
+// via `QueryItemEncoder`. Post search shares `GET /api/posts` with browsing: `PostsQuery` adds
+// an optional `term` on top of the usual `since`/`cursor`/`limit`, and the result is paginated.
 
-public typealias PostSearchRequest = BasicRequest<PostSearchQuery, PageResult<PostResponse>>
+public typealias PostSearchRequest = BasicRequest<PostsQuery, PageResult<PostResponse>>
 public extension Request where Self == PostSearchRequest {
     static func postSearch(baseURL: URL) -> Self { .query(baseURL: baseURL, path: "api/posts") }
 }

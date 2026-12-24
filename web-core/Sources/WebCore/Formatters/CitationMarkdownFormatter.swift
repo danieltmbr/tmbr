@@ -41,9 +41,7 @@ public struct CitationMarkdownFormatter: Sendable {
         let spans = CiteSpanCollector.collect(in: document, source: markdown)
 
         guard !spans.isEmpty else {
-            var walker = HTMLFormatter()
-            walker.visit(document)
-            return walker.result
+            return html(of: document)
         }
 
         // Phase 2: assign sequential numbers via CitationCollector.
@@ -56,18 +54,22 @@ public struct CitationMarkdownFormatter: Sendable {
         switch placement {
         case .endOfDocument:
             let rewritten = rewriteForEndOfDocument(markdown, spans: spans, citations: citations)
-            var walker = HTMLFormatter()
-            walker.visit(Document(parsing: rewritten))
-            var html = walker.result
-            html += referencesHTML(citations: citationCollector.references)
-            return html
+            return html(of: Document(parsing: rewritten))
+                + referencesHTML(citations: citationCollector.references)
 
         case .inline:
             let rewritten = rewriteForInline(markdown, spans: spans)
-            var walker = HTMLFormatter()
-            walker.visit(Document(parsing: rewritten))
-            return walker.result
+            return html(of: Document(parsing: rewritten))
         }
+    }
+
+    /// Renders the document to HTML for a `white-space: pre-wrap` paragraph. `HTMLFormatter`
+    /// follows every `<br />` with a newline; under `pre-wrap` that newline is a second line
+    /// break, so it is dropped here.
+    private func html(of document: Document) -> String {
+        var walker = HTMLFormatter()
+        walker.visit(document)
+        return walker.result.replacingOccurrences(of: "<br />\n", with: "<br />")
     }
 }
 
@@ -76,8 +78,10 @@ public struct CitationMarkdownFormatter: Sendable {
 private extension CitationMarkdownFormatter {
 
     /// Replaces each cite span with a sup-marker InlineAttributes node (same format as the
-    /// legacy hand-authored markup so existing CSS classes apply unchanged). Processes in
-    /// reverse document order so earlier source positions stay valid after each replacement.
+    /// legacy hand-authored markup so existing CSS classes apply unchanged). A span that sits on
+    /// its own line is pulled up onto the previous line so the marker follows the cited word
+    /// (see `String.rangeAttachingCitation(at:)`). Processes in reverse document order so
+    /// earlier source positions stay valid after each replacement.
     func rewriteForEndOfDocument(
         _ source: String,
         spans: [CiteSpanCollector.Span],
@@ -87,7 +91,7 @@ private extension CitationMarkdownFormatter {
         for (span, citation) in zip(spans, citations).reversed() {
             guard let range = sourceRange(of: span.sourceRange, in: result) else { continue }
             let marker = "^[[\(citation.number)](#\(citation.anchorID))](class: reference-id, htmltag: sup)"
-            result.replaceSubrange(range, with: marker)
+            result.replaceSubrange(result.rangeAttachingCitation(at: range), with: marker)
         }
         return result
     }

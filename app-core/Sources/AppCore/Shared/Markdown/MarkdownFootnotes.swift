@@ -38,16 +38,16 @@ struct MarkdownFootnotes {
         // Reverse order so earlier source positions stay valid after each replacement.
         for span in spans.reversed() {
             let citation = collector.append(content: span.content, kind: span.kind)
-            let replacement: String
             switch placement {
             case .endOfDocument:
                 // Standard markdown link with a private URL scheme — no web attributes.
                 // ParseResult converts this to FootnoteMarkerAttribute after parsing.
-                replacement = "[\(citation.number)](#tmbr-footnote-\(citation.number))"
+                // A span on its own line is pulled up so the marker follows the cited word.
+                let marker = "[\(citation.number)](#tmbr-footnote-\(citation.number))"
+                result.replaceSubrange(result.rangeAttachingCitation(at: span.sourceRange), with: marker)
             case .inline:
-                replacement = span.content
+                result.replaceSubrange(span.sourceRange, with: span.content)
             }
-            result.replaceSubrange(span.sourceRange, with: replacement)
         }
 
         return Result(
