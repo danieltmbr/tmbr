@@ -25,6 +25,8 @@ struct CreateCommentCommand: Command {
 
     private let database: Database
 
+    private let logger: Logger
+
     private let needsApproval: CommandResolver<CommentTarget, Bool>
 
     private let permission: AuthPermissionResolver<Void>
@@ -37,13 +39,15 @@ struct CreateCommentCommand: Command {
 
     init(
         database: Database,
+        logger: Logger,
         needsApproval: CommandResolver<CommentTarget, Bool>,
         permission: AuthPermissionResolver<Void>,
         rateLimit: Int = 5,
-        rateWindow: TimeInterval = 10 * 60,
+        rateWindow: TimeInterval = 5 * 60,
         validate: Validator<String> = .commentBody
     ) {
         self.database = database
+        self.logger = logger
         self.needsApproval = needsApproval
         self.permission = permission
         self.rateLimit = rateLimit
@@ -61,6 +65,12 @@ struct CreateCommentCommand: Command {
             .filter(\.$createdAt > Date.now.addingTimeInterval(-rateWindow))
             .count()
         guard recent < rateLimit else {
+            logger.warning("Comment rate limit hit", metadata: [
+                "userID": "\(user.userID)",
+                "target": "\(input.target)",
+                "recentComments": "\(recent)",
+                "windowSeconds": "\(Int(rateWindow))"
+            ])
             throw Abort(.tooManyRequests, reason: "You're commenting too quickly. Please wait a few minutes and try again.")
         }
 
@@ -101,6 +111,7 @@ extension CommandFactory<CreateCommentInput, Comment> {
         CommandFactory { request in
             CreateCommentCommand(
                 database: request.commandDB,
+                logger: request.logger,
                 needsApproval: request.commands.comments.approval,
                 permission: request.permissions.comments.create
             )

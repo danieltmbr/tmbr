@@ -30,6 +30,11 @@ struct CommentSectionViewModel: Encodable {
         let isOwn: Bool
 
         let isPending: Bool
+
+        /// True for admins on a pending comment: approve or hide it in place.
+        let canModerate: Bool
+
+        let moderateAction: String
     }
 
     struct Viewer: Encodable {
@@ -70,8 +75,8 @@ struct CommentSectionViewModel: Encodable {
 
     init(target: CommentTarget, request: Request) async throws {
         let page = target.webPath
-        let comments = try await request.commands.comments.list(
-            ListCommentsInput(target: target, page: PageInput(limit: 500))
+        let comments = try await request.commands.comments.query(
+            QueryCommentsInput(target: target, page: PageInput(limit: 500))
         )
         let ownerID = try? await request.commands.comments.access(target, for: .read)
         let isOpen = (try? await request.commands.comments.access(target, for: .write)) != nil
@@ -81,6 +86,11 @@ struct CommentSectionViewModel: Encodable {
             let id = try comment.requireID().uuidString
             let canDelete = (try? await request.permissions.comments.delete.grant((comment, ownerID))) != nil
             let isOwn = (try? await request.permissions.comments.edit.grant(comment)) != nil
+            let isPending = comment.status == .pending
+            var canModerate = false
+            if isPending {
+                canModerate = (try? await request.permissions.comments.moderate.grant(comment)) != nil
+            }
             items.append(Item(
                 anchor: "comment-\(id)",
                 author: comment.author.publicName ?? "Anonymous",
@@ -91,7 +101,9 @@ struct CommentSectionViewModel: Encodable {
                 editAction: "/comments/\(id)/edit",
                 isEdited: comment.editedAt != nil,
                 isOwn: isOwn,
-                isPending: comment.status == .pending
+                isPending: isPending,
+                canModerate: canModerate,
+                moderateAction: "/comments/\(id)/moderate"
             ))
         }
 

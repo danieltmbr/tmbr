@@ -1,4 +1,5 @@
 import WebAuth
+import Fluent
 import TmbrCore
 
 extension PermissionScopes {
@@ -20,9 +21,9 @@ extension PermissionScopes {
 
         let moderate: AuthPermission<Comment>
 
-        let review: AuthPermission<Void>
+        let query: Permission<QueryBuilder<Comment>>
 
-        let view: Permission<Void>
+        let review: AuthPermission<Void>
 
         init(
             bypassApproval: AuthPermission<UserID> = .bypassCommentApproval,
@@ -31,8 +32,8 @@ extension PermissionScopes {
             delete: AuthPermission<CommentOwnership> = .deleteComment,
             edit: AuthPermission<Comment> = .editComment,
             moderate: AuthPermission<Comment> = .moderateComment,
-            review: AuthPermission<Void> = .reviewComments,
-            view: Permission<Void> = .viewComments
+            query: Permission<QueryBuilder<Comment>> = .queryComments,
+            review: AuthPermission<Void> = .reviewComments
         ) {
             self.bypassApproval = bypassApproval
             self.commenter = commenter
@@ -40,8 +41,8 @@ extension PermissionScopes {
             self.delete = delete
             self.edit = edit
             self.moderate = moderate
+            self.query = query
             self.review = review
-            self.view = view
         }
     }
 }

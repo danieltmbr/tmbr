@@ -25,9 +25,6 @@ public struct CommentResponse: Codable, Sendable {
     /// Set when the body was changed after the comment was created.
     public let edited: Date?
 
-    /// True when the requesting user wrote this comment.
-    public let isOwn: Bool
-
     public let status: CommentStatus
 
     public let target: CommentTarget
@@ -38,7 +35,6 @@ public struct CommentResponse: Codable, Sendable {
         body: String,
         created: Date,
         edited: Date?,
-        isOwn: Bool,
         status: CommentStatus,
         target: CommentTarget
     ) {
@@ -47,7 +43,6 @@ public struct CommentResponse: Codable, Sendable {
         self.body = body
         self.created = created
         self.edited = edited
-        self.isOwn = isOwn
         self.status = status
         self.target = target
     }

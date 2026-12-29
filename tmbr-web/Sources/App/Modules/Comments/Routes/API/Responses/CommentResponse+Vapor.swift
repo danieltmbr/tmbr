@@ -7,7 +7,7 @@ extension CommentResponse: @retroactive AsyncResponseEncodable {}
 extension CommentResponse {
 
     /// Requires `comment.author` to be eager loaded.
-    init(comment: Comment, viewerID: UserID?) throws {
+    init(comment: Comment) throws {
         let author = comment.author
         self.init(
             id: try comment.requireID(),
@@ -18,7 +18,6 @@ extension CommentResponse {
             body: comment.body,
             created: comment.createdAt,
             edited: comment.editedAt,
-            isOwn: viewerID != nil && comment.$author.id == viewerID,
             status: comment.status,
             target: try comment.requireTarget()
         )

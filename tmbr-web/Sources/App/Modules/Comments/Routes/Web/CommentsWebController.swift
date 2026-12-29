@@ -79,7 +79,7 @@ struct CommentsWebController: RouteCollection {
         _ = try await req.commands.comments.moderate(
             ModerateCommentInput(id: try commentID(req), status: status)
         )
-        return req.redirect(to: "/comments/pending")
+        return req.redirect(to: localPath(payload.returnPath) ?? "/comments/pending")
     }
 
     @Sendable

@@ -59,18 +59,89 @@ struct CommentTests {
         }
     }
 
-    @Test("Pending comments are visible only to their author")
-    func pendingVisibleOnlyToAuthor() async throws {
+    @Test("Pending comments are visible to their author and admins; hidden ones to nobody")
+    func pendingAndHiddenVisibility() async throws {
         try await withTestApp { app in
             let (author, _) = try await makeTestUser(role: .author, on: app)
+            let (_, admin) = try await makeTestUser(role: .admin, on: app)
             let (_, reader) = try await makeTestUser(on: app)
             let (_, other) = try await makeTestUser(on: app)
             let post = try await makePost(by: author, on: app)
-            _ = try await comment("Waiting", on: .post(post), as: reader, app: app)
+            let pending = try await comment("Waiting", on: .post(post), as: reader, app: app)
 
             #expect(try await list(.post(post), as: reader, app: app).count == 1)
+            #expect(try await list(.post(post), as: admin, app: app).map(\.id) == [pending.id])
             #expect(try await list(.post(post), as: other, app: app).isEmpty)
             #expect(try await list(.post(post), as: HTTPHeaders(), app: app).isEmpty)
+
+            try await moderate(pending.id, to: .hidden, as: admin, app: app)
+            #expect(try await list(.post(post), as: reader, app: app).isEmpty)
+            #expect(try await list(.post(post), as: admin, app: app).isEmpty)
+        }
+    }
+
+    @Test("Admins approve pending comments in place on the post page")
+    func inlineModeration() async throws {
+        try await withTestApp { app in
+            let (author, _) = try await makeTestUser(role: .author, on: app)
+            let (_, admin) = try await makeTestUser(role: .admin, on: app)
+            let (_, reader) = try await makeTestUser(on: app)
+            let (_, other) = try await makeTestUser(on: app)
+            let post = try await makePost(by: author, on: app)
+            let pending = try await comment("Please approve", on: .post(post), as: reader, app: app)
+            let moderateAction = "action=\"/comments/\(pending.id)/moderate\""
+
+            try await app.testing().test(.GET, "/posts/\(post)", headers: reader) { res async in
+                let body = res.body.string
+                #expect(body.contains("This is only needed for your first comment"))
+                #expect(!body.contains(moderateAction), "Only admins moderate")
+            }
+
+            var csrf = ""
+            try await app.testing().test(.GET, "/posts/\(post)", headers: admin) { res async in
+                let body = res.body.string
+                #expect(body.contains("Please approve"))
+                #expect(body.contains(moderateAction))
+                #expect(body.contains("name=\"returnPath\" value=\"/posts/\(post)#comments\""))
+                #expect(!body.contains("This is only needed for your first comment"), "That notice is for the commenter")
+                csrf = formToken(in: body)
+            }
+            #expect(!csrf.isEmpty)
+
+            try await app.testing().test(.POST, "/comments/\(pending.id)/moderate", headers: admin, beforeRequest: { req in
+                struct ModerationForm: Content { let _csrf: String; let status: String; let returnPath: String }
+                try req.content.encode(
+                    ModerationForm(_csrf: csrf, status: "published", returnPath: "/posts/\(post)#comments"),
+                    as: .urlEncodedForm
+                )
+            }) { res async in
+                #expect(res.status == .seeOther)
+                #expect(res.headers.first(name: "Location") == "/posts/\(post)#comments")
+            }
+
+            #expect(try await list(.post(post), as: other, app: app).map(\.id) == [pending.id])
+        }
+    }
+
+    @Test("The moderation queue lists pending comments on every target, oldest first, for admins only")
+    func moderationQueue() async throws {
+        try await withTestApp { app in
+            let (author, _) = try await makeTestUser(role: .author, on: app)
+            let (_, admin) = try await makeTestUser(role: .admin, on: app)
+            let (_, reader) = try await makeTestUser(on: app)
+            let post = try await makePost(by: author, on: app)
+            let item = try await makePreview(owner: author, access: .public, kind: .orphan, on: app)
+            let first = try await comment("On the post", on: .post(post), as: reader, app: app)
+            let second = try await comment("On the item", on: .catalogueItem(item), as: reader, app: app)
+
+            try await app.testing().test(.GET, "/api/comments/pending", headers: reader) { res async in
+                #expect(res.status == .forbidden)
+            }
+            try await app.testing().test(.GET, "/api/comments/pending", headers: admin) { res async throws in
+                #expect(res.status == .ok)
+                let queue = try res.content.decode([CommentResponse].self)
+                #expect(queue.map(\.id) == [first.id, second.id])
+            }
         }
     }
 
@@ -123,10 +194,7 @@ struct CommentTests {
                 #expect(body.contains("aria-label=\"Edit comment\""))
                 #expect(body.contains("action=\"/comments/\(created.id)/edit\""))
                 #expect(body.contains("aria-label=\"Post comment\""))
-                if let range = body.range(of: "name=\"_csrf\" value=\"") {
-                    let end = body[range.upperBound...].firstIndex(of: "\"") ?? body.endIndex
-                    csrf = String(body[range.upperBound..<end])
-                }
+                csrf = formToken(in: body)
             }
             #expect(!csrf.isEmpty)
 
@@ -399,6 +467,13 @@ struct CommentTests {
             items = try res.content.decode(PageResult<CommentResponse>.self).items
         }
         return items
+    }
+
+    /// The CSRF token of the first form on a rendered page.
+    private func formToken(in body: String) -> String {
+        guard let range = body.range(of: "name=\"_csrf\" value=\"") else { return "" }
+        let end = body[range.upperBound...].firstIndex(of: "\"") ?? body.endIndex
+        return String(body[range.upperBound..<end])
     }
 
     private func moderate(_ id: CommentID, to status: CommentStatus, as headers: HTTPHeaders, app: Application) async throws {

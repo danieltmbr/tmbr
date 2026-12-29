@@ -22,10 +22,7 @@ struct CommentsAPIController: RouteCollection {
 
         // GET /api/comments/pending — moderation queue (admin)
         comments.get("pending") { req async throws -> [CommentResponse] in
-            let viewerID = req.auth.get(User.self)?.id
-            return try await req.commands.comments.pending().map {
-                try CommentResponse(comment: $0, viewerID: viewerID)
-            }
+            try await req.commands.comments.pending().map(CommentResponse.init(comment:))
         }
 
         // PATCH /api/comments/:commentID
@@ -34,7 +31,7 @@ struct CommentsAPIController: RouteCollection {
             let comment = try await req.commands.comments.edit(
                 EditCommentInput(id: try commentID(req), body: payload.body)
             )
-            return try CommentResponse(comment: comment, viewerID: req.auth.get(User.self)?.id)
+            return try CommentResponse(comment: comment)
         }
 
         // DELETE /api/comments/:commentID
@@ -49,7 +46,7 @@ struct CommentsAPIController: RouteCollection {
             let comment = try await req.commands.comments.moderate(
                 ModerateCommentInput(id: try commentID(req), status: payload.status)
             )
-            return try CommentResponse(comment: comment, viewerID: req.auth.get(User.self)?.id)
+            return try CommentResponse(comment: comment)
         }
     }
 
@@ -62,11 +59,8 @@ struct CommentsAPIController: RouteCollection {
             before: pageQuery.cursorDate,
             limit: min(max(pageQuery.limit, 1), 100)
         )
-        let comments = try await req.commands.comments.list(ListCommentsInput(target: target, page: page))
-        let viewerID = req.auth.get(User.self)?.id
-        return try PageResult(from: comments, limit: page.limit) {
-            try CommentResponse(comment: $0, viewerID: viewerID)
-        }
+        let comments = try await req.commands.comments.query(QueryCommentsInput(target: target, page: page))
+        return try PageResult(from: comments, limit: page.limit, mapping: CommentResponse.init(comment:))
     }
 
     private func create(_ req: Request, target: CommentTarget) async throws -> Response {
@@ -74,7 +68,7 @@ struct CommentsAPIController: RouteCollection {
         let comment = try await req.commands.comments.create(
             CreateCommentInput(target: target, body: payload.body)
         )
-        let response = try CommentResponse(comment: comment, viewerID: req.auth.get(User.self)?.id)
+        let response = try CommentResponse(comment: comment)
         return try await response.encodeResponse(status: .created, for: req)
     }
 

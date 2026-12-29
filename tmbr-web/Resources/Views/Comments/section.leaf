@@ -32,7 +32,19 @@
                 </form>
                 #endif
                 #if(comment.isPending):
+                #if(comment.canModerate):
+                <footer>
+                    Awaiting approval.
+                    <form method="post" action="#(comment.moderateAction)">
+                        <input type="hidden" name="_csrf" value="#(comments.csrf)" />
+                        <input type="hidden" name="returnPath" value="#(comments.returnPath)" />
+                        <button type="submit" name="status" value="published">Approve</button>
+                        <button type="submit" name="status" value="hidden">Hide</button>
+                    </form>
+                </footer>
+                #else:
                 <footer>Awaiting approval. This is only needed for your first comment; future comments will appear right away.</footer>
+                #endif
                 #endif
             </article>
         </li>

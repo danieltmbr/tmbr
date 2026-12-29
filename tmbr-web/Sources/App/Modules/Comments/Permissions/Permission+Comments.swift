@@ -2,17 +2,31 @@ import Foundation
 import WebCore
 import WebAuth
 import Vapor
+import Fluent
 import TmbrCore
 
 /// A comment together with the owner of the page it is on (post author / catalogue item owner).
 /// The owner is `nil` when the viewer can no longer access the target (e.g. a post moved back to draft).
 typealias CommentOwnership = (comment: Comment, targetOwnerID: UserID?)
 
-extension Permission<Void> {
+extension Permission<QueryBuilder<Comment>> {
 
-    /// Anyone may read published comments; the resolved user (if any) also sees their own pending ones.
-    static var viewComments: Permission<Void> {
-        Permission<Void>(grant: { _, _ in })
+    /// Everyone sees published comments; a signed-in user also sees their own pending ones,
+    /// and admins see every pending one so they can moderate in place. Hidden comments never show.
+    static var queryComments: Self {
+        Permission<QueryBuilder<Comment>> { user, query in
+            query.group(.or) { group in
+                group.filter(\.$status == .published)
+                if user?.role == .admin {
+                    group.filter(\.$status == .pending)
+                } else if let userID = user?.userID {
+                    group.group(.and) { own in
+                        own.filter(\.$status == .pending)
+                        own.filter(\.$author.$id == userID)
+                    }
+                }
+            }
+        }
     }
 }
 

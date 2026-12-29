@@ -53,7 +53,8 @@ class CommentsController {
         if (form.elements.body) {
             event.preventDefault();
             this.save(article);
-        } else if (!window.confirm('Delete this comment?')) {
+        } else if (form.parentElement === article && !window.confirm('Delete this comment?')) {
+            // The delete form sits directly in the comment; the moderation form lives in its footer.
             event.preventDefault();
         }
     }

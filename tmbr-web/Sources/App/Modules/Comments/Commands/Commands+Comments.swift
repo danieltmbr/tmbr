@@ -21,11 +21,13 @@ extension Commands {
 
         let edit: CommandFactory<EditCommentInput, Comment>
 
-        let list: CommandFactory<ListCommentsInput, [Comment]>
-
         let moderate: CommandFactory<ModerateCommentInput, Comment>
 
+        /// The moderation queue: `query` filtered to pending comments, for admins.
         let pending: CommandFactory<Void, [Comment]>
+
+        /// Comments matching the filters that the viewer may see.
+        let query: CommandFactory<QueryCommentsInput, [Comment]>
 
         init(
             access: CommandFactory<FetchParameters<CommentTarget>, UserID> = .accessCommentTarget,
@@ -33,18 +35,18 @@ extension Commands {
             create: CommandFactory<CreateCommentInput, Comment> = .createComment,
             delete: CommandFactory<CommentID, CommentTarget> = .deleteComment,
             edit: CommandFactory<EditCommentInput, Comment> = .editComment,
-            list: CommandFactory<ListCommentsInput, [Comment]> = .listComments,
             moderate: CommandFactory<ModerateCommentInput, Comment> = .moderateComment,
-            pending: CommandFactory<Void, [Comment]> = .pendingComments
+            pending: CommandFactory<Void, [Comment]> = .pendingComments,
+            query: CommandFactory<QueryCommentsInput, [Comment]> = .queryComments
         ) {
             self.access = access
             self.approval = approval
             self.create = create
             self.delete = delete
             self.edit = edit
-            self.list = list
             self.moderate = moderate
             self.pending = pending
+            self.query = query
         }
     }
 }

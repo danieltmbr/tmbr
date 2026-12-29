@@ -1154,6 +1154,22 @@ main article.comment > footer {
     opacity: 0.65;
 }
 
+/* Admins moderate in place: quiet text buttons after the status. */
+#comments article > footer > form {
+    display: inline;
+}
+
+#comments article > footer button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-left: 0.75em;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* Moderation queue: link on the left, decisions on the right. */
 article.comment > form {
     display: flex;
