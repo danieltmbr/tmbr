@@ -1,41 +1,38 @@
 #if(comments):
 #if(comments.isOpen || comments.count > 0):
-<section id="comments">
-    <h2>Comments</h2>
+<details id="comments" #if(comments.error):open#endif>
+    <summary>
+        <h4>Comments <span>(#(comments.count))</span></h4>
+        #extend("Icons/chevron-down")
+    </summary>
 
     #if(comments.count > 0):
     <ol>
         #for(comment in comments.items):
         <li id="#(comment.anchor)">
-            <article>
-                <header class="system-info">
-                    <strong>#(comment.author)</strong>
-                    <time>#(comment.date)</time>
-                    #if(comment.isEdited):<span>· edited</span>#endif
+            <article class="comment">
+                <header>
+                    <span>#(comment.author)</span>
+                    <span class="published-date">#(comment.date)#if(comment.isEdited): · edited#endif</span>
                 </header>
                 <p>#(comment.body)</p>
-                #if(comment.isPending):
-                <p class="comment-pending system-info">Awaiting approval. This is only needed for your first comment; future comments will appear right away.</p>
+                #if(comment.isOwn):
+                <button type="button" class="icon" aria-label="Edit comment">#extend("Icons/square-and-pencil")</button>
                 #endif
-                #if(comment.isOwn || comment.canDelete):
-                <footer class="system-info">
-                    #if(comment.isOwn):
-                    <details>
-                        <summary>Edit</summary>
-                        <form method="post" action="#(comment.editAction)">
-                            <input type="hidden" name="_csrf" value="#(comments.csrf)" />
-                            <textarea name="body" required maxlength="#(comments.maximumLength)" rows="3">#(comment.body)</textarea>
-                            <button type="submit">Save</button>
-                        </form>
-                    </details>
-                    #endif
-                    #if(comment.canDelete):
-                    <form method="post" action="#(comment.deleteAction)" data-comment-delete>
-                        <input type="hidden" name="_csrf" value="#(comments.csrf)" />
-                        <button type="submit" class="link">Delete</button>
-                    </form>
-                    #endif
-                </footer>
+                #if(comment.canDelete):
+                <form method="post" action="#(comment.deleteAction)">
+                    <input type="hidden" name="_csrf" value="#(comments.csrf)" />
+                    <button type="submit" class="icon" aria-label="Delete comment">#extend("Icons/trash")</button>
+                </form>
+                #endif
+                #if(comment.isOwn):
+                <form method="post" action="#(comment.editAction)">
+                    <input type="hidden" name="_csrf" value="#(comments.csrf)" />
+                    <textarea name="body" required maxlength="#(comments.maximumLength)" aria-label="Edit comment" autocapitalize="sentences" spellcheck="true">#(comment.body)</textarea>
+                </form>
+                #endif
+                #if(comment.isPending):
+                <footer>Awaiting approval. This is only needed for your first comment; future comments will appear right away.</footer>
                 #endif
             </article>
         </li>
@@ -45,35 +42,35 @@
 
     #if(comments.isOpen):
         #if(comments.error):
-        <p class="comment-error system-info" role="alert">#(comments.error)</p>
+        <p role="alert">#(comments.error)</p>
         #endif
         #if(comments.viewer):
             #if(comments.viewer.needsDisplayName):
-            <form id="comment-form" method="post" action="#(comments.displayNameAction)" class="system-info">
+            <form id="comment-form" method="post" action="#(comments.displayNameAction)">
                 <input type="hidden" name="_csrf" value="#(comments.csrf)" />
                 <input type="hidden" name="returnPath" value="#(comments.returnPath)" />
                 <label for="comment-display-name">Choose the name shown next to your comments</label>
                 <input id="comment-display-name" name="displayName" type="text" required maxlength="50" autocomplete="nickname" value="#(comments.viewer.suggestedName)" />
-                <button type="submit">Continue</button>
+                <button type="submit" class="icon" aria-label="Continue">#extend("Icons/paper-plane")</button>
             </form>
             #else:
             <form id="comment-form" method="post" action="#(comments.action)">
                 <input type="hidden" name="_csrf" value="#(comments.csrf)" />
-                <label class="comment-website" aria-hidden="true">
+                <label aria-hidden="true">
                     Leave this empty
                     <input name="website" type="text" tabindex="-1" autocomplete="off" />
                 </label>
                 #if(comments.viewer.needsApproval):
-                <p class="comment-pending system-info">Your first comment will be reviewed before it appears. After that, your comments are published instantly.</p>
+                <p>Your first comment will be reviewed before it appears. After that, your comments are published instantly.</p>
                 #endif
-                <textarea name="body" required maxlength="#(comments.maximumLength)" rows="4" placeholder="Add a comment" autocapitalize="sentences" spellcheck="true">#(comments.draft)</textarea>
-                <button type="submit">Post comment</button>
+                <textarea name="body" required maxlength="#(comments.maximumLength)" rows="1" placeholder="Add a comment" aria-label="Add a comment" autocapitalize="sentences" spellcheck="true">#(comments.draft)</textarea>
+                <button type="submit" class="icon" aria-label="Post comment">#extend("Icons/paper-plane")</button>
             </form>
             #endif
         #else:
-        <p class="system-info"><a href="#(comments.signInURL)">Sign in to comment</a></p>
+        <p><a href="#(comments.signInURL)">Sign in to comment</a></p>
         #endif
     #endif
-</section>
+</details>
 #endif
 #endif

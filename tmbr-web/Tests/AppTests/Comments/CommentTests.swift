@@ -104,6 +104,51 @@ struct CommentTests {
         }
     }
 
+    @Test("Own comments edit inline: the edit form re-renders the page with the updated comment under the same anchor")
+    func inlineEditRoundTrip() async throws {
+        try await withTestApp { app in
+            let (author, _) = try await makeTestUser(role: .author, on: app)
+            let post = try await makePost(by: author, on: app)
+            let (_, reader) = try await makeTestUser(on: app)
+            let created = try await comment("First draft", on: .post(post), as: reader, app: app)
+            let anchor = "comment-\(created.id.uuidString)"
+
+            var csrf = ""
+            try await app.testing().test(.GET, "/posts/\(post)", headers: reader) { res async in
+                let body = res.body.string
+                #expect(body.contains("Comments <span>(1)</span></h4>"))
+                #expect(body.contains("<details id=\"comments\" >"), "The section starts closed")
+                #expect(body.contains("<li id=\"\(anchor)\">"))
+                #expect(body.contains("<span class=\"published-date\">"))
+                #expect(body.contains("aria-label=\"Edit comment\""))
+                #expect(body.contains("action=\"/comments/\(created.id)/edit\""))
+                #expect(body.contains("aria-label=\"Post comment\""))
+                if let range = body.range(of: "name=\"_csrf\" value=\"") {
+                    let end = body[range.upperBound...].firstIndex(of: "\"") ?? body.endIndex
+                    csrf = String(body[range.upperBound..<end])
+                }
+            }
+            #expect(!csrf.isEmpty)
+
+            var location = ""
+            try await app.testing().test(.POST, "/comments/\(created.id)/edit", headers: reader, beforeRequest: { req in
+                struct EditForm: Content { let _csrf: String; let body: String }
+                try req.content.encode(EditForm(_csrf: csrf, body: "Second thought"), as: .urlEncodedForm)
+            }) { res async in
+                #expect(res.status == .seeOther)
+                location = res.headers.first(name: "Location") ?? ""
+            }
+            #expect(location == "/posts/\(post)#\(anchor)")
+
+            try await app.testing().test(.GET, "/posts/\(post)", headers: reader) { res async in
+                let body = res.body.string
+                #expect(body.contains("<li id=\"\(anchor)\">"))
+                #expect(body.contains("Second thought"))
+                #expect(body.contains("· edited"))
+            }
+        }
+    }
+
     @Test("Signed-out visitors see a sign-in link that returns to the comments")
     func signedOutSeesSignInLink() async throws {
         try await withTestApp { app in

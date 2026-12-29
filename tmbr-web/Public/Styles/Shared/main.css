@@ -247,6 +247,12 @@ main article > a > svg.signature {
     transform: translateX(-16px);
 }
 
+/* The date's own margins are equal on both sides, but the body above it adds a paragraph margin:
+   give the signature the same, so the date doesn't look closer to it than to the text. */
+main article > p.published-date + a {
+    margin-top: 0.5em;
+}
+
 main article > header {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -555,6 +561,7 @@ nav.site-navigation {
     max-width: 600px;
     width: 100%;
     font-weight: 500;
+    margin-bottom: 1em;
 }
 
 nav.site-navigation a {
@@ -1034,20 +1041,71 @@ p.published-date {
  ------------------------------------------------
  */
 
-#comments {
-    display: flex;
-    flex-direction: column;
-    gap: 1em;
-    padding-bottom: 60px;
+/* Main pages stretch to fill the screen; with comments below, the post keeps its natural height
+   so the comments follow it instead of sinking to the bottom of the window. */
+main > article:has(~ #comments) {
+    flex: 0 0 auto;
 }
 
-#comments h2 {
-    font-size: 2.2rem;
-    line-height: normal;
+/* Supporting content: a closed "Comments (n)" disclosure, quieter than the post itself. */
+#comments {
+    width: 100%;
+    max-width: 600px;
+    padding-bottom: 60px;
+    font-size: 0.8em;
+}
+
+#comments::details-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+#comments[open]::details-content {
+    padding-top: 1.5em;
+}
+
+#comments > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    width: fit-content;
+    list-style: none;
+    cursor: pointer;
+}
+
+#comments > summary::-webkit-details-marker {
+    display: none;
+}
+
+#comments > summary > h4 {
     margin: 0;
 }
 
-#comments ol {
+#comments > summary > h4 > span {
+    font-weight: normal;
+    opacity: 0.65;
+}
+
+#comments > summary > svg {
+    width: 12px;
+    opacity: 0.65;
+    transform: rotate(-90deg);
+    transition: transform 0.15s;
+}
+
+#comments[open] > summary > svg {
+    transform: none;
+}
+
+#comments > p[role="alert"] {
+    margin: 0;
+    color: var(--error-color);
+}
+
+/* A comment (post page and moderation queue). Columns: the text, then the edit and delete icons
+   on comments you can manage — empty, so zero-width, on everyone else's. */
+ol:has(> li > article.comment) {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1056,74 +1114,187 @@ p.published-date {
     gap: 1.5em;
 }
 
-#comments article {
+main article.comment {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
     padding: 0;
-    gap: 0.25em;
 }
 
-#comments article header,
-#comments article footer {
+/* Like the post list: name on the left, date on the right. */
+main article.comment > header {
+    grid-column: 1 / -1;
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
     gap: 0.75em;
-}
-
-#comments article header time {
-    opacity: 0.65;
-}
-
-#comments article p {
     margin: 0;
+}
+
+article.comment > header > span:first-child {
+    font-weight: 500;
+}
+
+main article.comment > p {
+    grid-area: 2 / 1;
+    margin: 0.25em 0 0 0;
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
-#comments form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5em;
+article.comment > :is(form, footer) {
+    grid-column: 1 / -1;
 }
 
-#comments footer form {
-    flex-direction: row;
+/* Status line (awaiting approval); undo the site footer's and quotes' footer styles. */
+main article.comment > footer {
+    display: block;
+    font-size: inherit;
+    margin-top: 0.25em;
+    font-style: italic;
+    opacity: 0.65;
+}
+
+/* Moderation queue: link on the left, decisions on the right. */
+article.comment > form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 0.5em;
+}
+
+article.comment > form > a {
+    margin-right: auto;
+}
+
+/* Edit / delete: on the body's first line, revealed on hover like inline notes. The header keeps
+   the date flush right. Browsers disagree on a button's baseline, so instead each button is one
+   line of the comment's own text tall, starting where the text starts, with the icon set inline on
+   that line's baseline — exactly like a glyph of the first line. */
+#comments article > :is(button, form:not(:has(textarea))) {
+    grid-column: auto;
+    grid-row: 2;
+    align-self: start;
+    display: block;
+    margin: 0.25em 0 0 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+/* Gap before the first icon; the last one lines its glyph up with the right edge. */
+#comments article > :is(button, p + form) {
+    margin-left: 12px;
+}
+
+#comments article > form:not(:has(textarea)) {
+    margin-right: -4px;
+}
+
+#comments article button.icon {
+    display: block;
+    padding: 0 4px;
+    font: inherit;
+    line-height: inherit;
+}
+
+/* Sized to fit inside the line, so it doesn't make the line box taller than the text's.
+   SF Symbol exports leave ~0.1em of empty space under the glyph: drop it so the ink, not the box,
+   sits on the baseline. */
+#comments article button.icon > svg {
+    width: auto;
+    height: 1.1em;
+    max-height: none;
+    vertical-align: -0.1em;
+}
+
+#comments article:hover > :is(button, form),
+#comments article > :is(button, form):focus-within {
+    opacity: 1;
+}
+
+/* Inline editing: the textarea takes the body's place, saved on blur. */
+#comments article > form:has(textarea) {
+    display: none;
+    grid-row: 2;
+    margin-top: 0.25em;
+}
+
+#comments article.editing > :is(p, button, form:not(:has(textarea))) {
+    display: none;
+}
+
+#comments article.editing > form:has(textarea) {
+    display: block;
 }
 
 #comments textarea,
-#comments input[type="text"] {
-    font: inherit;
-    color: inherit;
-    background: var(--input-background-hover);
+#comment-form > input[type="text"] {
+    width: 100%;
+    padding: 6px 8px;
     border: none;
     border-radius: 6px;
-    padding: 8px;
-    width: 100%;
+    outline: none;
+    background: var(--input-background-hover);
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+    resize: none;
+    overflow: hidden;
+    display: block;
 }
 
-#comments textarea {
-    resize: vertical;
+#comments textarea[aria-invalid="true"] {
+    outline: 1px solid var(--error-color);
 }
 
-#comments button {
-    align-self: flex-start;
-    font-family: system-ui, -apple-system, Helvetica, sans-serif;
+#comments textarea::placeholder {
+    color: currentColor;
+    opacity: 0.35;
 }
 
-#comments details[open] {
-    flex-basis: 100%;
+/* New comment / display name: the send button sits inside the field, bottom right. */
+#comment-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
 }
 
-#comments .comment-pending {
+#comment-form > :is(p, label) {
+    grid-column: 1 / -1;
+    margin: 0 0 0.5em 0;
+}
+
+#comment-form > p {
     font-style: italic;
+    opacity: 0.65;
 }
 
-#comments .comment-error {
-    color: var(--error-color);
-    margin: 0;
+#comment-form > :is(textarea, input[type="text"]) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-right: 36px;
+}
+
+/* Same font metrics as the field, so it is exactly one line (plus padding) tall: it stays
+   centred on the last line as the field grows. */
+#comment-form > button {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    margin-right: 4px;
+    font: inherit;
+    line-height: inherit;
+    height: calc(1lh + 12px);
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+}
+
+#comment-form > button > svg {
+    width: 14px;
 }
 
 /* Honeypot: off-screen for people, still in the form for bots. */
-#comments .comment-website {
+#comment-form > label[aria-hidden="true"] {
     position: absolute;
     left: -10000px;
     width: 1px;
