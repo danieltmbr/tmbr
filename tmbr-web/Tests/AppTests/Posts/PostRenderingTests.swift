@@ -15,7 +15,7 @@ struct PostRenderingTests {
 
     @Test("GET /posts/:id keeps poem indentation and attaches the citation marker to the quoted line")
     func renderedPostKeepsAuthoredShape() async throws {
-        try await withApp { app in
+        try await withTestApp { app in
             let (user, _) = try await makeTestUser(on: app)
             let post = Post(
                 authorID: try user.requireID(),

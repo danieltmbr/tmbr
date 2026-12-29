@@ -14,7 +14,7 @@ import SQLKit
 ///   already contains the history), and never reverts them: reverting the whole history doesn't work.
 /// - Empties every data table before the test, keeping seed tables, so each test starts clean.
 /// - DB tests run one at a time, even across suites, because they share one database.
-func withApp(_ test: (Application) async throws -> ()) async throws {
+func withTestApp(_ test: (Application) async throws -> ()) async throws {
     await TestDatabaseLock.shared.acquire()
     let app: Application
     do {
@@ -89,7 +89,7 @@ func withAuthenticatedApp(
     role: User.Role = .standard,
     _ test: (Application, HTTPHeaders) async throws -> ()
 ) async throws {
-    try await withApp { app in
+    try await withTestApp { app in
         let (_, headers) = try await makeTestUser(role: role, on: app)
         try await test(app, headers)
     }

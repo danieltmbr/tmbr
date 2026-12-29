@@ -1,4 +1,5 @@
 import Vapor
+import WebAuth
 import Fluent
 import Foundation
 import WebCore
@@ -52,7 +53,10 @@ struct GalleryWebController: RouteCollection {
         do {
             let payload = try request.content.decode(ImageEditPayload.self)
             guard let submittedCSRF = payload._csrf, submittedCSRF == request.session.data["csrf.image-editor"] else {
-                throw Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
+                // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
+                throw request.auth.has(User.self)
+                    ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
+                    : Abort(.unauthorized)
             }
             let input = EditImageInput(imageID: imageID, alt: payload.alt)
             _ = try await request.commands.gallery.edit(input)
