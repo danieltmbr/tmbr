@@ -22,13 +22,15 @@ struct Gallery: Module {
     }
 
     func configure(_ app: Vapor.Application) async throws {
-        let storage = S3FileStorage(
-            bucket: Environment.gallery.bucket ,
-            region: Region(rawValue: Environment.gallery.region)
-        )
-
         app.migrations.add(AddSourceURLToImage())
-        app.storage[ServiceKey.self] = DefaultImageService(storage: storage)
+        // Tests run without AWS credentials; everywhere else missing S3 settings are a startup error.
+        if app.environment != .testing || Environment.get("AWS_S3_BUCKET") != nil {
+            let storage = S3FileStorage(
+                bucket: Environment.gallery.bucket,
+                region: Region(rawValue: Environment.gallery.region)
+            )
+            app.storage[ServiceKey.self] = DefaultImageService(storage: storage)
+        }
         try await app.permissions.add(scope: permissions)
         try await app.commands.add(collection: commands)
     }
