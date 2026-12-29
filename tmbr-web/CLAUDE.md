@@ -21,7 +21,7 @@ scripts/test-database.sh reset        # first time / DB in a bad state
 ### Tests
 - `scripts/test.sh` uses Xcode's toolchain: with the Command Line Tools selected, VaporTesting fails to build ("TestingMacros plugin not found").
 - Tests use `TEST_DATABASE_NAME` (default `tmbr_test`) on a local Postgres — never `DATABASE_NAME` (the Xcode scheme points that at the dev DB). Host/user default to `localhost`/`postgres`.
-- The migration history can't build an empty DB, so `tmbr_test` is created from the snapshot `scripts/test-database.sql`. `withApp` applies only newer migrations, never reverts, and empties all data tables (except seed tables) before each test. Regenerate the snapshot from a migrated DB with `scripts/test-database.sh snapshot` when migrations pile up.
+- The migration history can't build an empty DB, so `tmbr_test` is created from the snapshot `scripts/test-database.sql`. `withTestApp` (never name it `withApp`: VaporTesting has a generic `withApp` that single-expression closures resolve to, booting an unconfigured app) applies only newer migrations, never reverts, and empties all data tables (except seed tables) before each test. Regenerate the snapshot from a migrated DB with `scripts/test-database.sh snapshot` when migrations pile up.
 - DB tests are serialized by `TestDatabaseLock`; S3 and web push are skipped in `.testing` when their env vars are absent.
 
 ## Constraints (Always Apply)

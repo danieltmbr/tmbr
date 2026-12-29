@@ -19,8 +19,14 @@ public final class RecoverMiddleware: AsyncMiddleware {
                 level: level,
                 "[\(status.code)] \(request.method) \(request.url.path) — \(String(reflecting: type(of: error))): \(error.localizedDescription)"
             )
-            return try await recover(error, request)
+            let response = try await recover(error, request)
                 .encodeResponse(for: request)
+            // A recovered error page renders as 200; give it the error's status so browsers, crawlers
+            // and fetch() see the failure. Recoveries that answer otherwise (e.g. a 303 to /signin) keep theirs.
+            if response.status == .ok {
+                response.status = status
+            }
+            return response
         }
     }
 }

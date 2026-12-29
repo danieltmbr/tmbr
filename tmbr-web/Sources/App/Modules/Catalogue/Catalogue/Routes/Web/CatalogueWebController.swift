@@ -174,9 +174,9 @@ struct CatalogueWebController: RouteCollection {
         if let abort = error as? AbortError {
             switch abort.status {
             case .unauthorized:
-                return "Please <a href=\"/signin?return=\(request.url.path)\">sign in</a> and try again."
+                return "Please <a href=\"/signin?\(URLQueryItem.redirectReturnKey)=\(request.url.path)\">sign in</a> and try again."
             case .forbidden:
-                return "You don't have permission to perform this action."
+                return abort.reason.isEmpty ? "You don't have permission to perform this action." : abort.reason
             default:
                 break
             }

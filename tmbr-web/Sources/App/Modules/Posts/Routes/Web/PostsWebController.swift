@@ -44,7 +44,10 @@ struct PostsWebController: RouteCollection {
         do {
             let payload = try req.content.decode(PostPayload.self)
             guard let submittedCSRF = payload._csrf, submittedCSRF == req.session.data["csrf.editor"] else {
-                throw Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
+                // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
+                throw req.auth.has(User.self)
+                    ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
+                    : Abort(.unauthorized)
             }
             let post = switch mode {
             case .create:
@@ -95,9 +98,9 @@ struct PostsWebController: RouteCollection {
         if let abort = error as? AbortError {
             switch abort.status {
             case .unauthorized:
-                return "Please <a href=\"/signin?return=\(req.url.path)\">sign in</a> and try again."
+                return "Please <a href=\"/signin?\(URLQueryItem.redirectReturnKey)=\(req.url.path)\">sign in</a> and try again."
             case .forbidden:
-                return "You don’t have permission to edit this post."
+                return abort.reason.isEmpty ? "You don’t have permission to edit this post." : abort.reason
             case .notFound:
                 return "This post doesn’t exist or isn’t available."
             case .badRequest:

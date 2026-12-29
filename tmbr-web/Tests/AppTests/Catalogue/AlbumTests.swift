@@ -12,18 +12,26 @@ struct AlbumTests {
 
     @Test("Unauthenticated GET /albums/new redirects")
     func unauthenticated_create_redirects() async throws {
-        try await withApp { app in
+        try await withTestApp { app in
             try await app.testing().test(.GET, "/albums/new") { res async in
                 #expect(res.status == .seeOther || res.status == .found)
             }
         }
     }
 
-    @Test("Unauthenticated POST /albums/new redirects")
-    func unauthenticated_createPost_redirects() async throws {
-        try await withApp { app in
-            try await app.testing().test(.POST, "/albums/new") { res async in
-                #expect(res.status == .seeOther || res.status == .found)
+    // A signed-out submit (e.g. the session expired while editing) keeps the form and asks to sign in,
+    // with a link that returns to the editor — rather than redirecting and losing the input.
+    @Test("Unauthenticated POST /albums/new keeps the input and asks to sign in")
+    func unauthenticated_createPost_asksToSignIn() async throws {
+        try await withTestApp { app in
+            try await app.testing().test(.POST, "/albums/new", beforeRequest: { req in
+                struct AlbumForm: Content { let _csrf: String; let title: String; let artist: String; let access: String }
+                try req.content.encode(AlbumForm(_csrf: "expired", title: "Kind of Blue", artist: "Miles Davis", access: "private"), as: .urlEncodedForm)
+            }) { res async in
+                #expect(res.status == .ok)
+                let body = res.body.string
+                #expect(body.contains("/signin?redirectReturn=/albums/new"))
+                #expect(body.contains("Kind of Blue"))
             }
         }
     }
@@ -32,7 +40,7 @@ struct AlbumTests {
 
     @Test("Authenticated GET /albums/new renders editor with required fields")
     func authenticated_getEditor_rendersForm() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
                 #expect(res.status == .ok)
                 let body = res.body.string
@@ -47,7 +55,7 @@ struct AlbumTests {
 
     @Test("Authenticated POST /albums/new with valid input creates album and redirects")
     func authenticated_createAlbum_succeeds() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             // Step 1: GET editor to seed CSRF into the session
             var csrf = ""
             try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
@@ -79,7 +87,7 @@ struct AlbumTests {
                         title: "Kind of Blue",
                         artist: "Miles Davis",
                         access: "private"
-                    ))
+                    ), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     #expect(res.status == .seeOther || res.status == .found)
@@ -92,7 +100,7 @@ struct AlbumTests {
 
     @Test("POST /albums/new missing title returns editor with error")
     func createAlbum_missingTitle_returnsEditorWithError() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             var csrf = ""
             try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
                 let body = res.body.string
@@ -113,7 +121,7 @@ struct AlbumTests {
                         let artist: String
                         let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "", artist: "", access: "private"))
+                    try req.content.encode(AlbumForm(_csrf: csrf, title: "", artist: "", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     // Should re-render the editor, not redirect
@@ -128,9 +136,9 @@ struct AlbumTests {
 
     @Test("PATCH /albums/:id by a different user returns 403")
     func editAlbum_byNonOwner_returns403() async throws {
-        try await withApp { app in
+        try await withTestApp { app in
             // Create owner and their album
-            let (owner, ownerHeaders) = try await makeTestUser(role: .standard, on: app)
+            let (owner, ownerHeaders) = try await makeTestUser(role: .author, on: app)
             var albumLocation = ""
             var csrf = ""
 
@@ -149,7 +157,7 @@ struct AlbumTests {
                     struct AlbumForm: Content {
                         let _csrf: String; let title: String; let artist: String; let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test", artist: "Tester", access: "private"))
+                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test", artist: "Tester", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     albumLocation = res.headers.first(name: "Location") ?? ""
@@ -169,7 +177,7 @@ struct AlbumTests {
 
     @Test("POST /albums/:id/notes preserves submitted language")
     func createNote_withNonDefaultLanguage_savesLanguage() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             var csrf = ""
             try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
                 let body = res.body.string
@@ -187,7 +195,7 @@ struct AlbumTests {
                     struct AlbumForm: Content {
                         let _csrf: String; let title: String; let artist: String; let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test Album", artist: "Tester", access: "private"))
+                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test Album", artist: "Tester", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in albumLocation = res.headers.first(name: "Location") ?? "" }
             )
@@ -201,7 +209,7 @@ struct AlbumTests {
                 .POST, "/albums/\(albumID)/notes",
                 headers: headers,
                 beforeRequest: { req in
-                    try req.content.encode(NoteForm(body: "Teszt megjegyzés", access: "private", language: "hu"))
+                    try req.content.encode(NoteForm(body: "Teszt megjegyzés", access: "private", language: "hu"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     #expect(res.status == .ok)
@@ -215,7 +223,7 @@ struct AlbumTests {
 
     @Test("GET /albums/:id detail page returns 200")
     func getAlbumDetail_returnsOK() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             var csrf = ""
             try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
                 let body = res.body.string
@@ -233,7 +241,7 @@ struct AlbumTests {
                     struct AlbumForm: Content {
                         let _csrf: String; let title: String; let artist: String; let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test Album", artist: "Tester", access: "private"))
+                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test Album", artist: "Tester", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in albumLocation = res.headers.first(name: "Location") ?? "" }
             )

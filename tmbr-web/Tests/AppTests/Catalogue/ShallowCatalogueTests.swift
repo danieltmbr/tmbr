@@ -12,18 +12,25 @@ struct ShallowCatalogueTests {
 
     @Test("Unauthenticated GET /catalogue/new redirects")
     func unauthenticated_getNew_redirects() async throws {
-        try await withApp { app in
+        try await withTestApp { app in
             try await app.testing().test(.GET, "/catalogue/new") { res async in
                 #expect(res.status == .seeOther || res.status == .found)
             }
         }
     }
 
-    @Test("Unauthenticated POST /catalogue/new redirects")
-    func unauthenticated_postNew_redirects() async throws {
-        try await withApp { app in
-            try await app.testing().test(.POST, "/catalogue/new") { res async in
-                #expect(res.status == .seeOther || res.status == .found)
+    // A signed-out submit keeps the form and asks to sign in, with a link that returns to the editor.
+    @Test("Unauthenticated POST /catalogue/new keeps the input and asks to sign in")
+    func unauthenticated_postNew_asksToSignIn() async throws {
+        try await withTestApp { app in
+            try await app.testing().test(.POST, "/catalogue/new", beforeRequest: { req in
+                struct Form: Content { let title: String; let url: String; let category: String; let access: String }
+                try req.content.encode(Form(title: "A saved link", url: "https://example.com", category: "interview", access: "private"), as: .urlEncodedForm)
+            }) { res async in
+                #expect(res.status == .ok)
+                let body = res.body.string
+                #expect(body.contains("/signin?redirectReturn=/catalogue/new"))
+                #expect(body.contains("A saved link"))
             }
         }
     }
@@ -32,7 +39,7 @@ struct ShallowCatalogueTests {
 
     @Test("Authenticated GET /catalogue/new renders editor")
     func authenticated_getNew_rendersForm() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             try await app.testing().test(.GET, "/catalogue/new", headers: headers) { res async in
                 #expect(res.status == .ok)
                 let body = res.body.string
@@ -46,7 +53,7 @@ struct ShallowCatalogueTests {
 
     @Test("POST /catalogue/new with valid title creates item and redirects")
     func authenticated_createItem_redirectsToDetailPage() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             var redirectLocation = ""
             try await app.testing().test(
                 .POST, "/catalogue/new",
@@ -61,9 +68,9 @@ struct ShallowCatalogueTests {
                     try req.content.encode(Form(
                         title: "Test Link",
                         url: "https://example.com",
-                        category: "link",
+                        category: "interview",
                         access: "private"
-                    ))
+                    ), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     #expect(res.status == .seeOther || res.status == .found)
@@ -80,7 +87,7 @@ struct ShallowCatalogueTests {
         // BatchCreateNoteCommand passes a freshly-created Preview (parentOwner not eager-loaded)
         // to attachPermission. Using preview.ownerID ($parentOwner.id) instead of
         // preview.parentOwner.id prevents the "Parent relation not eager loaded" fatal error.
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             var redirectLocation = ""
             try await app.testing().test(
                 .POST, "/catalogue/new",
@@ -119,7 +126,7 @@ struct ShallowCatalogueTests {
 
     @Test("POST /catalogue/new with empty title re-renders editor with error")
     func authenticated_createItem_emptyTitle_rendersError() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             try await app.testing().test(
                 .POST, "/catalogue/new",
                 headers: headers,
@@ -140,7 +147,7 @@ struct ShallowCatalogueTests {
 
     @Test("POST /catalogue/item/:id/notes by owner creates note")
     func authenticated_addNote_toOwnItem_succeeds() async throws {
-        try await withAuthenticatedApp { app, headers in
+        try await withAuthenticatedApp(role: .author) { app, headers in
             // Create the item
             var itemPath = ""
             try await app.testing().test(
@@ -179,8 +186,8 @@ struct ShallowCatalogueTests {
 
     @Test("POST /catalogue/item/:id/notes by a different user returns error")
     func authenticated_addNote_toOtherOwnersItem_fails() async throws {
-        try await withApp { app in
-            let (_, ownerHeaders) = try await makeTestUser(on: app)
+        try await withTestApp { app in
+            let (_, ownerHeaders) = try await makeTestUser(role: .author, on: app)
             var itemPath = ""
             try await app.testing().test(
                 .POST, "/catalogue/new",
