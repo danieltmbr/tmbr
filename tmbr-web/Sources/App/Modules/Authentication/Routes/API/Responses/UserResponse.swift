@@ -1,6 +1,7 @@
 import Foundation
 import TmbrCore
 import WebAuth
+import Vapor
 
 extension UserResponse {
 
@@ -10,7 +11,11 @@ extension UserResponse {
             appleID: user.appleID,
             email: user.email,
             firstName: user.firstName,
-            lastName: user.lastName
+            lastName: user.lastName,
+            displayName: user.displayName
         )
     }
 }
+
+extension UserResponse: @retroactive Content {}
+extension UserResponse: @retroactive AsyncResponseEncodable {}

@@ -1,0 +1,36 @@
+#extend("Shared/page"):
+
+    #export("styles"):
+    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    #endexport
+
+    #export("main"):
+        #extend("Shared/site-navigation")
+        <section>
+            <h1>Pending comments</h1>
+            #if(count(items) > 0):
+            <ol>
+                #for(item in items):
+                <li>
+                    <article class="comment">
+                        <header>
+                            <span>#(item.author)</span>
+                            <span class="published-date">#(item.date)</span>
+                        </header>
+                        <p>#(item.body)</p>
+                        <form method="post" action="#(item.moderateAction)">
+                            <input type="hidden" name="_csrf" value="#(csrf)" />
+                            <a href="#(item.targetPath)">View page</a>
+                            <button type="submit" name="status" value="hidden" class="destructive">Hide</button>
+                            <button type="submit" name="status" value="published" class="primary">Approve</button>
+                        </form>
+                    </article>
+                </li>
+                #endfor
+            </ol>
+            #else:
+            <p class="system-info">Nothing to review.</p>
+            #endif
+        </section>
+    #endexport
+#endextend

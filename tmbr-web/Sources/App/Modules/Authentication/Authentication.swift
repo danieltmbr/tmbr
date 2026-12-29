@@ -9,19 +9,20 @@ import WebCore
 struct Authentication: Module {
     
     private let permissions: PermissionScopes.Auth
-    
-    // private let commands: Commands.Posts
-    
+
+    private let commands: Commands.Auth
+
     init(
-        permissions: PermissionScopes.Auth
-//        commands: Commands.Posts
+        permissions: PermissionScopes.Auth,
+        commands: Commands.Auth
     ) {
         self.permissions = permissions
-        // self.commands = commands
+        self.commands = commands
     }
     
     func configure(_ app: Application) async throws {
         app.migrations.add(CreateAccess())
+        app.migrations.add(AddUserDisplayName())
         
         app.sessions.use(.memory)
         app.sessions.configuration.cookieFactory = { sessionID in
@@ -58,6 +59,7 @@ struct Authentication: Module {
         )
         
         try await app.permissions.add(scope: permissions)
+        try await app.commands.add(collection: commands)
     }
     
     func boot(_ routes: RoutesBuilder) async throws {
@@ -71,7 +73,8 @@ struct Authentication: Module {
 extension Module where Self == Authentication {
     static var authentication: Self {
         Authentication(
-            permissions: PermissionScopes.Auth()
+            permissions: PermissionScopes.Auth(),
+            commands: Commands.Auth()
         )
     }
 }

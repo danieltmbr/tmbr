@@ -15,6 +15,11 @@ public final class User: Model, Content, Authenticatable, @unchecked Sendable {
 
     @Field(key: "apple_id")
     public var appleID: String
+
+    /// Public name chosen by the user, shown next to their comments.
+    /// Optional because Apple only shares first/last name on the very first sign-in.
+    @OptionalField(key: "display_name")
+    public var displayName: String?
         
     @Field(key: "email")
     public var email: String?
@@ -78,6 +83,23 @@ public final class User: Model, Content, Authenticatable, @unchecked Sendable {
         try await User.query(on: database)
             .filter(\.$appleID == appleID)
             .first()
+    }
+}
+
+extension User {
+
+    /// The name to show publicly: the chosen display name, or the first/last name Apple shared.
+    /// `nil` when neither is available — the user must pick a display name before commenting.
+    public var publicName: String? {
+        if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !displayName.isEmpty {
+            return displayName
+        }
+        let fullName = [firstName, lastName]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return fullName.isEmpty ? nil : fullName
     }
 }
 

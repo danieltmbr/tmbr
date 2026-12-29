@@ -8,9 +8,15 @@
             <p class="published-date">#(publishDate)</p>
             <a href="/">#extend("Shared/signature")</a>
         </article>
+        #extend("Comments/section")
     #endexport
     
     #export("scripts"):
-    <script>document.addEventListener('DOMContentLoaded', () => new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init());</script>
+    <script src="/Scripts/Comments/comments.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => {
+        new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
+        const section = document.getElementById('comments');
+        if (section) new CommentsController({ section }).init();
+    });</script>
     #endexport
 #endextend

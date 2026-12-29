@@ -22,7 +22,8 @@ func configure(_ app: Application) async throws {
             .previews,
             .notes,
             .posts,
-            .catalogue
+            .catalogue,
+            .comments
         ]
     )
     try await registry.configure(app)
