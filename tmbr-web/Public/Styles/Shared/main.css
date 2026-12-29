@@ -1027,3 +1027,106 @@ p.published-date {
         min-height: 100dvh;
     }
 }
+
+/*
+ ------------------------------------------------
+ Comments
+ ------------------------------------------------
+ */
+
+#comments {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    padding-bottom: 60px;
+}
+
+#comments h2 {
+    font-size: 2.2rem;
+    line-height: normal;
+    margin: 0;
+}
+
+#comments ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+}
+
+#comments article {
+    padding: 0;
+    gap: 0.25em;
+}
+
+#comments article header,
+#comments article footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75em;
+}
+
+#comments article header time {
+    opacity: 0.65;
+}
+
+#comments article p {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+#comments form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+#comments footer form {
+    flex-direction: row;
+}
+
+#comments textarea,
+#comments input[type="text"] {
+    font: inherit;
+    color: inherit;
+    background: var(--input-background-hover);
+    border: none;
+    border-radius: 6px;
+    padding: 8px;
+    width: 100%;
+}
+
+#comments textarea {
+    resize: vertical;
+}
+
+#comments button {
+    align-self: flex-start;
+    font-family: system-ui, -apple-system, Helvetica, sans-serif;
+}
+
+#comments details[open] {
+    flex-basis: 100%;
+}
+
+#comments .comment-pending {
+    font-style: italic;
+}
+
+#comments .comment-error {
+    color: var(--error-color);
+    margin: 0;
+}
+
+/* Honeypot: off-screen for people, still in the form for bots. */
+#comments .comment-website {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}

@@ -10,6 +10,14 @@ struct AuthAPIController: RouteCollection {
 
     func boot(routes: RoutesBuilder) throws {
         routes.post("api", "apple", "auth", use: signIn)
+        routes.put("api", "account", "display-name", use: setDisplayName)
+    }
+
+    @Sendable
+    private func setDisplayName(_ req: Request) async throws -> UserResponse {
+        let payload = try req.content.decode(DisplayNamePayload.self)
+        let user = try await req.commands.auth.displayName(payload.displayName)
+        return UserResponse(user: user)
     }
 
     @Sendable

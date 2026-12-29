@@ -100,13 +100,15 @@ func withAuthenticatedApp(
 @discardableResult
 func makeTestUser(
     role: User.Role = .standard,
+    firstName: String? = "Test",
+    lastName: String? = "User",
     on app: Application
 ) async throws -> (User, HTTPHeaders) {
     let user = User(
         appleID: "test-apple-\(UUID().uuidString)",
         email: "test@example.com",
-        firstName: "Test",
-        lastName: "User",
+        firstName: firstName,
+        lastName: lastName,
         role: role
     )
     try await user.save(on: app.db)

@@ -12,3 +12,4 @@ public typealias ImageID = Int
 public typealias PreviewID = UUID
 public typealias UserID = Int
 public typealias PlaylistID = Int
+public typealias CommentID = UUID
