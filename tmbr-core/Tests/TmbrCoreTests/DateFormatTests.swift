@@ -5,19 +5,15 @@ import TmbrCore
 @Suite("DateFormat")
 struct DateFormatTests {
 
-    /// Noon in the current time zone, which is the one the formatter uses.
-    private func date(_ year: Int, _ month: Int, _ day: Int) throws -> Date {
-        let components = DateComponents(year: year, month: month, day: day, hour: 12)
-        return try #require(Calendar(identifier: .gregorian).date(from: components))
-    }
-
-    @Test("shortDate is day, abbreviated month and year")
+    /// The exact text depends on the current locale, so only locale-independent facts are checked.
+    @Test("shortDate is shorter than publishDate and has no time")
     func shortDate() throws {
-        #expect(try date(2026, 12, 27).formatted(.shortDate) == "27 Dec 2026")
-    }
+        let components = DateComponents(year: 2026, month: 9, day: 27, hour: 12)
+        let date = try #require(Calendar(identifier: .gregorian).date(from: components))
+        let short = date.formatted(.shortDate)
 
-    @Test("shortDate has no leading zero, and September is Sep")
-    func shortDateSeptember() throws {
-        #expect(try date(2026, 9, 5).formatted(.shortDate) == "5 Sep 2026")
+        #expect(!short.isEmpty)
+        #expect(short.count < date.formatted(.publishDate).count)
+        #expect(!short.contains(":"))
     }
 }

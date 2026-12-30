@@ -400,7 +400,7 @@ Quotes page:
 
 **Goal:** new row layout, short dates, post numbers outside the column.
 
-**Dates.** In `tmbr-core`, `Date+Formatting.swift`, add a `shortDate` format next to `publishDate`: `d MMM yyyy`, for example "27 Dec 2026". Use a fixed `en_US_POSIX` locale, because some English locales abbreviate September as "Sept". Add a test in `TmbrCoreTests`. Don't change `publishDate`; other pages use it.
+**Dates.** In `tmbr-core`, `Date+Formatting.swift`, add a `shortDate` format next to `publishDate`, for example "27 Dec 2026". Use the medium date style in the current locale, not a fixed locale or format string: the format is shared with the native app and should feel native there. Add a test in `TmbrCoreTests`. Don't change `publishDate`; other pages use it.
 
 Use `shortDate` in:
 - `PostItemViewModel` (`Page+Posts.swift`). It builds the date in two places; change both.

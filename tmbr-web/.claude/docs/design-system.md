@@ -59,7 +59,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 
 ### Dates
 
-- Lists and comments: short, "27 Dec 2026".
+- Lists and comments: short, "27 Dec 2026". The order and abbreviations follow the current locale.
 - Posts and notes: full, "Sunday, 27 December 2026".
 
 ## 3. Where things go

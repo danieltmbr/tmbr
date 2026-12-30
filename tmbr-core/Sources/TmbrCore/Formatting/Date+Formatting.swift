@@ -34,11 +34,11 @@ public struct DateFormat: Sendable {
 #endif
     }
 
-    /// "27 Dec 2026". The locale is fixed because some English locales abbreviate September as "Sept".
+    /// Day, abbreviated month and year in the current locale, e.g. "27 Dec 2026" or "Dec 27, 2026".
     public static let shortDate = Self { date in
         let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
-        dateFormatter.dateFormat = "d MMM yyyy"
+        dateFormatter.dateStyle = .medium
+        dateFormatter.timeStyle = .none
         return dateFormatter.string(from: date)
     }
 
