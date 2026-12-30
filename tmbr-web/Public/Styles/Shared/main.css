@@ -242,7 +242,14 @@ main article {
     display: flex;
     flex-direction: column;
     margin: 0;
-    padding-bottom: 60px;
+}
+
+main > article {
+    gap: var(--gap-groups);
+}
+
+main > article > .published-date {
+    text-box: trim-both cap alphabetic;
 }
 
 h1 {
@@ -256,13 +263,53 @@ main > section {
     gap: var(--gap-groups);
 }
 
-main article h4 {
-    margin-block-end: 0.3em;
+main article p {
+    margin: 0;
+    white-space: pre-wrap;
 }
 
-main article p {
-    margin: 0.5em 0;
-    white-space: pre-wrap;
+/* Written content: posts, notes and longer messages. */
+.prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-between);
+}
+
+.prose > * {
+    margin: 0;
+}
+
+.prose :is(p, li, h2, h3, h4) {
+    text-box: trim-both cap alphabetic;
+}
+
+/* Not part of a line of text, or trimming that line would pull the image over the text above. */
+.prose img {
+    display: block;
+}
+
+.prose :is(ul, ol) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+}
+
+.prose li > * + * {
+    margin-block-start: var(--gap-within);
+}
+
+/* A list right after plain text: that line isn't trimmed, so take its spare space off the gap. */
+.prose li > :is(ul, ol):first-child {
+    margin-block-start: calc(var(--gap-within) - (1lh - 1cap) / 2);
+}
+
+.prose blockquote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+    padding-inline-start: 3rem;
+    font-size: var(--text-heading);
+    line-height: 1.6;
 }
 
 main article sup {
@@ -291,19 +338,8 @@ main article section.references li::before {
     content: counter(list-item) ": ";
 }
 
-main article li {
-    padding: 0 0;
-}
-
-main article li p {
-    margin-block-start: 0.5em;
-    margin-block-end: 0.5em;
-}
-
 main article blockquote {
     font-style: italic;
-    font-size: 1.25em;
-    line-height: 160%;
     opacity: 0.8;
 }
 
@@ -316,7 +352,6 @@ main article table {
     border-radius: 12px;
     font-size: 0.8em;
     padding: 6px;
-    margin: 20px 0px;
 }
 
 main article table > thead th {
@@ -338,10 +373,6 @@ main article table td {
     padding: 4px 6px;
 }
 
-main article ul {
-    margin: 0.5em 0;
-}
-
 main article img {
     max-width: 100%;
 }
@@ -352,13 +383,8 @@ main > a > svg {
 }
 
 main article > a > svg.signature {
+    display: block;
     transform: translateX(-16px);
-}
-
-/* The date's own margins are equal on both sides, but the body above it adds a paragraph margin:
-   give the signature the same, so the date doesn't look closer to it than to the text. */
-main article > p.published-date + a {
-    margin-top: 0.5em;
 }
 
 main article > header {
@@ -504,8 +530,13 @@ main article > cite::before {
 }
 
 
+article.note {
+    gap: var(--gap-within);
+    padding-bottom: 60px;
+}
+
 article.note > p.published-date {
-    margin: 0;
+    text-box: trim-both cap alphabetic;
 }
 
 /*
@@ -639,10 +670,6 @@ ol.instructions > li > picture img {
 hr {
     border: none;
     border-top: 1px solid;
-}
-
-article hr {
-    margin: 1.5em 0;
 }
 
 /*
@@ -1060,11 +1087,6 @@ form#signout {
     color: var(--quiet);
 }
 
-p.published-date {
-    margin: 1.6em 0;
-    display: block;
-}
-
 .signin-button {
     width: 240px;
     height: 40px;
@@ -1158,11 +1180,6 @@ p.published-date {
  */
 
 @media screen and (max-width: 600px) {
-    main article blockquote {
-        margin-inline-start: 20px;
-        margin-inline-end: 20px;
-    }
-    
     main article > a > svg.signature {
         transform: translateX(-12px);
     }

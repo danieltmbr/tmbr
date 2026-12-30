@@ -40,6 +40,8 @@ section.quote-page figure blockquote .citation::before {
 
 section.quote-page figure > blockquote {
     margin: 0;
+    font-size: var(--text-heading);
+    line-height: 1.6;
     text-align: center;
 }
 

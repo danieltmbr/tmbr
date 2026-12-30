@@ -11,7 +11,7 @@
     #export("main"):
         <article>
             <h1>Notifications</h1>
-            
+            <div class="prose">            
             <p>To receive notifications from a desktop browser, just click on the bell icon below to grant permissions. You can disable them by clicking on it again.</p>
             
             <h4>Mobile notifications</h4>
@@ -89,7 +89,7 @@
                 </li>
             </ol>
             <p>Tap again on the crossed bell to disable notifications.</p>
-            <p></p>
+            </div>
             <a href="/">#extend("Shared/signature")</a>
         </article>
     #endexport

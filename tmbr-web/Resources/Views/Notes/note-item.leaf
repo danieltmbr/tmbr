@@ -3,7 +3,7 @@
     #if(note.error):
     <p class="note-error system-info">#(note.error)</p>
     #endif
-    <div class="note-body">#unsafeHTML(note.body)</div>
+    <div class="note-body prose">#unsafeHTML(note.body)</div>
     #if(note.editDetails):
     <div class="note-edit-area">
         <textarea autocapitalize="sentences" spellcheck="true">#(note.editDetails.rawBody)</textarea>
