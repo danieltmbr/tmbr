@@ -10,6 +10,9 @@
     
     #export("main"):
         <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
             #extend("Shared/site-navigation")
         </header>
         <section aria-label="Gallery">
