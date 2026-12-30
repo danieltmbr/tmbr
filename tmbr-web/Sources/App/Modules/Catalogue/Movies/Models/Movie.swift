@@ -86,7 +86,7 @@ extension PreviewModelMiddleware where M == Movie {
                     let parts = [year, movie.director].compactMap { $0 }.filter { !$0.isEmpty }
                     return parts.isEmpty ? nil : parts.joined(separator: ", ")
                 }()
-                preview.$image.id = movie.cover?.id
+                preview.$image.id = movie.$cover.id
                 preview.externalLinks = movie.resourceURLs
             },
             fetch: { movie, database in

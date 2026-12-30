@@ -92,7 +92,7 @@ extension PreviewModelMiddleware where M == Podcast {
             configure: { preview, podcast in
                 preview.primaryInfo = podcast.episodeTitle
                 preview.secondaryInfo = podcast.title
-                preview.$image.id = podcast.artwork?.id
+                preview.$image.id = podcast.$artwork.id
                 preview.externalLinks = podcast.resourceURLs
             },
             fetch: { podcast, database in
