@@ -114,19 +114,19 @@ main > article {
     min-height: 0;
 }
 
-main > section > ul > a {
+main section > ul > a {
     text-decoration: none;
     color: inherit;
 }
 
-main > section > ul:has(> a) {
+main section > ul:has(> a) {
     container: entries / inline-size;
     margin: calc(var(--gap-between) / -2) 0;
     padding: 0;
     list-style: none;
 }
 
-main > section > ul > a > li {
+main section > ul > a > li {
     display: grid;
     grid-template-columns: 1fr auto;
     column-gap: var(--gap-between);
@@ -137,32 +137,32 @@ main > section > ul > a > li {
     line-height: 1.53;
 }
 
-main > section > ul > a > li > span {
+main section > ul > a > li > span {
     text-box: trim-both cap alphabetic;
 }
 
-main > section > ul > a > li > span > span {
+main section > ul > a > li > span > span {
     text-box: inherit;
 }
 
-main > section > ul > a > li .published-date {
+main section > ul > a > li .published-date {
     grid-column: 2;
     grid-row: 1;
 }
 
-main > section > ul > a > li .secondary-info {
+main section > ul > a > li .secondary-info {
     grid-column: 1;
     grid-row: 2;
     font-size: var(--text-detail);
     color: var(--quiet);
 }
 
-main > section > ul.counted > a > li {
+main section > ul.counted > a > li {
     position: relative;
     grid-template-columns: 1fr auto;
 }
 
-main > section > ul.counted > a > li > .post-id {
+main section > ul.counted > a > li > .post-id {
     position: absolute;
     inset-inline-end: 100%;
     margin-inline-end: 1.2rem;
@@ -171,16 +171,16 @@ main > section > ul.counted > a > li > .post-id {
     font-variant-numeric: tabular-nums;
 }
 
-main > section > ul.counted > a > li > .post-title {
+main section > ul.counted > a > li > .post-title {
     grid-column: 1;
     grid-row: 1;
 }
 
 @media (max-width: 639px) {
-    main > section > ul.counted > a > li {
+    main section > ul.counted > a > li {
         padding-inline-start: calc(var(--text) * 2.12);
     }
-    main > section > ul.counted > a > li > .post-id {
+    main section > ul.counted > a > li > .post-id {
         inset-inline: 0 auto;
         inline-size: calc(var(--text) * 1.42);
         margin: 0;
@@ -189,10 +189,10 @@ main > section > ul.counted > a > li > .post-title {
 }
 
 @container entries (max-width: 440px) {
-    main > section > ul > a > li, main > section > ul.counted > a > li {
+    main section > ul > a > li, main section > ul.counted > a > li {
         grid-template-columns: 1fr;
     }
-    main > section > ul > a > li .published-date, main > section > ul.counted > a > li > .post-date {
+    main section > ul > a > li .published-date, main section > ul.counted > a > li > .post-date {
         grid-column: 1;
         grid-row: 2;
         text-align: start;
@@ -207,12 +207,12 @@ main > section > ul.counted > a > li > .post-title {
     .stacked-date {
         display: inline;
     }
-    main > section > ul > a > li:has(.stacked-date) > .published-date {
+    main section > ul > a > li:has(.stacked-date) > .published-date {
         display: none;
     }
 }
 
-main > section > ul > a:hover > li {
+main section > ul > a:hover > li {
     color: LinkText !important;
 }
 
@@ -387,103 +387,97 @@ main article > a > svg.signature {
     transform: translateX(-16px);
 }
 
-main article > header {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 16px;
-    width: 100%;
-    margin: 1em 0 1em 0;
+/* Catalogue items */
+main > article:has(> header) {
+    gap: var(--gap-parts);
 }
 
-main article > header .details {
+main > article > header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--gap-between);
+    align-items: start;
+}
+
+main > article > header .details,
+main > article > header hgroup {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: stretch;
+    gap: var(--gap-within);
 }
 
-main article > header h1 {
-    margin: 0;
-}
-
-main article > header h3 {
-    margin: 0.6em 0;
-}
-
-main article > header p {
-    margin: 0;
-    font-size: 1.4rem;
-}
-
-main article > header ul {
-    margin: 0.5em 0 0 0;
-    padding: 0;
-    font-size: 1.4rem;
-}
-
-main article > header ul > li {
+main > article > header :is(p, ul) {
     margin: 0;
     padding: 0;
+    font-size: var(--text-detail);
+    text-box: trim-both cap alphabetic;
+}
+
+main > article > header p {
+    color: var(--quiet);
+}
+
+main > article > header hgroup > p {
+    font-size: var(--text-heading);
+    color: inherit;
+}
+
+main > article > header ul > li {
     display: inline-block;
 }
 
-main article > header ul > li + li::before {
+main > article > header ul > li + li::before {
     content: " · ";
 }
 
-main article > header ul > li > a:hover {
+main > article > header ul > li > a:hover {
     color: LinkText !important;
 }
 
-main article > header #tracks-section {
-    margin-top: 1em;
-}
-
-main article > header #tracks-section h4 {
-    margin: 0 0 0.3em 0;
-}
-
-main article > header .tracklist {
-    margin: 0;
-    font-size: 1.5rem;
-    line-height: 1.6;
-}
-
-main article > header .tracklist li {
-    padding: 0;
-}
-
-main article > header .artwork {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-}
-
-main article > header .artwork > img {
-    max-width: 130px;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+main > article > header .artwork > img {
     display: block;
+    inline-size: 120px;
+    block-size: auto;
     border-radius: 5px;
 }
 
-main article section.post {
-    padding-bottom: 30px;
+@media (max-width: 480px) {
+    main > article > header .artwork > img {
+        inline-size: 88px;
+    }
 }
 
-main article section.post a {
-    text-decoration: none;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 0.4rem;
-    row-gap: 0;
-    align-items: baseline;
+main > article > section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-between);
 }
 
-main article section.post a:hover {
-    color: LinkText !important;
+main > article > section > h3 {
+    margin: 0;
+    font-size: var(--text-heading);
+    text-box: trim-both cap alphabetic;
+}
+
+#tracks-section > .tracklist {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+}
+
+#tracks-section > .tracklist > li {
+    text-box: trim-both cap alphabetic;
+}
+
+/* Tracks not in the catalogue yet are buttons for the owner, but read like the linked ones. */
+#tracks-section > .tracklist button {
+    display: block;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-box: trim-both cap alphabetic;
 }
 
 main section.quotes article * {
@@ -532,7 +526,10 @@ main article > cite::before {
 
 article.note {
     gap: var(--gap-within);
-    padding-bottom: 60px;
+}
+
+:is(.note-new, article.note) + article.note {
+    margin-block-start: calc(var(--gap-groups) - var(--gap-between));
 }
 
 article.note > p.published-date {
@@ -550,19 +547,35 @@ article.note:has(.note-edit-area) {
     position: relative;
 }
 
-.note-new {
-    margin-bottom: 2em;
+.note-new,
+article.note.editing .note-edit-area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
 }
 
 .note-edit-area {
-    position: relative;
-    margin-top: 1em;
     display: none;
+}
+
+/* On a line of their own above the text, never on top of it. */
+:is(.note-new, .note-edit-area) > .note-controls {
+    position: static;
+    justify-content: flex-end;
+    gap: 1.6rem;
+}
+
+:is(.note-new, .note-edit-area) > .note-controls > label {
+    padding: 0;
+    background: none;
+    font-size: var(--text-control);
+    font-weight: 500;
+    line-height: 1.2;
 }
 
 article.note:has(.note-edit-area) > button {
     position: absolute;
-    top: -2px;
+    top: -8px;
     right: -4px;
     padding: 4px;
     opacity: 0;
@@ -581,21 +594,18 @@ article.note.editing .note-body {
     display: none;
 }
 
-article.note.editing .note-edit-area {
-    display: block;
-}
-
 .note-new textarea,
 article.note.editing textarea {
-    width: calc(100% + 16px);
+    width: calc(100% + 2 * var(--hang));
     border: none;
     outline: none;
     background: transparent;
     font: inherit;
     line-height: inherit;
+    letter-spacing: inherit;
     color: inherit;
-    padding: 4px 72px 4px 8px;
-    margin: 0 -8px;
+    padding: var(--hang);
+    margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
     resize: none;
     border-radius: 6px;
     overflow: hidden;
@@ -611,8 +621,8 @@ article.note.editing textarea:focus {
 }
 
 .note-new textarea::placeholder {
-    color: currentColor;
-    opacity: 0.35;
+    color: color-mix(in srgb, CanvasText 55%, Canvas);
+    opacity: 1;
 }
 
 @keyframes note-saved-flash {
@@ -678,7 +688,7 @@ hr {
  ------------------------------------------------
  */
 
-main > section > ul > a > li span.primary-info {
+main section > ul > a > li span.primary-info {
     text-decoration: underline;
     text-decoration-thickness: 1px;
 }
@@ -1182,17 +1192,6 @@ form#signout {
 @media screen and (max-width: 600px) {
     main article > a > svg.signature {
         transform: translateX(-12px);
-    }
-    
-    main article > header {
-        display: flex;
-        flex-direction: column-reverse;
-        align-items: initial;
-        gap: 2em;
-    }
-    
-    main article > header .artwork {
-        justify-content: center;
     }
 }
 

@@ -6,8 +6,6 @@
     <div class="note-body prose">#unsafeHTML(note.body)</div>
     #if(note.editDetails):
     <div class="note-edit-area">
-        <textarea autocapitalize="sentences" spellcheck="true">#(note.editDetails.rawBody)</textarea>
-        <input type="hidden" class="note-access-fallback" value="private" />
         <div class="note-controls">
             <label class="note-access">
                 <input type="checkbox" class="note-access-toggle" value="public"
@@ -22,6 +20,8 @@
                 </select>
             </label>
         </div>
+        <textarea autocapitalize="sentences" spellcheck="true">#(note.editDetails.rawBody)</textarea>
+        <input type="hidden" class="note-access-fallback" value="private" />
     </div>
     <button type="button" class="icon" aria-label="Edit note">#extend("Icons/square-and-pencil")</button>
     #endif

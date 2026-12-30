@@ -10,13 +10,15 @@
             </header>
 
             #if(post):
-            <section class="post">
+            <section>
                 <h3>Post</h3>
-                <a href="/posts/#(post.id)">
-                    <span class="post-id">#(post.id).</span>
-                    <span class="post-title">#(post.title)</span>
-                    <span class="post-date published-date">#(post.publishDate)</span>
-                </a>
+                <ul class="counted">
+                    <a href="/posts/#(post.id)"><li>
+                        <span class="post-id">#(post.id).</span>
+                        <span class="post-title">#(post.title)</span>
+                        <span class="post-date published-date">#(post.publishDate)</span>
+                    </li></a>
+                </ul>
             </section>
             #endif
 
@@ -26,8 +28,6 @@
                 <h3>Notes</h3>
                 #if(allowsNewNote):
                 <div class="note-new">
-                    <textarea placeholder="Write your thoughts..." autocapitalize="sentences" spellcheck="true"></textarea>
-                    <input type="hidden" class="note-access-fallback" value="private" />
                     <div class="note-controls">
                         <label class="note-access">
                             <input type="checkbox" class="note-access-toggle" value="public" />
@@ -40,6 +40,8 @@
                             </select>
                         </label>
                     </div>
+                    <textarea placeholder="Write your thoughts..." autocapitalize="sentences" spellcheck="true"></textarea>
+                    <input type="hidden" class="note-access-fallback" value="private" />
                 </div>
                 #endif
                 #for(note in notes):

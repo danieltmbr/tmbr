@@ -2,33 +2,14 @@
 
     #export("detail-header"):
     <div class="details">
-        <h1>#(title)</h1>
-        <h3>by #(artist)</h3>
+        <hgroup>
+            <h1>#(title)</h1>
+            <p>by #(artist)</p>
+        </hgroup>
         #if(info):
         <p>#(info)</p>
         #endif
         #extend("Catalogue/resources")
-        #if(tracks):
-        <section id="tracks-section">
-            <h4>Tracklist</h4>
-            <ol class="tracklist">
-                #for(track in tracks):
-                <li>
-                    #if(track.href):
-                    <a href="#(track.href)">#(track.title)</a>
-                    #elseif(allowsNewNote):
-                    <form method="post" action="/songs/promote">
-                        <input type="hidden" name="previewID" value="#(track.previewID)" />
-                        <button type="submit" class="link">#(track.title)</button>
-                    </form>
-                    #else:
-                    #(track.title)
-                    #endif
-                </li>
-                #endfor
-            </ol>
-        </section>
-        #endif
     </div>
     #if(artwork):
     <div class="artwork">
@@ -38,6 +19,27 @@
     #endexport
 
     #export("detail-body"):
+    #if(count(tracks) > 0):
+    <section id="tracks-section">
+        <h3>Tracklist</h3>
+        <ol class="tracklist">
+            #for(track in tracks):
+            <li>
+                #if(track.href):
+                <a href="#(track.href)">#(track.title)</a>
+                #elseif(allowsNewNote):
+                <form method="post" action="/songs/promote">
+                    <input type="hidden" name="previewID" value="#(track.previewID)" />
+                    <button type="submit" class="link">#(track.title)</button>
+                </form>
+                #else:
+                #(track.title)
+                #endif
+            </li>
+            #endfor
+        </ol>
+    </section>
+    #endif
     #endexport
 
 #endextend

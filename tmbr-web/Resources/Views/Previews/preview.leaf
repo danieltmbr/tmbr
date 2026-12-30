@@ -2,10 +2,12 @@
 
     #export("detail-header"):
     <div class="details">
-        <h1>#(title)</h1>
-        #if(subtitle):
-        <h3>#(subtitle)</h3>
-        #endif
+        <hgroup>
+            <h1>#(title)</h1>
+            #if(subtitle):
+            <p>#(subtitle)</p>
+            #endif
+        </hgroup>
         #extend("Catalogue/resources")
     </div>
     #if(artwork):
