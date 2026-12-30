@@ -11,7 +11,7 @@ struct NoteInput: Decodable {
 
     let language: Language
 
-    init(access: Access, body: String, language: Language = .en) {
+    init(access: Access, body: String, language: Language) {
         self.access = access
         self.body = body
         self.language = language

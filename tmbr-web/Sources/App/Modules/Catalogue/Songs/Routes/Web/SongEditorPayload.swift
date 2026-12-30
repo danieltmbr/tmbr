@@ -103,9 +103,3 @@ extension SongInput {
     }
 }
 
-extension NoteInput {
-
-    init(body: String, access: Access) {
-        self.init(access: access, body: body)
-    }
-}

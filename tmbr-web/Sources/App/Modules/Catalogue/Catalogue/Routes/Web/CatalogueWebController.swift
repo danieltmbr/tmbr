@@ -71,7 +71,7 @@ struct CatalogueWebController: RouteCollection {
                     categoryName: payload.category
                 )
             )
-            let syncEntries = payload.notes.map { SyncNoteEntry(id: $0.noteID, body: $0.body, access: $0.access, deleted: $0.deleted ?? false) }
+            let syncEntries = payload.notes.map { SyncNoteEntry(id: $0.noteID, body: $0.body, access: $0.access, language: $0.language, deleted: $0.deleted ?? false) }
             _ = try await request.commands.notes.sync(SyncNotesInput(attachment: updatedPreview, parentAccess: preview.parentAccess, entries: syncEntries))
             return request.redirect(to: "/catalogue/item/\(previewID)")
         } catch {
@@ -150,7 +150,7 @@ struct CatalogueWebController: RouteCollection {
                         ownerID: userID
                     )
                 )
-                let noteInputs = payload.notes.map { NoteInput(body: $0.body, access: $0.access && payload.access) }
+                let noteInputs = payload.notes.map { NoteInput(access: $0.access && payload.access, body: $0.body, language: $0.language ?? .en) }
                 let notes = try await commands.notes.batchCreate(noteInputs, for: preview)
                 let notifyInput = notes.first.map { NotifyPreviewInput(preview: preview, language: $0.language.rawValue) }
                 return (preview, notifyInput)

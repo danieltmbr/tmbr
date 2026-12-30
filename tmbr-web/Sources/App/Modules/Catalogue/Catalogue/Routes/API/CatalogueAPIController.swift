@@ -58,7 +58,7 @@ struct CatalogueAPIController: RouteCollection {
         }
         let payload = try request.content.decode(NotePayload.self)
         _ = try await request.commands.previews.fetch(previewID, for: .write)
-        let input = CreateNoteInput(body: payload.body, access: payload.access, attachmentID: previewID)
+        let input = CreateNoteInput(body: payload.body, access: payload.access, attachmentID: previewID, language: payload.language ?? .en)
         let note = try await request.commands.notes.create(input)
         try await note.$attachment.load(on: request.commandDB)
         try await note.$author.load(on: request.commandDB)

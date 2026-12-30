@@ -149,3 +149,7 @@ let query = Note
 ```
 
 The `.with()` is still needed if you want the relationship populated on the returned models — the JOIN only makes the table available for filtering/sorting.
+
+### Raw SQL Filters
+
+Fluent joins filters with `AND` and doesn't add parentheses around `.sql(unsafeRaw:)`. Wrap raw SQL that contains `OR` in parentheses, or it cancels the query's other conditions (incident 013).

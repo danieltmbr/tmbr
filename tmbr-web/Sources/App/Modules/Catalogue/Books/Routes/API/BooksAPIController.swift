@@ -91,7 +91,7 @@ struct BooksAPIController: RouteCollection {
                 if let entries = payload.notes {
                     let preview = try await commands.previews.fetch(book.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
-                        SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, deleted: entry.deleted ?? false)
+                        SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
                     _ = try await commands.notes.sync(
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
@@ -124,7 +124,8 @@ struct BooksAPIController: RouteCollection {
             let input = CreateNoteInput(
                 body: payload.body,
                 access: payload.access,
-                attachmentID: book.$preview.id
+                attachmentID: book.$preview.id,
+                language: payload.language ?? .en
             )
             let note = try await request.commands.notes.create(input)
             try await note.$attachment.load(on: request.commandDB)

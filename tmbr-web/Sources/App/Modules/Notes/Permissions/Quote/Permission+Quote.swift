@@ -46,22 +46,25 @@ extension Permission<QueryBuilder<Quote>> {
                 postCondition = "posts.state = 'published'"
             }
 
+            // The outer parentheses keep the OR from cancelling the query's other conditions.
             query.filter(.sql(unsafeRaw: """
                 (
-                    quotes.note_id IS NOT NULL
-                    AND EXISTS (
-                        SELECT 1 FROM notes
-                        WHERE notes.id = quotes.note_id
-                        AND (\(noteCondition))
+                    (
+                        quotes.note_id IS NOT NULL
+                        AND EXISTS (
+                            SELECT 1 FROM notes
+                            WHERE notes.id = quotes.note_id
+                            AND (\(noteCondition))
+                        )
                     )
-                )
-                OR
-                (
-                    quotes.post_id IS NOT NULL
-                    AND EXISTS (
-                        SELECT 1 FROM posts
-                        WHERE posts.id = quotes.post_id
-                        AND (\(postCondition))
+                    OR
+                    (
+                        quotes.post_id IS NOT NULL
+                        AND EXISTS (
+                            SELECT 1 FROM posts
+                            WHERE posts.id = quotes.post_id
+                            AND (\(postCondition))
+                        )
                     )
                 )
                 """))
