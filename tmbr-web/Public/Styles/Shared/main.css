@@ -1280,6 +1280,16 @@ main > article:has(~ #comments) {
     text-box: trim-both cap alphabetic;
 }
 
+/* Sign in to comment */
+#comments > p > a {
+    font-size: var(--text-detail);
+    color: var(--quiet);
+}
+
+#comments > p > a:hover {
+    color: LinkText;
+}
+
 /* Belongs to the form below it. */
 #comments > p[role="alert"] {
     margin-bottom: calc(var(--gap-within) - var(--gap-groups));
