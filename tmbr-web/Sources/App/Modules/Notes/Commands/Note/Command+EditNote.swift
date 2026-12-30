@@ -16,7 +16,7 @@ struct EditNoteInput: Sendable {
 
     let language: Language?
 
-    init(id: NoteID, access: Access, body: String, language: Language? = nil) {
+    init(id: NoteID, access: Access, body: String, language: Language?) {
         self.id = id
         self.access = access
         self.body = body

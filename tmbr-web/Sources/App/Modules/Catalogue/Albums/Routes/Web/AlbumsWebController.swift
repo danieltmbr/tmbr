@@ -95,7 +95,7 @@ struct AlbumsWebController: RouteCollection {
                     album = try await commands.albums.create(albumInput)
                     let preview = try await commands.previews.fetch(album.$preview.id, for: .write)
                     let noteInputs = payload.notes.map { entry in
-                        NoteInput(body: entry.body, access: entry.access && payload.access)
+                        NoteInput(access: entry.access && payload.access, body: entry.body, language: entry.language ?? .en)
                     }
                     let notes = try await commands.notes.batchCreate(noteInputs, for: preview)
                     if let firstNote = notes.first {
@@ -120,6 +120,7 @@ struct AlbumsWebController: RouteCollection {
                             id: entry.noteID,
                             body: entry.body,
                             access: entry.access,
+                            language: entry.language,
                             deleted: entry.deleted ?? false
                         )
                     }

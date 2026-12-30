@@ -10,6 +10,8 @@ struct SyncNoteEntry: Sendable {
     let id: NoteID?
     let body: String
     let access: Access
+    /// `nil` keeps the note's current language, or means English for a new note.
+    let language: Language?
     let deleted: Bool
 }
 
@@ -69,8 +71,11 @@ struct SyncNotesCommand: Command {
                     try await delete(noteID)
                 } else {
                     let effectiveAccess = entry.access && input.parentAccess
-                    if note.body != entry.body || note.access != effectiveAccess {
-                        let updated = try await edit(EditNoteInput(id: noteID, access: entry.access, body: entry.body))
+                    let language = entry.language ?? note.language
+                    if note.body != entry.body || note.access != effectiveAccess || note.language != language {
+                        let updated = try await edit(
+                            EditNoteInput(id: noteID, access: entry.access, body: entry.body, language: language)
+                        )
                         results.append(updated)
                     } else {
                         results.append(note)
@@ -79,7 +84,14 @@ struct SyncNotesCommand: Command {
             } else if !entry.deleted {
                 let body = entry.body.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !body.isEmpty else { continue }
-                let note = try await create(CreateNoteInput(body: body, access: entry.access, attachmentID: attachmentID))
+                let note = try await create(
+                    CreateNoteInput(
+                        body: body,
+                        access: entry.access,
+                        attachmentID: attachmentID,
+                        language: entry.language ?? .en
+                    )
+                )
                 results.append(note)
             }
         }

@@ -13,7 +13,7 @@ struct CreateNoteInput: Decodable {
 
     var attachmentID: UUID
 
-    var language: Language = .en
+    var language: Language
 }
 
 struct CreateNoteCommand: Command {
