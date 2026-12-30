@@ -2,7 +2,7 @@
 #if(comments.isOpen || comments.count > 0):
 <details id="comments" #if(comments.error):open#endif>
     <summary>
-        <h4>Comments <span>(#(comments.count))</span></h4>
+        <span>#if(comments.count == 0):Add a comment#elseif(comments.count == 1):1 comment#else:#(comments.count) comments#endif</span>
         #extend("Icons/chevron-down")
     </summary>
 
@@ -12,7 +12,7 @@
         <li id="#(comment.anchor)">
             <article class="comment">
                 <header>
-                    <span>#(comment.author)</span>
+                    <span>#(comment.author)</span> ·
                     <span class="published-date">#(comment.date)#if(comment.isEdited): · edited#endif</span>
                 </header>
                 <p>#(comment.body)</p>
@@ -62,7 +62,7 @@
                 <input type="hidden" name="_csrf" value="#(comments.csrf)" />
                 <input type="hidden" name="returnPath" value="#(comments.returnPath)" />
                 <label for="comment-display-name">Choose the name shown next to your comments</label>
-                <input id="comment-display-name" name="displayName" type="text" required maxlength="50" autocomplete="nickname" value="#(comments.viewer.suggestedName)" />
+                <input id="comment-display-name" name="displayName" type="text" required maxlength="50" autocomplete="nickname" placeholder="Your name" value="#(comments.viewer.suggestedName)" />
                 <button type="submit" class="icon" aria-label="Continue">#extend("Icons/paper-plane")</button>
             </form>
             #else:

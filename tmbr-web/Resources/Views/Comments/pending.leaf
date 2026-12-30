@@ -16,7 +16,7 @@
                 <li>
                     <article class="comment">
                         <header>
-                            <span>#(item.author)</span>
+                            <span>#(item.author)</span> ·
                             <span class="published-date">#(item.date)</span>
                         </header>
                         <p>#(item.body)</p>

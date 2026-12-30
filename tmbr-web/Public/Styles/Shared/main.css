@@ -1222,49 +1222,51 @@ main > article:has(~ #comments) {
     flex: 0 0 auto;
 }
 
-/* Supporting content: a closed "Comments (n)" disclosure, quieter than the post itself. */
+/* Supporting content: closed behind one quiet line, "1 comment". */
 #comments {
     width: 100%;
     max-width: 600px;
-    padding-bottom: 60px;
-    font-size: 0.8em;
 }
 
 #comments::details-content {
     display: flex;
     flex-direction: column;
-    gap: 1.5em;
+    gap: var(--gap-groups);
 }
 
 #comments[open]::details-content {
-    padding-top: 1.5em;
+    padding-top: var(--gap-between);
 }
 
+/* The padding makes the line easy to tap; the margin keeps it from taking up space. */
 #comments > summary {
+    --reach: calc((var(--control) - 1cap) / 2);
     display: flex;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.8rem;
     width: fit-content;
+    padding-block: var(--reach);
+    margin-block: calc(var(--reach) * -1);
+    font-size: var(--text-detail);
+    color: var(--quiet);
     list-style: none;
     cursor: pointer;
+}
+
+#comments > summary:hover {
+    color: LinkText;
 }
 
 #comments > summary::-webkit-details-marker {
     display: none;
 }
 
-#comments > summary > h4 {
-    margin: 0;
-}
-
-#comments > summary > h4 > span {
-    font-weight: normal;
-    opacity: 0.65;
+#comments > summary > span {
+    text-box: trim-both cap alphabetic;
 }
 
 #comments > summary > svg {
     width: 12px;
-    opacity: 0.65;
     transform: rotate(-90deg);
     transition: transform 0.15s;
 }
@@ -1273,60 +1275,58 @@ main > article:has(~ #comments) {
     transform: none;
 }
 
-#comments > p[role="alert"] {
+#comments > p {
     margin: 0;
+    text-box: trim-both cap alphabetic;
+}
+
+/* Belongs to the form below it. */
+#comments > p[role="alert"] {
+    margin-bottom: calc(var(--gap-within) - var(--gap-groups));
     color: var(--error-color);
 }
 
-/* A comment (post page and moderation queue). Columns: the text, then the edit and delete icons
-   on comments you can manage — empty, so zero-width, on everyone else's. */
+/* A comment (post page and moderation queue): a note written by someone else. Columns: the text,
+   then the edit and delete icons on comments you can manage — empty, so zero-width, on everyone
+   else's. */
 ol:has(> li > article.comment) {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.5em;
+    gap: var(--gap-groups);
 }
 
 main article.comment {
     display: grid;
     grid-template-columns: 1fr auto auto;
-    padding: 0;
+    row-gap: var(--gap-within);
 }
 
-/* Like the post list: name on the left, date on the right. */
-main article.comment > header {
+main article.comment > :is(header, footer) {
+    display: block;
     grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75em;
     margin: 0;
+    font-size: var(--text-detail);
+    color: var(--quiet);
+    text-box: trim-both cap alphabetic;
 }
 
-article.comment > header > span:first-child {
-    font-weight: 500;
+/* Awaiting approval. Undo the fading of the quotes' footers. */
+main article.comment > footer {
+    opacity: 1;
 }
 
 main article.comment > p {
     grid-area: 2 / 1;
-    margin: 0.25em 0 0 0;
     white-space: pre-line;
     overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
 }
 
-article.comment > :is(form, footer) {
+article.comment > form {
     grid-column: 1 / -1;
-}
-
-/* Status line (awaiting approval); undo the site footer's and quotes' footer styles. */
-main article.comment > footer {
-    display: block;
-    font-size: inherit;
-    margin-top: 0.25em;
-    font-style: italic;
-    opacity: 0.65;
 }
 
 /* Admins moderate in place: quiet text buttons after the status. */
@@ -1351,23 +1351,21 @@ article.comment > form {
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
-    margin-top: 0.5em;
 }
 
 article.comment > form > a {
     margin-right: auto;
 }
 
-/* Edit / delete: on the body's first line, revealed on hover like inline notes. The header keeps
-   the date flush right. Browsers disagree on a button's baseline, so instead each button is one
+/* Edit / delete: on the body's first line, revealed on hover like inline notes. Browsers disagree on a button's baseline, so instead each button is one
    line of the comment's own text tall, starting where the text starts, with the icon set inline on
-   that line's baseline — exactly like a glyph of the first line. */
+   that line's baseline — exactly like a glyph of the first line. The margins trim it like the text. */
 #comments article > :is(button, form:not(:has(textarea))) {
     grid-column: auto;
     grid-row: 2;
     align-self: start;
     display: block;
-    margin: 0.25em 0 0 0;
+    margin-block: calc((1cap - 1lh) / 2);
     opacity: 0;
     transition: opacity 0.15s;
 }
@@ -1407,7 +1405,6 @@ article.comment > form > a {
 #comments article > form:has(textarea) {
     display: none;
     grid-row: 2;
-    margin-top: 0.25em;
 }
 
 #comments article.editing > :is(p, button, form:not(:has(textarea))) {
@@ -1418,29 +1415,37 @@ article.comment > form > a {
     display: block;
 }
 
+/* Written where it will be read: the text keeps its place, only the background overhangs. */
 #comments textarea,
 #comment-form > input[type="text"] {
-    width: 100%;
-    padding: 6px 8px;
+    display: block;
+    width: calc(100% + 2 * var(--hang));
+    margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
+    padding: var(--hang);
     border: none;
     border-radius: 6px;
     outline: none;
-    background: var(--input-background-hover);
+    background: transparent;
     font: inherit;
     line-height: inherit;
+    letter-spacing: inherit;
     color: inherit;
     resize: none;
     overflow: hidden;
-    display: block;
+}
+
+#comments textarea:is(:hover, :focus),
+#comment-form > input[type="text"]:is(:hover, :focus) {
+    background: var(--input-background-hover);
 }
 
 #comments textarea[aria-invalid="true"] {
     outline: 1px solid var(--error-color);
 }
 
-#comments textarea::placeholder {
-    color: currentColor;
-    opacity: 0.35;
+#comments :is(textarea, input)::placeholder {
+    color: color-mix(in srgb, CanvasText 55%, Canvas);
+    opacity: 1;
 }
 
 /* New comment / display name: the send button sits inside the field, bottom right. */
@@ -1451,12 +1456,10 @@ article.comment > form > a {
 
 #comment-form > :is(p, label) {
     grid-column: 1 / -1;
-    margin: 0 0 0.5em 0;
-}
-
-#comment-form > p {
-    font-style: italic;
-    opacity: 0.65;
+    margin: 0 0 var(--gap-within) 0;
+    font-size: var(--text-detail);
+    color: var(--quiet);
+    text-box: trim-both cap alphabetic;
 }
 
 #comment-form > :is(textarea, input[type="text"]) {
@@ -1471,10 +1474,11 @@ article.comment > form > a {
     grid-column: 2;
     grid-row: 2;
     align-self: end;
-    margin-right: 4px;
+    margin-block: calc((1cap - 1lh) / 2 - var(--hang));
+    margin-right: calc(4px - var(--hang));
     font: inherit;
     line-height: inherit;
-    height: calc(1lh + 12px);
+    height: calc(1lh + 2 * var(--hang));
     padding: 0 6px;
     display: flex;
     align-items: center;
@@ -1482,6 +1486,11 @@ article.comment > form > a {
 
 #comment-form > button > svg {
     width: 14px;
+}
+
+/* Nothing to send yet. */
+#comment-form > :placeholder-shown + button {
+    visibility: hidden;
 }
 
 /* Honeypot: off-screen for people, still in the form for bots. */
