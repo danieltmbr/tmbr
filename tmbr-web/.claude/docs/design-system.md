@@ -47,6 +47,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 - **Content is serif, controls are sans.** The search field is a control, but uses 17 px: iOS zooms the page when a focused field is smaller than 16 px.
 - **A byline is not a heading.** It has the same size as a heading but regular weight. Bold at 20 px always means "a new section starts here".
 - Use `--quiet` for quiet text instead of `opacity`. Opacity also fades children, and nested values multiply.
+- On hover, a list row changes colour as a whole: title and number in `LinkText`, date and details in a quieter shade of it.
 
 ### Underlines
 

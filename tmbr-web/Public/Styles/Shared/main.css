@@ -216,6 +216,15 @@ main section > ul > a:hover > li {
     color: LinkText !important;
 }
 
+/* The whole row changes colour: the number fully, the date and details in a quieter shade. */
+main section > ul > a:hover > li > .post-id {
+    color: inherit;
+}
+
+main section > ul > a:hover > li :is(.published-date, .secondary-info) {
+    color: color-mix(in srgb, LinkText 70%, Canvas);
+}
+
 main section a span.post-title {
     text-decoration: underline;
     text-decoration-thickness: 1px;
