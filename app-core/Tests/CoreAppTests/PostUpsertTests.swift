@@ -22,7 +22,7 @@ struct PostUpsertTests {
         PostResponse(
             id: id,
             attachment: nil,
-            author: UserResponse(id: 1, appleID: "apple", email: nil, firstName: nil, lastName: nil),
+            author: UserResponse(id: 1, firstName: nil, lastName: nil),
             content: content,
             createdAt: Date(timeIntervalSince1970: TimeInterval(id)),
             language: .en,

@@ -1,12 +1,10 @@
 import Foundation
 
+/// A user as anyone may see them: embedded in public responses as the author or owner.
+/// Account details don't belong here; a response that needs them should have its own type.
 public struct UserResponse: Codable, Sendable {
 
     public let id: UserID
-
-    public let appleID: String
-
-    public let email: String?
 
     public let firstName: String?
 
@@ -17,15 +15,11 @@ public struct UserResponse: Codable, Sendable {
 
     public init(
         id: UserID,
-        appleID: String,
-        email: String?,
         firstName: String?,
         lastName: String?,
         displayName: String? = nil
     ) {
         self.id = id
-        self.appleID = appleID
-        self.email = email
         self.firstName = firstName
         self.lastName = lastName
         self.displayName = displayName

@@ -15,7 +15,7 @@ struct CatalogueUpsertTests {
         )
     }
 
-    private let user = UserResponse(id: 1, appleID: "a", email: nil, firstName: nil, lastName: nil)
+    private let user = UserResponse(id: 1, firstName: nil, lastName: nil)
 
     private func preview(_ id: UUID, type: String = "song", sourceID: Int? = 10, category: String? = nil, title: String = "Title", notes: [NoteResponse]? = nil) -> PreviewResponse {
         PreviewResponse(

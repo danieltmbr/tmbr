@@ -9,7 +9,7 @@ import AppApi
 @Suite("CatalogueItemSync seams")
 struct CatalogueItemSyncSeamTests {
 
-    private let user = UserResponse(id: 1, appleID: "a", email: nil, firstName: nil, lastName: nil)
+    private let user = UserResponse(id: 1, firstName: nil, lastName: nil)
 
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(
