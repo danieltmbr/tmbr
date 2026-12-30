@@ -3,7 +3,7 @@
     #if(note.error):
     <p class="note-error system-info">#(note.error)</p>
     #endif
-    <div class="note-body prose">#unsafeHTML(note.body)</div>
+    <div class="note-body writing">#unsafeHTML(note.body)</div>
     #if(note.editDetails):
     <div class="note-edit-area">
         <div class="note-controls">

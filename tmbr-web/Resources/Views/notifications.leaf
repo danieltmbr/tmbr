@@ -14,13 +14,13 @@
         </header>
         <article>
             <h1>Notifications</h1>
-            <div class="prose">
+            <div class="writing">
             <p>To receive notifications from a desktop browser, just click on the bell icon below to grant permissions. You can disable them by clicking on it again.</p>
             
             </div>
             <section>
             <h3>Mobile notifications</h3>
-            <div class="prose">
+            <div class="writing">
             <p>In order to receive notifications on mobile the site needs to be added to your home screen first. Follow the instructions below.</p>
             
             <ol class="instructions">

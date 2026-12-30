@@ -108,7 +108,7 @@ struct BookViewModel: Encodable, Sendable {
             resources: book.resourceURLs.compactMap(platform.hyperlink),
             title: book.title
         )
-        meta = try HeadMetadata(item: book, title: book.title, subtitle: book.author, route: "books")
+        meta = try HeadMetadata(item: book, title: book.title, subtitle: "by \(book.author)", route: "books")
     }
 }
 

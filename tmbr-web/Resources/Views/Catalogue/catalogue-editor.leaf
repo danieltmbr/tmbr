@@ -5,6 +5,12 @@
     #endexport
 
     #export("main"):
+    <header>
+        <a href="/" aria-label="Home page">
+            #extend("Shared/signature")
+        </a>
+        #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
+    </header>
     <form id="editor-form" method="POST" action="#if(previewID):/catalogue/item/#(previewID)#else:/catalogue/new#endif">
 
         <input type="hidden" name="artwork-id" id="editor-artwork-id" value="" />

@@ -114,7 +114,7 @@ struct AlbumViewModel: Encodable, Sendable {
             title: album.title,
             tracks: tracks
         )
-        meta = try HeadMetadata(item: album, title: album.title, subtitle: album.artist, route: "albums")
+        meta = try HeadMetadata(item: album, title: album.title, subtitle: "by \(album.artist)", route: "albums")
     }
 }
 

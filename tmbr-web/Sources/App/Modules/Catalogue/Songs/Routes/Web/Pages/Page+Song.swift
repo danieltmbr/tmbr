@@ -108,7 +108,7 @@ struct SongViewModel: Encodable, Sendable {
             resources: song.resourceURLs.compactMap(platform.hyperlink),
             title: song.title
         )
-        meta = try HeadMetadata(item: song, title: song.title, subtitle: song.artist, route: "songs")
+        meta = try HeadMetadata(item: song, title: song.title, subtitle: "by \(song.artist)", route: "songs")
     }
 }
 

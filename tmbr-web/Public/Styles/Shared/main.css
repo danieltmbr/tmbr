@@ -326,41 +326,41 @@ main article p {
 }
 
 /* Written content: posts, notes and longer messages. */
-.prose {
+.writing {
     display: flex;
     flex-direction: column;
     gap: var(--gap-between);
 }
 
-.prose > * {
+.writing > * {
     margin: 0;
 }
 
-.prose :is(p, li, h2, h3, h4) {
+.writing :is(p, li, h2, h3, h4) {
     text-box: trim-both cap alphabetic;
 }
 
 /* Not part of a line of text, or trimming that line would pull the image over the text above. */
-.prose img {
+.writing img {
     display: block;
 }
 
-.prose :is(ul, ol) {
+.writing :is(ul, ol) {
     display: flex;
     flex-direction: column;
     gap: var(--gap-within);
 }
 
-.prose li > * + * {
+.writing li > * + * {
     margin-block-start: var(--gap-within);
 }
 
 /* A list right after plain text: that line isn't trimmed, so take its spare space off the gap. */
-.prose li > :is(ul, ol):first-child {
+.writing li > :is(ul, ol):first-child {
     margin-block-start: calc(var(--gap-within) - (1lh - 1cap) / 2);
 }
 
-.prose blockquote {
+.writing blockquote {
     display: flex;
     flex-direction: column;
     gap: var(--gap-within);
@@ -658,14 +658,14 @@ article.note.note-network-error textarea,
 }
 
 /* Steps with a screenshot each, so they sit further apart than the lines of a list. */
-.prose ol.instructions {
+.writing ol.instructions {
     gap: var(--gap-between);
     list-style-position: inside;
     padding: 0;
 }
 
 /* The line above isn't trimmed at its bottom, so take its spare space off the gap. */
-.prose ol.instructions picture {
+.writing ol.instructions picture {
     display: block;
     margin-block-start: calc(var(--gap-within) - (1lh - 1cap) / 2);
 }

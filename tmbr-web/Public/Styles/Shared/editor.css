@@ -31,18 +31,6 @@
  ------------------------------------------------
  */
 
-/* The title sits where it does on the finished page: leave room for the navigation it doesn't have. */
-main:has(> form > .editor-actions) {
-    --masthead: 39px;
-    padding-top: calc(env(safe-area-inset-top) + 60px + var(--masthead) + var(--gap-parts));
-}
-
-@media (max-width: 480px) {
-    main:has(> form > .editor-actions) {
-        --masthead: 1cap;
-    }
-}
-
 main > form {
     display: flex;
     flex-direction: column;

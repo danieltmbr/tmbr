@@ -5,6 +5,12 @@
     #endexport
 
     #export("main"):
+    <header>
+        <a href="/" aria-label="Home page">
+            #extend("Shared/signature")
+        </a>
+        #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
+    </header>
     <form id="editor-form" method="#(submit.method)" action="#(submit.action)">
         <input id="editor-id" type="hidden" name="id" value="#(id)" />
         <input id="editor-draft-key" type="hidden" name="draftKey" value="" />

@@ -96,7 +96,7 @@ Dates in lists move to the second line based on the width of the *list*, not the
 - The signature on the left and navigation on the right, on one line. The navigation never changes position between pages.
 - Lists open with the signature. Posts and catalogue items leave its place empty, because there the signature closes the page. It never appears twice.
 - At 480 px and below, the navigation moves under the signature, left-aligned, and wraps if it needs to.
-- Edit pages have no navigation but keep the space, so the title sits at the same height as on the finished page.
+- Edit pages open with the signature and the navigation, like lists. The item they belong to is bold and underlined, because it leads back to the list.
 
 ### Title line and search
 - The page title on the left, icon buttons on the right.

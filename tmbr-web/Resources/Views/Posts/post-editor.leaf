@@ -5,6 +5,12 @@
     #endexport
 
     #export("main"):
+    <header>
+        <a href="/" aria-label="Home page">
+            #extend("Shared/signature")
+        </a>
+        #extend("Shared/site-navigation"):#export("blog-current"):aria-current="true"#endexport#endextend
+    </header>
     <form id="post-form" method="#(submit.method)" action="#(submit.action)">
         <input id="editor-post-id" type="hidden" name="id" value="#(id)" />
         #if(_csrf):
