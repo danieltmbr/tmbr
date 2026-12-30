@@ -6,7 +6,7 @@
  * Cursor movement reveals chrome and resets the idle timer. Scrolling
  * intentionally does NOT reveal chrome — it only advances the quote.
  *
- * Pass `hold` (the section <nav>) to prevent hiding while the cursor is over
+ * Pass `hold` (the section <header>) to prevent hiding while the cursor is over
  * those controls or the search field is focused.
  *
  * Lifecycle: init() in enterFocused(), destroy() in enterList() /

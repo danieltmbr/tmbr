@@ -178,10 +178,15 @@ main article {
     padding-bottom: 60px;
 }
 
-main > section > h1,
-main article h1 {
-    font-size: 3.2rem;
-    line-height: normal;
+h1 {
+    margin: 0;
+    font-size: var(--text-title);
+    line-height: 1.2;
+    text-box: trim-both cap alphabetic;
+}
+
+main > section {
+    gap: var(--gap-groups);
 }
 
 main article h4 {
@@ -739,59 +744,97 @@ nav.site-navigation a:hover {
 
 /*
  ------------------------------------------------
- Nav (list pages with search & filter)
+ Title line (title, search & filter)
  ------------------------------------------------
  */
 
-main > section > nav {
+main > section > header {
     position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
-    max-width: 600px;
+    block-size: calc(var(--text-title) * 0.71);
 }
 
-main > section > nav > form {
+main > section > header > h1 {
+    transform-origin: left bottom;
+    transition: transform 0.28s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+main > section > header > nav {
     display: flex;
-    flex: 1;
-    margin: 0 0.5rem;
+    align-items: center;
+    margin-inline-end: calc((var(--icon) - var(--control)) / 2);
+}
+
+main > section > header > nav > :is(button, a).icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--control);
+    block-size: var(--control);
+    padding: 0;
+    margin: 0;
+}
+
+main > section > header > nav > .icon > svg {
+    inline-size: var(--icon);
+    max-block-size: calc(var(--icon) * 0.85);
+}
+
+#search-form {
+    position: absolute;
+    inset-inline: calc(var(--hang) * -1);
+    inset-block-start: calc(50% - var(--control) / 2);
+    margin: 0;
     opacity: 0;
-    transition: opacity 200ms ease;
+    pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-main > section > nav > form:hover,
-main > section > nav > form:focus-within,
-main > section > nav > form:has(input:not(:placeholder-shown)) {
-    opacity: 1;
-    transition: opacity 100ms ease;
-}
-
-main > section > nav > button {
-    padding: 1px;
-}
-
-main > section > nav > form input[type="search"] {
-    flex: 1;
-    background: transparent;
-    border: none;
+#search-input {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--control);
+    padding: 0 calc(var(--control) * var(--controls, 1) + var(--hang)) 0 var(--hang);
+    border: 0;
+    border-radius: 6px;
     outline: none;
+    background: var(--input-background-hover);
+    color: inherit;
     font: inherit;
     font-family: system-ui, -apple-system, Helvetica, sans-serif;
-    line-height: 1;
-    padding: 4px 8px;
-    border-radius: 6px;
-    transition: background-color 0.3s ease;
+    line-height: normal;
+    appearance: none;
 }
 
-main > section > nav > form input[type="search"]::-webkit-search-cancel-button {
+main > section > header:has(#filter-open) {
+    --controls: 2;
+}
+
+main > section > header:has(#search-input:focus, #search-input:not(:placeholder-shown)) {
+    > h1 {
+        transform: translateY(calc((var(--control) / 2 + var(--gap-within) + 0.36em) * -1)) scale(0.625);
+    }
+    #search-form {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+section.quote-page > header #search-form {
+    inset-inline-end: calc(var(--control) * 2 - (var(--control) - var(--icon)) / 2);
+}
+
+#search-input::-webkit-search-cancel-button {
     display: none;
 }
 
-main > section > nav > form input[type="search"]:hover,
-main > section > nav > form input[type="search"]:focus,
-main > section > nav > form input[type="search"]:not(:placeholder-shown) {
-    background: var(--input-background-hover);
+@media (prefers-reduced-motion: reduce) {
+    main > section > header > h1,
+    #search-form { transition: none; }
 }
 
 #filter-open {

@@ -223,10 +223,6 @@ section.quote-page.focused > ul > li.is-entering-backward figure { animation: qu
     }
 }
 
-nav button#layout-toggle {
-    margin: 0 8px;
-}
-
 /*
  ------------------------------------------------
  Immersion mode: after 2s of cursor inactivity,
@@ -252,7 +248,7 @@ section.quote-page article .quote-share.active {
    immersion mode — only the nav and page chrome fade. */
 nav.site-navigation,
 section.quote-page > h1,
-section.quote-page > nav,
+section.quote-page > header,
 section.quote-page article .quote-share,
 #toolbar,
 #footer {
@@ -261,7 +257,7 @@ section.quote-page article .quote-share,
 
 body.quotes-immersive nav.site-navigation,
 body.quotes-immersive section.quote-page > h1,
-body.quotes-immersive section.quote-page > nav,
+body.quotes-immersive section.quote-page > header,
 body.quotes-immersive section.quote-page article .quote-share,
 body.quotes-immersive #toolbar,
 body.quotes-immersive #footer {
@@ -272,7 +268,7 @@ body.quotes-immersive #footer {
 @media (prefers-reduced-motion: reduce) {
     nav.site-navigation,
     section.quote-page > h1,
-    section.quote-page > nav,
+    section.quote-page > header,
     section.quote-page article .quote-share,
     #toolbar,
     #footer {

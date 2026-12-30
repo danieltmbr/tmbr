@@ -20,11 +20,13 @@
             #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
         </header>
         <section>
-            <h1>#(pageTitle)</h1>
-            <nav>
-                #extend("Shared/search")
-                #if(panels):#extend("Panels/filter")#endif
-            </nav>
+            <header>
+                <h1>#(pageTitle)</h1>
+                <nav aria-label="List controls">
+                    #extend("Shared/search")
+                    #if(panels):#extend("Panels/filter")#endif
+                </nav>
+            </header>
             #extend("Previews/previews")
         </section>
         #if(compose):
