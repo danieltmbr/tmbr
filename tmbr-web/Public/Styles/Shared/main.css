@@ -469,14 +469,14 @@ main > article > section > h3 {
     text-box: trim-both cap alphabetic;
 }
 
-#tracks-section > .tracklist {
+.tracklist {
     margin: 0;
     display: flex;
     flex-direction: column;
     gap: var(--gap-within);
 }
 
-#tracks-section > .tracklist > li {
+.tracklist > li {
     text-box: trim-both cap alphabetic;
 }
 
@@ -565,21 +565,6 @@ article.note.editing .note-edit-area {
 
 .note-edit-area {
     display: none;
-}
-
-/* On a line of their own above the text, never on top of it. */
-:is(.note-new, .note-edit-area) > .note-controls {
-    position: static;
-    justify-content: flex-end;
-    gap: 1.6rem;
-}
-
-:is(.note-new, .note-edit-area) > .note-controls > label {
-    padding: 0;
-    background: none;
-    font-size: var(--text-control);
-    font-weight: 500;
-    line-height: 1.2;
 }
 
 article.note:has(.note-edit-area) > button {

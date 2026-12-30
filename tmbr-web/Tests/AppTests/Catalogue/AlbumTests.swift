@@ -221,6 +221,19 @@ struct AlbumTests {
         }
     }
 
+    // Both inputs have the same name and the last one sent wins, so the fallback must come first.
+    @Test("The notes editor puts the private fallback before the Public checkbox")
+    func notesEditor_fallbackPrecedesCheckbox() async throws {
+        try await withAuthenticatedApp(role: .author) { app, headers in
+            try await app.testing().test(.GET, "/albums/new", headers: headers) { res async throws in
+                let body = res.body.string
+                let fallback = try #require(body.range(of: "value=\"private\" class=\"note-access-fallback\""))
+                let checkbox = try #require(body.range(of: "type=\"checkbox\" name=\"notes[0][access]\""))
+                #expect(fallback.lowerBound < checkbox.lowerBound)
+            }
+        }
+    }
+
     @Test("GET /albums/:id detail page returns 200")
     func getAlbumDetail_returnsOK() async throws {
         try await withAuthenticatedApp(role: .author) { app, headers in

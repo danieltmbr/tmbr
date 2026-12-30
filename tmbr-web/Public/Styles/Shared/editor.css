@@ -1,11 +1,8 @@
 :root {
     color-scheme: light dark;
 
-    --button-primary-background: #007aff;
-    --button-primary-gradient: linear-gradient(to bottom, #3696ff, #007aff);
-
+    --button-primary-background: #1f6fe5;
     --button-destructive-background: #d60000;
-    --button-destructive-gradient: linear-gradient(to bottom, #ff1c14, #d60000);
 
     --button-neutral-background: color-mix(in srgb, CanvasText 10%, transparent);
     --button-neutral-background-hover: color-mix(in srgb, CanvasText 16%, transparent);
@@ -34,9 +31,22 @@
  ------------------------------------------------
  */
 
+/* The title sits where it does on the finished page: leave room for the navigation it doesn't have. */
+main:has(> form > .editor-actions) {
+    --masthead: 39px;
+    padding-top: calc(env(safe-area-inset-top) + 60px + var(--masthead) + var(--gap-parts));
+}
+
+@media (max-width: 480px) {
+    main:has(> form > .editor-actions) {
+        --masthead: 1cap;
+    }
+}
+
 main > form {
     display: flex;
     flex-direction: column;
+    gap: var(--gap-parts);
     
     flex: 1 1 auto;
     min-height: 0;
@@ -45,59 +55,69 @@ main > form {
     max-width: 600px;
 }
 
-form input.text-input {
-    width: calc(100% + 16px);
-    border: none;
-    outline: none;
-    background: transparent;
-    font: inherit;
-    line-height: normal;
-    color: inherit;
-    padding: 4px 8px;
-    margin: 0 -8px;
+form section:not([hidden]),
+.details-inputs,
+.music-type-fields:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+}
+
+form section :is(h3, h4) {
+    margin: 0;
+    font-size: var(--text-heading);
+    text-box: trim-both cap alphabetic;
+}
+
+form section h4 {
+    font-size: inherit;
+}
+
+form section > :is(h3, header) {
+    margin-bottom: calc(var(--gap-between) - var(--gap-within));
+}
+
+/* A field looks like the text it will become. Negative margins trim it to the text itself, so gaps
+   are the same as on the finished page; only the background on hover and focus overhangs. */
+form :is(input.text-input, textarea) {
+    display: block;
+    inline-size: calc(100% + 2 * var(--hang));
+    margin-inline: calc(var(--hang) * -1);
+    border: 0;
     border-radius: 6px;
-    transition: background-color 1s ease;
-}
-
-form section input.text-input {
-    margin: 2px -8px;
-}
-
-form input.text-input:hover {
-    background: var(--input-background-hover);
-}
-
-form textarea,
-form label > textarea {
-    width: calc(100% + 16px);
-    border: none;
     outline: none;
     background: transparent;
-    font: inherit;
-    line-height: inherit;
     color: inherit;
-    padding: 4px 8px;
-    margin: 0 -8px;
+    font: inherit;
+    letter-spacing: inherit;
     resize: none;
-    border-radius: 6px;
-    transition: background-color 1s ease;
-
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: visible;
+    transition: background-color 0.28s ease;
 }
 
-form textarea:hover,
-form label > textarea:hover {
+form :is(input.text-input, textarea):is(:hover, :focus) {
     background: var(--input-background-hover);
 }
 
-form input::placeholder,
-form label > input::placeholder,
-form textarea::placeholder,
-form label > textarea::placeholder {
-    color: currentColor;
-    opacity: 0.35;
+form :is(input, textarea)::placeholder {
+    color: color-mix(in srgb, CanvasText 55%, Canvas);
+    opacity: 1;
+}
+
+form input.text-input {
+    block-size: 2.1em;
+    margin-block: calc((1cap - 2.1em) / 2);
+    padding: 0 var(--hang);
+}
+
+form textarea {
+    margin-block: calc((1cap - 1lh) / 2 - var(--hang));
+    padding: var(--hang);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    form :is(input.text-input, textarea) {
+        transition: none;
+    }
 }
 
 form .editor-actions {
@@ -105,16 +125,19 @@ form .editor-actions {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 0 32px 0;
+    margin-block-start: calc(var(--gap-groups) - var(--gap-parts));
     flex: 0 0 auto;
-    font-size: 1.5rem;
+    font-size: var(--text-control);
+}
+
+form :is(.editor-error, #autofill-status) {
+    margin: calc(var(--gap-groups) - var(--gap-parts)) 0 0;
+    font-size: var(--text-detail);
+    flex: 0 0 auto;
 }
 
 form .editor-error {
-    margin: 0.5em 0 0.75em 0;
-    font-size: 1.4rem;
     color: var(--error-color);
-    flex: 0 0 auto;
 }
 
 /*
@@ -147,13 +170,11 @@ form button:active {
 
 button.primary {
     background-color: var(--button-primary-background);
-    background-image: var(--button-primary-gradient);
     color: #FFFFFF;
 }
 
 button.destructive {
     background-color: var(--button-destructive-background);
-    background-image: var(--button-destructive-gradient);
     color: #FFFFFF;
 }
 
@@ -164,6 +185,16 @@ button.link {
     text-decoration: underline;
     padding: 0;
     cursor: pointer;
+}
+
+form .editor-actions .primary {
+    padding: 0.7rem 1.2rem;
+    border-radius: 6px;
+    line-height: 1.2;
+}
+
+#editor-clear {
+    text-decoration: none;
 }
 
 /*
@@ -188,10 +219,10 @@ form section > header {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: start;
-    gap: 16px;
+    column-gap: var(--gap-between);
 }
 
-#details-section .details-inputs {
+.details-inputs {
     min-width: 0;
 }
 
@@ -206,7 +237,7 @@ form section > header {
     width: 120px;
     aspect-ratio: 1;
     margin: 0;
-    border-radius: 8px;
+    border-radius: 5px;
     overflow: hidden;
     background: var(--input-background-hover);
     cursor: pointer;
@@ -215,7 +246,12 @@ form section > header {
 
 .image-picker.portrait {
     aspect-ratio: 2 / 3;
-    width: 90px;
+}
+
+@media (max-width: 480px) {
+    .image-picker {
+        width: 88px;
+    }
 }
 
 .image-picker > img {
@@ -275,11 +311,20 @@ form section > header {
  ------------------------------------------------
  */
 
-#gallery-open {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 1000;
+/* On the title's and the Notes heading's line: easy to tap, but only the icon takes up space. */
+:is(#gallery-open, #notes-gallery-open) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--control);
+    block-size: var(--control);
+    margin-block: calc(var(--control) / -2);
+    margin-inline-end: calc((var(--icon) - var(--control)) / 2);
+    padding: 0;
+}
+
+:is(#gallery-open, #notes-gallery-open) > svg {
+    inline-size: var(--icon);
 }
 
 #gallery-header {
@@ -366,58 +411,47 @@ form section > header {
 
 /*
  ------------------------------------------------
- Note access
+ Notes
  ------------------------------------------------
  */
 
 .note-wrapper {
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+}
+
+.note-wrapper ~ .note-wrapper {
+    margin-block-start: calc(var(--gap-groups) - var(--gap-within));
 }
 
 .note-wrapper textarea.note-body {
-    padding-right: 152px;
+    min-block-size: calc(3lh + 2 * var(--hang));
 }
 
-.note-wrapper:hover textarea.note-body {
-    background: var(--input-background-hover);
-}
-
+/* On a line of their own above the text, never on top of it. */
 .note-controls {
-    position: absolute;
-    top: 4px;
-    right: 0;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 1.6rem;
 }
 
-.note-access {
-    background: color-mix(in srgb, Canvas 90%, transparent);
-    padding: 2px 6px;
-    border-radius: 6px;
+.note-access,
+.language-picker {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 1.2rem;
+    font-size: var(--text-control);
+    font-weight: 500;
     font-family: system-ui, -apple-system, Helvetica, sans-serif;
+    line-height: 1.2;
     cursor: pointer;
 }
 
 .note-access:has(input[disabled]) {
     opacity: 0.4;
     pointer-events: none;
-}
-
-.language-picker {
-    background: color-mix(in srgb, Canvas 90%, transparent);
-    padding: 2px 6px 2px 4px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 1.2rem;
-    font-family: system-ui, -apple-system, Helvetica, sans-serif;
-    cursor: pointer;
 }
 
 .language-picker > svg {
@@ -447,6 +481,7 @@ form section > header {
     width: 28px;
     height: 28px;
     padding: 4px;
+    margin: -5px -4px -5px -8px;
 }
 
 /* recycle hidden by default; trash hidden when deleted */
@@ -485,19 +520,42 @@ form label.access {
  ------------------------------------------------
  */
 
-main > form > input.title {
-    font-size: 3.2rem;
+main > form > header {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-within);
+}
+
+main > form > :is(input.title, header) {
+    flex: none;
+    margin-block-end: calc(var(--gap-groups) - var(--gap-parts));
+}
+
+main > form input.text-input.title {
+    font-size: var(--text-title);
     font-weight: 700;
-    margin: 3.2rem -8px;
-    flex: 0 0 auto;
+}
+
+main > form > input.text-input.title {
+    margin-block-end: calc((1cap - 2.1em) / 2 + var(--gap-groups) - var(--gap-parts));
+}
+
+main > form > header > input.text-input.title {
+    flex: 1;
+    min-inline-size: 0;
+    margin-inline-end: 0;
+}
+
+/* The story fills the window; its height is set by the script as it grows. */
+main > form > textarea {
+    flex: 1 0 auto;
 }
 
 main > form .editor-actions > div {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 2rem;
 }
-
 
 main > form#preview-form {
     display: none;
@@ -611,7 +669,7 @@ dialog::backdrop {
     display: flex;
     gap: 16px;
     align-items: center;
-    margin: 8px 0 4px;
+    margin-block: calc(var(--gap-between) - var(--gap-groups)) calc(var(--gap-groups) - var(--gap-parts));
 }
 
 .type-picker label {
@@ -627,17 +685,6 @@ dialog::backdrop {
 }
 
 @media screen and (max-width: 600px) {
-
-    #details-section .details-content {
-        display: flex;
-        flex-direction: column-reverse;
-        gap: 1em;
-    }
-
-    #details-section .details-content .image-picker {
-        align-self: center;
-    }
-
     #gallery {
         width: auto;
         max-width: initial;
@@ -649,4 +696,9 @@ dialog::backdrop {
     #gallery-grid {
         columns: 120px 4;
     }
+}
+
+/* The post or note has its own language: hide the site-wide filter. */
+body:has(.editor-actions) #language-open {
+    display: none;
 }

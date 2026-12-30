@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
         e.preventDefault();
-        const focusable = Array.from(form.querySelectorAll('input:not([type="hidden"]), textarea')).filter(el => !el.disabled);
+        const focusable = Array.from(form.querySelectorAll('input:not([type="hidden"], [type="checkbox"]), textarea')).filter(el => !el.disabled);
         const idx = focusable.indexOf(e.target);
         if (idx !== -1 && idx < focusable.length - 1) focusable[idx + 1].focus();
     });

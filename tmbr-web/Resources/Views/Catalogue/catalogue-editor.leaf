@@ -29,7 +29,7 @@
                 name="url"
                 type="url"
                 value="#(url)"
-                placeholder="https://…"
+                placeholder="Paste a link to fill in the rest"
                 autocomplete="off"
                 spellcheck="false"
             />

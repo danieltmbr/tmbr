@@ -7,7 +7,7 @@
             type="url"
             name="resourceURLs[]"
             value="#(url)"
-            placeholder="https://…"
+            placeholder="Add another link"
         >
     #endfor
     <input
@@ -16,6 +16,6 @@
         type="url"
         name="resourceURLs[]"
         value=""
-        placeholder="https://…"
+        placeholder="#if(count(resourceURLs) > 0):Add another link#else:Paste a link to fill in the rest#endif"
     >
 </section>

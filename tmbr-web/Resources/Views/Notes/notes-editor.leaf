@@ -8,13 +8,6 @@
     #for(note in notes):
         <div class="note-wrapper" data-index="#(index)" data-note-id="#(note.id)">
             <input type="hidden" name="notes[#(index)][id]" value="#(note.id)" />
-            <textarea
-                class="note-body"
-                name="notes[#(index)][body]"
-                placeholder="Write your thoughts..."
-                autocapitalize="sentences"
-                spellcheck="true"
-            >#(note.body)</textarea>
             <input type="hidden" name="notes[#(index)][access]" value="private" class="note-access-fallback" />
             <div class="note-controls">
                 <label class="note-access">
@@ -34,17 +27,17 @@
                     #extend("Icons/arrow-3-trianglepath")
                 </button>
             </div>
+            <textarea
+                class="note-body"
+                name="notes[#(index)][body]"
+                placeholder="Write your thoughts..."
+                autocapitalize="sentences"
+                spellcheck="true"
+            >#(note.body)</textarea>
         </div>
     #endfor
     <template id="note-wrapper-template">
         <div class="note-wrapper" data-index="0">
-            <textarea
-                class="note-body"
-                name="notes[0][body]"
-                placeholder="Write your thoughts..."
-                autocapitalize="sentences"
-                spellcheck="true"
-            ></textarea>
             <input type="hidden" name="notes[0][access]" value="private" class="note-access-fallback" />
             <div class="note-controls">
                 <label class="note-access">
@@ -58,6 +51,13 @@
                     </select>
                 </label>
             </div>
+            <textarea
+                class="note-body"
+                name="notes[0][body]"
+                placeholder="Write your thoughts..."
+                autocapitalize="sentences"
+                spellcheck="true"
+            ></textarea>
         </div>
     </template>
 </section>
