@@ -44,6 +44,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 | Date | `--text-detail`, 14 px | `--quiet`, italic | Always a date, and nothing but a date |
 | Control | `--text-control`, 15 px | system sans, 500 | Popups, checkboxes, buttons |
 
+- The serif is New York in Safari and Source Serif 4 everywhere else. The files are in `Public/Assets/Fonts/`, and browsers with New York don't download them.
 - **Content is serif, controls are sans.** The search field is a control, but uses 17 px: iOS zooms the page when a focused field is smaller than 16 px.
 - **A byline is not a heading.** It has the same size as a heading but regular weight. Bold at 20 px always means "a new section starts here".
 - Use `--quiet` for quiet text instead of `opacity`. Opacity also fades children, and nested values multiply.
