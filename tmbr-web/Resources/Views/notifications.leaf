@@ -9,6 +9,9 @@
     #endexport
 
     #export("main"):
+        <header>
+            #extend("Shared/site-navigation")
+        </header>
         <article>
             <h1>Notifications</h1>
             <div class="prose">

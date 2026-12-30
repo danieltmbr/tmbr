@@ -9,6 +9,9 @@
     #endexport
     
     #export("main"):
+        <header>
+            #extend("Shared/site-navigation")
+        </header>
         <section aria-label="Gallery">
             <h1>#(title)</h1>
             <div id="gallery-grid">
