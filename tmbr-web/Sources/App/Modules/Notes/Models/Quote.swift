@@ -2,7 +2,7 @@ import Fluent
 import Vapor
 import Foundation
 
-final class Quote: Model, Content, @unchecked Sendable {
+final class Quote: Model, @unchecked Sendable {
     static let schema = "quotes"
 
     /// Stable user-generated UUID — assigned once on first extraction and

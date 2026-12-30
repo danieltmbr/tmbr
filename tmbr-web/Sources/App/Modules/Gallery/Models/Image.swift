@@ -26,7 +26,7 @@ final class Size: Fields, @unchecked Sendable, Codable {
     }
 }
 
-final class Image: Model, Content, @unchecked Sendable {
+final class Image: Model, @unchecked Sendable {
     static let schema = "gallery"
     
     @ID(custom: "id", generatedBy: .database)

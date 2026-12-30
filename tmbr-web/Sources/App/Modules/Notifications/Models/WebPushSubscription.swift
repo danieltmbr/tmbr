@@ -1,7 +1,7 @@
 import Fluent
 import Vapor
 
-final class WebPushSubscription: Model, Content, @unchecked Sendable {
+final class WebPushSubscription: Model, @unchecked Sendable {
     static let schema = "web_push_subscriptions"
     
     @Field(key: "auth")

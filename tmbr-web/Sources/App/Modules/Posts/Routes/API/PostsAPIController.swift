@@ -27,27 +27,30 @@ struct PostsAPIController: RouteCollection {
         }
         
         // GET /api/posts/:postID
-        postsRoute.get(":postID") { req async throws -> Post in
+        postsRoute.get(":postID") { req async throws -> PostResponse in
             guard let postID = req.parameters.get("postID", as: Int.self) else {
                 throw Abort(.badRequest, reason: "Invalid post ID")
             }
-            return try await req.commands.posts.fetch(postID, for: .read)
+            let post = try await req.commands.posts.fetch(postID, for: .read)
+            return try await response(for: post, on: req)
         }
         
         // POST /api/posts
-        protectedRoutes.post { req async throws -> Post in
-            let post = try req.content.decode(PostPayload.self)
-            return try await req.commands.posts.create(post)
+        protectedRoutes.post { req async throws -> PostResponse in
+            let payload = try req.content.decode(PostPayload.self)
+            let post = try await req.commands.posts.create(payload)
+            return try await response(for: post, on: req)
         }
         
         // PUT /api/posts/:postID
-        protectedRoutes.put(":postID") { req async throws -> Post in
+        protectedRoutes.put(":postID") { req async throws -> PostResponse in
             guard let postID = req.parameters.get("postID", as: Int.self) else {
                 throw Abort(.badRequest, reason: "Invalid post ID")
             }
             let payload = try req.content.decode(PostPayload.self)
             let editPayload = payload.edit(id: postID)
-            return try await req.commands.posts.edit(editPayload)
+            let post = try await req.commands.posts.edit(editPayload)
+            return try await response(for: post, on: req)
         }
         
         // DELETE /api/posts/:postID
@@ -58,5 +61,17 @@ struct PostsAPIController: RouteCollection {
             try await req.commands.posts.delete(postID)
             return .noContent
         }
+    }
+
+    /// Loads what `PostResponse` embeds: the commands return the post without all its relations.
+    private func response(for post: Post, on request: Request) async throws -> PostResponse {
+        try await post.$author.load(on: request.commandDB)
+        try await post.$attachment.load(on: request.commandDB)
+        try await post.$quotes.load(on: request.commandDB)
+        if let attachment = post.attachment {
+            try await attachment.$image.load(on: request.commandDB)
+            try await attachment.$catalogueCategory.load(on: request.commandDB)
+        }
+        return try PostResponse(post: post, baseURL: request.baseURL)
     }
 }

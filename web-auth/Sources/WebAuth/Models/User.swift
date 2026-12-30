@@ -3,7 +3,7 @@ import Vapor
 import Foundation
 import TmbrCore
 
-public final class User: Model, Content, Authenticatable, @unchecked Sendable {
+public final class User: Model, Authenticatable, @unchecked Sendable {
     
     public enum Role: String, Codable, Sendable {
         case admin
