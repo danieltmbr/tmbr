@@ -22,7 +22,7 @@ struct PostItemViewModel: Content {
         self.init(
             id: try post.requireID(),
             title: post.title,
-            publishDate: (post.publishedAt ?? post.createdAt).formatted(.publishDate)
+            publishDate: (post.publishedAt ?? post.createdAt).formatted(.shortDate)
         )
     }
 }
@@ -44,7 +44,7 @@ struct PostsViewModel: Encodable, Sendable {
             return PostItemViewModel(
                 id: id,
                 title: post.title,
-                publishDate: (post.publishedAt ?? post.createdAt).formatted(.publishDate)
+                publishDate: (post.publishedAt ?? post.createdAt).formatted(.shortDate)
             )
         }
         self.term = term

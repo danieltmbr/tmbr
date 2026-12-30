@@ -23,7 +23,7 @@ struct PreviewViewModel: Encodable, Sendable {
         } else {
             href = "/catalogue/item/\(preview.id!)"
         }
-        created = (preview.createdAt).formatted(.publishDate)
+        created = (preview.createdAt).formatted(.shortDate)
         self.isNoteMatch = isNoteMatch
     }
 }

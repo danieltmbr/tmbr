@@ -114,44 +114,109 @@ main > article {
     min-height: 0;
 }
 
-main > section > ul {
-    padding: 0;
-    width: 100%;
-}
-
 main > section > ul > a {
     text-decoration: none;
     color: inherit;
 }
 
+main > section > ul:has(> a) {
+    container: entries / inline-size;
+    margin: calc(var(--gap-between) / -2) 0;
+    padding: 0;
+    list-style: none;
+}
+
 main > section > ul > a > li {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 1rem;
-    row-gap: 0;
+    column-gap: var(--gap-between);
+    row-gap: var(--gap-within);
     align-items: baseline;
-    margin: 0.5em 0;
+    margin: 0;
+    padding: calc(var(--gap-between) / 2) 0;
+    line-height: 1.53;
+}
+
+main > section > ul > a > li > span {
+    text-box: trim-both cap alphabetic;
+}
+
+main > section > ul > a > li > span > span {
+    text-box: inherit;
+}
+
+main > section > ul > a > li .published-date {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+main > section > ul > a > li .secondary-info {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: var(--text-detail);
+    color: var(--quiet);
 }
 
 main > section > ul.counted > a > li {
-    grid-template-columns: 1.4em 1fr auto;
+    position: relative;
+    grid-template-columns: 1fr auto;
+}
+
+main > section > ul.counted > a > li > .post-id {
+    position: absolute;
+    inset-inline-end: 100%;
+    margin-inline-end: 1.2rem;
+    inset-block-start: calc(var(--gap-between) / 2);
+    color: var(--quiet);
+}
+
+main > section > ul.counted > a > li > .post-title {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+@media (max-width: 639px) {
+    main > section > ul.counted > a > li {
+        padding-inline-start: calc(var(--text) * 2.12);
+    }
+    main > section > ul.counted > a > li > .post-id {
+        inset-inline: 0 auto;
+        inline-size: calc(var(--text) * 1.42);
+        margin: 0;
+    }
+}
+
+@container entries (max-width: 440px) {
+    main > section > ul > a > li, main > section > ul.counted > a > li {
+        grid-template-columns: 1fr;
+    }
+    main > section > ul > a > li .published-date, main > section > ul.counted > a > li > .post-date {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: start;
+    }
+}
+
+.stacked-date {
+    display: none;
+}
+
+@container entries (max-width: 440px) {
+    .stacked-date {
+        display: inline;
+    }
+    main > section > ul > a > li:has(.stacked-date) > .published-date {
+        display: none;
+    }
 }
 
 main > section > ul > a:hover > li {
     color: LinkText !important;
 }
 
-main section a span.post-id {
-    text-align: right;
-}
-
 main section a span.post-title {
     text-decoration: underline;
     text-decoration-thickness: 1px;
-}
-
-main section a span.post-date {
-    text-align: right;
 }
 
 #compose {
@@ -589,13 +654,6 @@ main > section > ul > a > li span.primary-info {
     text-decoration-thickness: 1px;
 }
 
-main > section > ul > a > li span.secondary-info {
-    text-decoration: none;
-    font-size: 1.4rem;
-    opacity: 0.7;
-    text-decoration: none;
-}
-
 /* Above 480px, pages without a signature keep its height (39px), so the navigation stays put between pages. */
 main > header {
     width: 100%;
@@ -995,9 +1053,9 @@ form#signout {
  */
 
 .published-date {
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     font-style: italic;
-    opacity: 0.65;
+    color: var(--quiet);
 }
 
 p.published-date {
@@ -1091,11 +1149,6 @@ p.published-date {
     filter: none;
 }
 
-.note-badge {
-    font-size: 1.2rem;
-    opacity: 0.65;
-}
-
 /*
  ------------------------------------------------
  Mobile adjustments
@@ -1103,27 +1156,6 @@ p.published-date {
  */
 
 @media screen and (max-width: 600px) {
-    main > section > ul.counted > a > li {
-        grid-template-columns: 1.4em 1fr;
-        grid-template-rows: auto auto;
-    }
-
-    main > section > ul.counted > a > li > span.post-id {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    main > section > ul.counted > a > li > span.post-title {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    main > section > ul.counted > a > li > span.post-date {
-        grid-column: 2;
-        grid-row: 2;
-        text-align: left;
-    }
-    
     main article blockquote {
         margin-inline-start: 20px;
         margin-inline-end: 20px;
