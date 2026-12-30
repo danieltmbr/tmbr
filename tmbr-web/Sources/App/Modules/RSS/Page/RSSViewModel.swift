@@ -1,38 +1,79 @@
 import Foundation
+import TmbrCore
+import WebCore
 
 struct RSSViewModel: Encodable {
-    
-    struct Post: Encodable {
-        private let title: String
-        
-        private let url: String
-        
+
+    struct Item: Encodable {
+
+        private let author: String
+
+        private let content: String
+
+        private let description: String?
+
         private let publishDate: String
-        
-        init(title: String, url: String, publishDate: String) {
-            self.title = title
-            self.url = url
-            self.publishDate = publishDate
+
+        private let title: String
+
+        private let url: String
+
+        init(
+            post: Post,
+            siteURL: String,
+            markdownFormatter: MarkdownFormatter = .feed,
+            nameFormatter: NameFormatter = .author
+        ) throws {
+            self.author = nameFormatter.format(
+                givenName: post.author.firstName,
+                familyName: post.author.lastName
+            ).validXML
+            self.content = markdownFormatter.format(post.content).validXML
+            self.description = post.description?.validXML
+            self.publishDate = (post.publishedAt ?? post.createdAt).formatted(.rfc822)
+            self.title = post.title.trimmed.validXML
+            self.url = "\(siteURL)/posts/\(try post.requireID())"
         }
     }
-    
-    private let title: String
-    
-    private let url: String
-    
+
     private let description: String
 
-    private let posts: [Post]
-    
+    private let feedURL: String
+
+    private let language: String?
+
+    private let posts: [Item]
+
+    private let title: String
+
+    private let url: String
+
     init(
         title: String,
-        url: String,
         description: String,
-        posts: [Post]
-    ) {
-        self.title = title
-        self.url = url
+        language: Language?,
+        path: String,
+        posts: [Post],
+        siteURL: String
+    ) throws {
         self.description = description
-        self.posts = posts
+        self.feedURL = siteURL + path
+        self.language = language?.rawValue
+        self.posts = try posts.map { try Item(post: $0, siteURL: siteURL) }
+        self.title = title
+        self.url = siteURL
+    }
+}
+
+private extension String {
+    /// Drops the control characters XML 1.0 doesn't allow; a single one makes the whole feed unreadable.
+    var validXML: String {
+        String(String.UnicodeScalarView(unicodeScalars.filter { scalar in
+            switch scalar.value {
+            case 0x9, 0xA, 0xD: true
+            case ..<0x20, 0xFFFE, 0xFFFF: false
+            default: true
+            }
+        }))
     }
 }

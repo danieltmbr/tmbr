@@ -18,6 +18,9 @@ struct PlaylistViewModel: Encodable, Sendable {
 
     private let metadataEndpoint: String?
 
+    /// Set only for public items.
+    private var meta: HeadMetadata?
+
     private let notes: [NoteViewModel]
 
     private let notesEndpoint: String
@@ -103,6 +106,7 @@ struct PlaylistViewModel: Encodable, Sendable {
             tracks: tracks,
             csrf: csrf
         )
+        meta = try HeadMetadata(item: playlist, title: playlist.title, subtitle: nil, route: "playlists")
     }
 }
 

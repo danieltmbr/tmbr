@@ -14,8 +14,9 @@ extension Page {
             let compose = ComposePopupViewModel(req.permissions.compose(.playlist))
             let baseURL = req.baseURL
             let resolved = try await result
-            return CatalogueListViewModel(
-                pageTitle: "Catalogue",
+            return try CatalogueListViewModel(
+                path: "/playlists",
+                pageTitle: "Playlists",
                 compose: compose,
                 term: term,
                 previews: resolved.previews.map { PreviewViewModel(preview: $0, baseURL: baseURL) }

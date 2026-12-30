@@ -25,4 +25,65 @@ public struct MarkdownFormatter: Sendable {
         let formatter = CitationMarkdownFormatter(placement: citationPlacement)
         return MarkdownFormatter { markdown in formatter.format(markdown) }
     }
+
+    /// Renders markdown to HTML that keeps its line breaks without our stylesheet (RSS readers).
+    public static let feed: MarkdownFormatter = {
+        let formatter = CitationMarkdownFormatter(hardLineBreaks: true)
+        return MarkdownFormatter { markdown in formatter.format(markdown) }
+    }()
+
+    /// The opening of the text as a single plain line: no formatting, images or citations.
+    /// Longer texts are cut after `maxLines` lines, or between words, and end with an ellipsis.
+    public static func excerpt(maxLength: Int = 160, maxLines: Int = .max) -> MarkdownFormatter {
+        MarkdownFormatter { markdown in
+            var collector = PlainTextCollector()
+            collector.visit(Document(parsing: markdown))
+            let lines = collector.text
+                .split(whereSeparator: \.isNewline)
+                .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+                .filter { !$0.isEmpty }
+            let text = lines.prefix(maxLines).joined(separator: " ")
+            guard text.count > maxLength || lines.count > maxLines else { return text }
+
+            var opening = text
+            if text.count >= maxLength {
+                let clipped = text.prefix(maxLength - 1)
+                let endsAtWord = clipped.endIndex == text.endIndex || text[clipped.endIndex] == " "
+                opening = String(endsAtWord ? clipped : clipped[..<(clipped.lastIndex(of: " ") ?? clipped.endIndex)])
+            }
+            while let last = opening.last, !last.isLetter, !last.isNumber { opening.removeLast() }
+            return opening + "…"
+        }
+    }
+}
+
+private struct PlainTextCollector: MarkupWalker {
+
+    private(set) var text = ""
+
+    mutating func visitText(_ node: Text) { text += node.string }
+
+    mutating func visitInlineCode(_ node: InlineCode) { text += node.code }
+
+    mutating func visitSoftBreak(_ node: SoftBreak) { text += "\n" }
+
+    mutating func visitLineBreak(_ node: LineBreak) { text += "\n" }
+
+    mutating func visitParagraph(_ node: Paragraph) {
+        descendInto(node)
+        text += "\n"
+    }
+
+    mutating func visitHeading(_ node: Heading) {
+        descendInto(node)
+        text += "\n"
+    }
+
+    mutating func visitImage(_ node: Image) {}
+
+    /// Skips citations, both `cite:` spans and the legacy hand-written reference markers.
+    mutating func visitInlineAttributes(_ node: InlineAttributes) {
+        guard !node.attributes.contains("cite"), !node.attributes.contains("reference") else { return }
+        descendInto(node)
+    }
 }

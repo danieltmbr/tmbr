@@ -4,6 +4,8 @@ import TmbrCore
 
 struct CatalogueViewModel: Encodable, Sendable {
 
+    let meta: HeadMetadata
+
     let panels: [FilterPanelViewModel]
 
     let previews: [PreviewViewModel]
@@ -111,6 +113,11 @@ extension Page {
                 }
 
             return CatalogueViewModel(
+                meta: try .section(
+                    "Catalogue",
+                    description: "Books, films, music and podcasts Daniel Tombor keeps notes on.",
+                    path: "/catalogue"
+                ),
                 panels: [.types(typeItems)],
                 previews: result.previews.map { PreviewViewModel(preview: $0, baseURL: baseURL) }
                     + result.noteMatches.map { PreviewViewModel(preview: $0.attachment, baseURL: baseURL, isNoteMatch: true) },

@@ -14,6 +14,9 @@ struct PodcastViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// Set only for public items.
+    private var meta: HeadMetadata?
+
     private let notes: [NoteViewModel]
 
     private let notesEndpoint: String
@@ -113,6 +116,7 @@ struct PodcastViewModel: Encodable, Sendable {
             seasonNumber: podcast.seasonNumber,
             title: podcast.title
         )
+        meta = try HeadMetadata(item: podcast, title: podcast.episodeTitle, subtitle: podcast.title, route: "podcasts")
     }
 }
 

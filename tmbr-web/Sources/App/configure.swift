@@ -15,6 +15,7 @@ func configure(_ app: Application) async throws {
         ],
         modules: [
             .rss,
+            .sitemap,
             .manifest,
             .authentication,
             .notifications,

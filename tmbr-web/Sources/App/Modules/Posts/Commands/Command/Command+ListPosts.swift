@@ -16,7 +16,7 @@ extension Command where Self == PlainCommand<ListPostsInput, [Post]> {
         PlainCommand { input in
             let languages = preferredLanguages?.compactMap(Language.init(rawValue:))
             var query = Post.query(on: database)
-                .filter(\.$state == .published)
+                .published()
                 .languages(languages)
 
             let safeTerm = input.query.term.flatMap { t -> String? in

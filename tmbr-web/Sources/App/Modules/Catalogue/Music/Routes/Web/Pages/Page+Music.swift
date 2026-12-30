@@ -16,7 +16,8 @@ extension Page {
             let baseURL = req.baseURL
             let resolved = try await result
             let typeItems = [FilterItemViewModel].music.map { $0.check(payload.types?.contains($0.value) ?? true) }
-            return CatalogueListViewModel(
+            return try CatalogueListViewModel(
+                path: "/music",
                 pageTitle: "Music",
                 compose: compose,
                 panels: [.types(typeItems)],

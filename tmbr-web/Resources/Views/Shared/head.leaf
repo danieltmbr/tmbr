@@ -1,5 +1,8 @@
 <head>
+    <meta charset="utf-8">
     <link rel="alternate" type="application/rss+xml" title="tmbr RSS Feed" href="/rss.xml">
+    <link rel="alternate" type="application/rss+xml" title="tmbr RSS Feed – Hungarian" href="/rss-hu.xml">
+    <link rel="alternate" type="application/rss+xml" title="tmbr RSS Feed – English" href="/rss-en.xml">
     <link rel="manifest" href="/manifest.json">
     <link rel="stylesheet" href="#asset("/Styles/Shared/main.css")">
     #import("styles")
@@ -8,7 +11,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    #if(pageTitle):
+    #if(meta):
+        <title>#(meta.documentTitle)</title>
+        #extend("Shared/metadata")
+    #elseif(pageTitle):
         <title>#(pageTitle) | tmbr</title>
     #elseif(title):
         <title>#(title) | tmbr</title>

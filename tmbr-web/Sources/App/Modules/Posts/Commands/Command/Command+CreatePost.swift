@@ -39,6 +39,7 @@ struct CreatePostCommand: Command {
             content: payload.body ?? "",
             language: payload.language,
             state: payload.state,
+            summary: payload.summary?.nonBlank,
             title: payload.title
         )
         if post.state == .published {

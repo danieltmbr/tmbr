@@ -38,6 +38,9 @@ struct EditPostCommand: Command {
         post.content = payload.body ?? ""
         post.language = payload.language
         post.state = payload.state
+        if let summary = payload.summary {
+            post.summary = summary.nonBlank
+        }
         if post.state == .published && post.publishedAt == nil {
             post.publishedAt = .now
         }

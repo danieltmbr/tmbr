@@ -1,9 +1,10 @@
 class EditorController {
-    constructor({ form, idInput, titleInput, bodyTextArea, publishedCheckbox, previewButton }, { persistence }) {
+    constructor({ form, idInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, previewButton }, { persistence }) {
         this.form = form;
         this.idInput = idInput;
         this.titleInput = titleInput;
         this.bodyTextArea = bodyTextArea;
+        this.summaryInput = summaryInput;
         this.publishedCheckbox = publishedCheckbox;
         this.previewButton = previewButton;
         this.postID = this.idInput ? this.idInput.value : '';
@@ -22,6 +23,7 @@ class EditorController {
         window.addEventListener('load', this._onAutosize);
         this.titleInput.addEventListener('input', this._onSaveDraft);
         this.bodyTextArea.addEventListener('input', this._onSaveDraft);
+        this.summaryInput.addEventListener('input', this._onSaveDraft);
         this.publishedCheckbox.addEventListener('change', this._onPublishedChange);
         // Initial autosize pass
         this.autosize();
@@ -33,6 +35,7 @@ class EditorController {
         window.removeEventListener('load', this._onAutosize);
         this.titleInput.removeEventListener('input', this._onSaveDraft);
         this.bodyTextArea.removeEventListener('input', this._onSaveDraft);
+        this.summaryInput.removeEventListener('input', this._onSaveDraft);
         this.publishedCheckbox.removeEventListener('change', this._onPublishedChange);
     }
 
@@ -104,6 +107,7 @@ class EditorController {
         return {
             title: this.titleInput.value || '',
             body: this.bodyTextArea.value || '',
+            summary: this.summaryInput.value || '',
             published: !!this.publishedCheckbox.checked,
         };
     }
@@ -115,6 +119,9 @@ class EditorController {
         }
         if (typeof state.body === 'string' && !this.bodyTextArea.value) {
             this.bodyTextArea.value = state.body;
+        }
+        if (typeof state.summary === 'string' && !this.summaryInput.value) {
+            this.summaryInput.value = state.summary;
         }
         if (typeof state.published === 'boolean') {
             this.publishedCheckbox.checked = state.published;
@@ -374,6 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const idInput = document.getElementById('editor-post-id');
     const titleInput = document.getElementById('editor-post-title');
     const bodyTextArea = document.getElementById('editor-post-body');
+    const summaryInput = document.getElementById('editor-post-summary');
     const publishedCheckbox = document.getElementById('editor-post-published');
     const previewButton = document.getElementById('editor-post-preview');
     
@@ -391,6 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
         idInput,
         titleInput,
         bodyTextArea,
+        summaryInput,
         publishedCheckbox,
         previewButton,
     }, { persistence });

@@ -82,6 +82,7 @@ struct PostsWebController: RouteCollection {
                 body: submitted.body ?? "",
                 language: submitted.language,
                 state: submitted.state,
+                summary: submitted.summary ?? "",
                 submit: submit,
                 error: editorErrorHTML(for: error, on: req),
                 csrf: UUID().uuidString
