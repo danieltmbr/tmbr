@@ -10,52 +10,61 @@ section.quote-page ul {
     margin: 0;
 }
 
-/* Browsers add 40px default margins to <figure>; zero them out. */
-section.quote-page figure {
-    margin: 0;
-}
-
 /* ------------------------------------------------
- Citation span rendered inline by CitationMarkdownFormatter(.inline).
- Displayed as a block below the blockquote text with an em-dash prefix.
+ A quote, its source and the share button belong together, centred.
  ------------------------------------------------ */
 
+section.quote-page figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-between);
+    text-align: center;
+}
+
+section.quote-page figure > blockquote {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+    font-size: var(--text-heading);
+    line-height: 1.6;
+    color: color-mix(in srgb, CanvasText 80%, Canvas);
+    opacity: 1;
+}
+
+section.quote-page figure > blockquote p {
+    text-box: trim-both cap alphabetic;
+}
+
+section.quote-page figcaption {
+    font-size: var(--text-detail);
+    color: var(--quiet);
+    text-box: trim-both cap alphabetic;
+}
+
+section.quote-page figcaption cite {
+    font-style: normal;
+}
+
+section.quote-page figcaption a:hover {
+    color: LinkText;
+}
+
+/* Citation written in the quote itself, rendered inline by CitationMarkdownFormatter(.inline):
+   a line of its own below the text, after an em dash. */
 section.quote-page figure blockquote .citation {
     display: block;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     font-style: normal;
-    opacity: 0.6;
-    text-align: center;
-    line-height: 170%;
+    line-height: 1.7;
+    color: var(--quiet);
 }
 
 section.quote-page figure blockquote .citation::before {
     display: block;
     content: "—";
-}
-
-/* ------------------------------------------------
- Blockquote inside <figure>
- ------------------------------------------------ */
-
-section.quote-page figure > blockquote {
-    margin: 0;
-    font-size: var(--text-heading);
-    line-height: 1.6;
-    text-align: center;
-}
-
-section.quote-page figure > blockquote p {
-    margin: 0;
-    padding: 0;
-}
-
-/* Treat "From: <link>" as one inline sentence that wraps naturally and
-   centers as a block — eliminates the misalignment when the link text
-   wraps to a second line (flex row with align-items:center causes that). */
-section.quote-page footer {
-    display: block;
-    text-align: center;
 }
 
 /* ------------------------------------------------
@@ -71,44 +80,27 @@ section.quote-page {
 }
 
 /* ------------------------------------------------
- Random + permalink page: article fills the section below
- the <h1>. The figure floats toward center; the footer
- pins to the bottom. On short viewports or long quotes
- the body scrolls normally — nothing floats over chrome.
+ Random + permalink page: the article fills the section below
+ the <h1> with the figure in its centre. On short viewports or
+ long quotes the body scrolls normally.
  ------------------------------------------------ */
 
 section.quote-page > article {
     flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding-bottom: 30px;
 }
 
 section.quote-page > article > figure {
-    margin-top: auto;
-    margin-bottom: auto;
-}
-
-section.quote-page > article > footer {
-    margin-top: auto;
+    margin-block: auto;
 }
 
 /* ------------------------------------------------
- List page (collapsed/regular): spacious vertical scroll
+ List layout
  ------------------------------------------------ */
 
-section.quote-page li article {
-    margin: 8em 0;
-    padding-bottom: 0;
-}
-
-section.quote-page li article > figure {
-    margin: 0;
-}
-
-section.quote-page li article > footer {
-    opacity: 1;
+section.quote-page > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8em;
 }
 
 /*
@@ -129,8 +121,6 @@ section.quote-page li article > footer {
 /* Provides the containing block for the absolute leaving overlay. */
 section.quote-page.focused > ul {
     position: relative;
-    display: flex;
-    flex-direction: column;
     flex: 1 0 auto;
     min-height: auto;
     margin: 0;
@@ -162,21 +152,12 @@ section.quote-page.focused > ul > li.is-leaving-backward {
 
 section.quote-page.focused > ul > li article {
     flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
     width: 100%;
     max-width: 600px;
-    margin: 0;
-    padding: 40px 0;
 }
 
 section.quote-page.focused > ul > li article > figure {
-    margin-top: auto;
-    margin-bottom: auto;
-}
-
-section.quote-page.focused > ul > li article > footer {
-    margin-top: auto;
+    margin-block: auto;
 }
 
 /*
@@ -235,10 +216,14 @@ section.quote-page.focused > ul > li.is-entering-backward figure { animation: qu
  ------------------------------------------------
  */
 
-/* Share button sits inline below the citation, centered. */
+/* Below the source. Easy to tap, but only the icon itself takes up space. */
 section.quote-page article .quote-share {
-    display: block;
-    margin: 0.5em auto 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--control);
+    block-size: var(--control);
+    margin: calc((var(--icon) - var(--control)) / 2);
+    padding: 0;
     opacity: 0.5;
 }
 section.quote-page article .quote-share:hover,

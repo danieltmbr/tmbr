@@ -32,13 +32,11 @@
                         <article>
                             <figure>
                                 #unsafeHTML(quote.body)
+                                <figcaption>From <a href="#(quote.sourceURL)"><cite>#(quote.sourceTitle)#if(quote.sourceSubtitle): · #(quote.sourceSubtitle)#endif</cite></a></figcaption>
                                 <button class="quote-share icon" type="button" aria-label="Share quote">
                                     #extend("Icons/square-and-arrow-up")
                                 </button>
                             </figure>
-                            <footer>
-                                From: <a href="#(quote.sourceURL)"><cite>#(quote.sourceTitle)#if(quote.sourceSubtitle): · #(quote.sourceSubtitle)#endif</cite></a>
-                            </footer>
                         </article>
                     </li>
                 #endfor
