@@ -90,7 +90,7 @@ extension PreviewModelMiddleware where M == Song {
             configure: { preview, song in
                 preview.primaryInfo = song.title
                 preview.secondaryInfo = "by \(song.artist)"
-                preview.$image.id = song.artwork?.id
+                preview.$image.id = song.$artwork.id
                 preview.externalLinks = song.resourceURLs
             },
             fetch: { song, database in

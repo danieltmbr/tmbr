@@ -82,7 +82,7 @@ extension PreviewModelMiddleware where M == Book {
             configure: { preview, book in
                 preview.primaryInfo = book.title
                 preview.secondaryInfo = book.author
-                preview.$image.id = book.cover?.id
+                preview.$image.id = book.$cover.id
                 preview.externalLinks = book.resourceURLs
             },
             fetch: { book, database in

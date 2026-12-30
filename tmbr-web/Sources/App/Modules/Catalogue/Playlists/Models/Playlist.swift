@@ -77,7 +77,7 @@ extension PreviewModelMiddleware where M == Playlist {
             configure: { preview, playlist in
                 preview.primaryInfo = playlist.title
                 preview.secondaryInfo = playlist.description
-                preview.$image.id = playlist.artwork?.id
+                preview.$image.id = playlist.$artwork.id
                 preview.externalLinks = playlist.resourceURLs
             },
             fetch: { playlist, database in
