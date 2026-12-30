@@ -248,7 +248,7 @@ section.quote-page article .quote-share.active {
     opacity: 1;
 }
 
-/* The tmbr signature logo (main > a) intentionally stays visible in
+/* The tmbr signature logo (main > header > a) intentionally stays visible in
    immersion mode — only the nav and page chrome fade. */
 nav.site-navigation,
 section.quote-page > h1,

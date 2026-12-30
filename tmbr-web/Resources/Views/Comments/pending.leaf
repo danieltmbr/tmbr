@@ -5,7 +5,9 @@
     #endexport
 
     #export("main"):
-        #extend("Shared/site-navigation")
+        <header>
+            #extend("Shared/site-navigation")
+        </header>
         <section>
             <h1>Pending comments</h1>
             #if(count(items) > 0):

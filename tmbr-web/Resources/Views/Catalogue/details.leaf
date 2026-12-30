@@ -1,7 +1,9 @@
 #extend("Shared/page"):
 
     #export("main"):
-        #extend("Shared/site-navigation")
+        <header>
+            #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
+        </header>
         <article>
             <header>
                 #import("detail-header")

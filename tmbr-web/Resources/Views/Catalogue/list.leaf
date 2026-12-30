@@ -13,10 +13,12 @@
         #endif
     #endexport
     #export("main"):
-        <a href="/" alt="Home page">
-            #extend("Shared/signature")
-        </a>
-        #extend("Shared/site-navigation")
+        <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
+            #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
+        </header>
         <section>
             <h1>#(pageTitle)</h1>
             <nav>

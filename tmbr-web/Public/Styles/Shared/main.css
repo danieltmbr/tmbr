@@ -99,7 +99,8 @@ main {
     flex-direction: column;
     align-items: center;
 
-    padding: 60px 2em 30px 2em;
+    padding: calc(env(safe-area-inset-top) + 60px) var(--margin-page) var(--gap-parts);
+    gap: var(--gap-parts);
 }
 
 main > section,
@@ -590,17 +591,60 @@ main > section > ul > a > li span.secondary-info {
     text-decoration: none;
 }
 
-nav.site-navigation {
-    display: flex;
-    gap: 1em;
-    max-width: 600px;
+/* Above 480px, pages without a signature keep its height (39px), so the navigation stays put between pages. */
+main > header {
     width: 100%;
-    font-weight: 500;
-    margin-bottom: 1em;
+    min-height: 39px;
+    max-width: 600px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--gap-between);
+}
+
+main > header a {
+    color: inherit;
+}
+
+main > header svg.signature {
+    display: block;
+    margin: 0 0 0 -16px;
+}
+
+main > header nav.site-navigation {
+    display: flex;
+    margin: 0 0 3px auto;
+    flex-wrap: wrap;
+    gap: var(--gap-between);
+    font-weight: 400;
 }
 
 nav.site-navigation a {
     color: inherit;
+    text-box: trim-both cap alphabetic;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+nav.site-navigation a[aria-current] {
+    font-weight: 700;
+}
+
+nav.site-navigation a[aria-current="page"] {
+    text-decoration: none;
+}
+
+@media (max-width: 480px) {
+    main > header {
+        min-height: 0;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    main > header nav.site-navigation {
+        margin: 0;
+        column-gap: 2.4rem;
+    }
 }
 
 nav.site-navigation a:hover {
@@ -1016,12 +1060,6 @@ p.published-date {
  */
 
 @media screen and (max-width: 600px) {
-    main {
-        /* top padding matches toolbar height (~52px = 17px icon + 2×16px margin)
-           to prevent the absolute-positioned toolbar from overlapping the site navigation */
-        padding: calc(env(safe-area-inset-top) + 52px) 1.2em 20px 1.2em;
-    }
-    
     main > section > ul.counted > a > li {
         grid-template-columns: 1.4em 1fr;
         grid-template-rows: auto auto;

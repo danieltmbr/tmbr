@@ -1,7 +1,9 @@
 #extend("Shared/page"):
     
     #export("main"):
-        #extend("Shared/site-navigation")
+        <header>
+            #extend("Shared/site-navigation"):#export("blog-current"):aria-current="true"#endexport#endextend
+        </header>
         <article>
             <h1>#(title)</h1>
             #unsafeHTML(content)

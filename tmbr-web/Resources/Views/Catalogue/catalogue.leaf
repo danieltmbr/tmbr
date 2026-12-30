@@ -9,11 +9,12 @@
     #endexport
 
     #export("main"):
-        <a href="/" alt="Home page">
-            #extend("Shared/signature")
-        </a>
-
-        #extend("Shared/site-navigation")
+        <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
+            #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="page"#endexport#endextend
+        </header>
 
         <section>
             <h1>Catalogue</h1>
