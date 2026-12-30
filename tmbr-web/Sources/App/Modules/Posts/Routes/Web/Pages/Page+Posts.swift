@@ -31,13 +31,22 @@ struct PostsViewModel: Encodable, Sendable {
 
     private let panels: [FilterPanelViewModel]
 
+    private let meta: HeadMetadata?
+
     private let posts: [PostItemViewModel]
 
     private let term: String?
 
     private let compose: ComposePopupViewModel?
 
-    init(panels: [FilterPanelViewModel], posts: [Post], term: String?, compose: ComposePopupViewModel?) {
+    init(
+        meta: HeadMetadata? = nil,
+        panels: [FilterPanelViewModel],
+        posts: [Post],
+        term: String?,
+        compose: ComposePopupViewModel?
+    ) {
+        self.meta = meta
         self.panels = panels
         self.posts = posts.compactMap { post in
             guard let id = post.id else { return nil }
@@ -62,7 +71,7 @@ extension Page {
             let query = try req.query.decode(PostQueryPayload.self)
             let posts = try await req.commands.posts.list(ListPostsInput(query: query, page: nil))
             let compose = ComposePopupViewModel(req.permissions.compose(.standard))
-            return PostsViewModel(panels: [], posts: posts, term: query.term, compose: compose)
+            return PostsViewModel(meta: try .home(), panels: [], posts: posts, term: query.term, compose: compose)
         }
     }
 

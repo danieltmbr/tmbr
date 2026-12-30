@@ -12,6 +12,9 @@ struct PostPayload: Decodable, Sendable {
 
     let state: Post.State
 
+    /// Missing leaves the stored summary unchanged, an empty value clears it.
+    let summary: String?
+
     let _csrf: String?
 
     init(
@@ -19,12 +22,14 @@ struct PostPayload: Decodable, Sendable {
         body: String? = nil,
         language: Language = .en,
         state: Post.State = .draft,
+        summary: String? = nil,
         _csrf: String? = nil
     ) {
         self.title = title
         self.body = body
         self.language = language
         self.state = state
+        self.summary = summary
         self._csrf = _csrf
     }
 }
@@ -44,6 +49,10 @@ extension PostPayload {
 extension String {
     var trimmed: String {
         trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var nonBlank: String? {
+        trimmed.isEmpty ? nil : trimmed
     }
 }
 

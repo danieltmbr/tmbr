@@ -30,12 +30,26 @@ struct QuoteItemViewModel: Encodable, Sendable {
 }
 
 struct QuoteRandomViewModel: Encodable, Sendable {
+    private let meta: HeadMetadata?
     private let quote: QuoteItemViewModel?
     private let isShareable: Bool
 
-    init(quote: QuoteResponse?, isShareable: Bool = true) {
+    init(meta: HeadMetadata? = nil, quote: QuoteResponse?, isShareable: Bool = true) {
+        self.meta = meta
         self.quote = quote.map(QuoteItemViewModel.init)
         self.isShareable = isShareable
+    }
+}
+
+private extension HeadMetadata {
+    /// `nil` unless the note or post it comes from is public.
+    init?(quote: Quote) throws {
+        guard quote.note?.access == .public || quote.post?.state == .published else { return nil }
+        self = try .section(
+            "Quote",
+            description: MarkdownFormatter.excerpt().format(quote.body),
+            path: "/quotes/\(try quote.requireID())"
+        )
     }
 }
 
@@ -60,7 +74,7 @@ extension Page {
             let quote = try await req.commands.quotes.fetch(quoteID)
             let quoteResponse = try QuoteResponse(quote: quote, baseURL: req.baseURL)
             // Permalink page: the URL is already the shareable link, no share button needed.
-            return QuoteRandomViewModel(quote: quoteResponse, isShareable: false)
+            return QuoteRandomViewModel(meta: try HeadMetadata(quote: quote), quote: quoteResponse, isShareable: false)
         }
     }
 }

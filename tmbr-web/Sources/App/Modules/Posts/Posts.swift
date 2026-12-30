@@ -23,6 +23,7 @@ struct Posts: Module {
         app.migrations.add(AddPostPublishedAt())
         app.migrations.add(AddPostLanguage())
         app.migrations.add(FixLanguageFieldValues())
+        app.migrations.add(AddPostSummaryAndUpdatedAt())
         app.routes.defaultMaxBodySize = ByteCount(value: 1*1024*1024)
         app.databases.middleware.use(PostModelMiddleware())
         app.databases.middleware.use(DeletionMiddleware<Post>(

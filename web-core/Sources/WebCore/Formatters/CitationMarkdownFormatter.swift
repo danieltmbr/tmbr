@@ -29,8 +29,12 @@ public struct CitationMarkdownFormatter: Sendable {
     /// stylesheet already shows the newline that `HTMLFormatter` emits for a soft break.
     private let whitespace = MarkdownWhitespace(preserving: .indentation)
 
-    public init(placement: CitationPlacement = .endOfDocument) {
+    /// Turns single newlines into `<br />` for readers without our stylesheet, such as feeds.
+    private let hardLineBreaks: Bool
+
+    public init(placement: CitationPlacement = .endOfDocument, hardLineBreaks: Bool = false) {
         self.placement = placement
+        self.hardLineBreaks = hardLineBreaks
     }
 
     public func format(_ markdown: String) -> String {
@@ -41,7 +45,7 @@ public struct CitationMarkdownFormatter: Sendable {
         let spans = CiteSpanCollector.collect(in: document, source: markdown)
 
         guard !spans.isEmpty else {
-            return html(of: document)
+            return html(of: markdown)
         }
 
         // Phase 2: assign sequential numbers via CitationCollector.
@@ -54,21 +58,27 @@ public struct CitationMarkdownFormatter: Sendable {
         switch placement {
         case .endOfDocument:
             let rewritten = rewriteForEndOfDocument(markdown, spans: spans, citations: citations)
-            return html(of: Document(parsing: rewritten))
+            return html(of: rewritten)
                 + referencesHTML(citations: citationCollector.references)
 
         case .inline:
             let rewritten = rewriteForInline(markdown, spans: spans)
-            return html(of: Document(parsing: rewritten))
+            return html(of: rewritten)
         }
     }
 
     /// Renders the document to HTML for a `white-space: pre-wrap` paragraph. `HTMLFormatter`
     /// follows every `<br />` with a newline; under `pre-wrap` that newline is a second line
     /// break, so it is dropped here.
-    private func html(of document: Document) -> String {
+    ///
+    /// Line breaks are hardened here, after citations moved, so that a cite span on its own line
+    /// doesn't leave a hard break marker behind.
+    private func html(of source: String) -> String {
+        let source = hardLineBreaks
+            ? MarkdownWhitespace(preserving: .lineBreaks).rewrite(source)
+            : source
         var walker = HTMLFormatter()
-        walker.visit(document)
+        walker.visit(Document(parsing: source))
         return walker.result.replacingOccurrences(of: "<br />\n", with: "<br />")
     }
 }

@@ -16,6 +16,9 @@ struct AlbumViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// Set only for public items.
+    private var meta: HeadMetadata?
+
     private let notes: [NoteViewModel]
 
     private let notesEndpoint: String
@@ -111,6 +114,7 @@ struct AlbumViewModel: Encodable, Sendable {
             title: album.title,
             tracks: tracks
         )
+        meta = try HeadMetadata(item: album, title: album.title, subtitle: album.artist, route: "albums")
     }
 }
 

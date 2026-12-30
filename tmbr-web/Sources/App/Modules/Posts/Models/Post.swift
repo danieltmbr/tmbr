@@ -34,8 +34,16 @@ final class Post: Model, @unchecked Sendable {
     @Field(key: "state")
     var state: State
 
+    /// Author's own description for search results and link previews.
+    /// When `nil`, the opening of the post is used.
+    @OptionalField(key: "summary")
+    var summary: String?
+
     @Field(key: "title")
     var title: String
+
+    @Timestamp(key: "updated_at", on: .update)
+    private(set) var updatedAt: Date?
 
     @Children(for: \.$post)
     private(set) var quotes: [Quote]
@@ -50,6 +58,7 @@ final class Post: Model, @unchecked Sendable {
         id: Int? = nil,
         language: Language = .en,
         state: State = .draft,
+        summary: String? = nil,
         title: String
     ) {
         self.$attachment.id = attachmentID
@@ -59,7 +68,16 @@ final class Post: Model, @unchecked Sendable {
         self.id = id
         self.language = language
         self.state = state
+        self.summary = summary
         self.title = title
+    }
+}
+
+extension QueryBuilder where Model == Post {
+    /// Keeps only what anyone may read. Every anonymous listing (sitemap, feeds) goes through this.
+    @discardableResult
+    func published() -> Self {
+        filter(\.$state == .published)
     }
 }
 

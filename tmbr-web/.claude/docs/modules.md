@@ -15,7 +15,7 @@ Modules are registered in `Sources/App/entrypoint.swift`:
 ```swift
 ModuleRegistry(
     configurations: [.logging, .database, .commands, .renderer],
-    modules: [.rss, .manifest, .authentication, .notifications,
+    modules: [.rss, .sitemap, .manifest, .authentication, .notifications,
               .gallery, .previews, .notes, .posts, .catalogue, .debug]
 )
 ```

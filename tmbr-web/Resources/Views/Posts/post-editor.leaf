@@ -34,6 +34,18 @@
             autocapitalize="sentences"
             spellcheck="true"
         >#(body)</textarea>
+
+        <input
+            id="editor-post-summary"
+            class="text-input"
+            name="summary"
+            type="text"
+            value="#(summary)"
+            placeholder="Description for search and link previews (optional)"
+            aria-label="Description for search and link previews"
+            autocomplete="off"
+            spellcheck="true"
+        />
         
         #if(error):
             <p class="editor-error">#unsafeHTML(error)</p>

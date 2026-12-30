@@ -14,6 +14,9 @@ struct CatalogueItemViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// Set only for public items.
+    private var meta: HeadMetadata?
+
     private let notes: [NoteViewModel]
 
     private let notesEndpoint: String
@@ -64,6 +67,7 @@ struct CatalogueItemViewModel: Encodable, Sendable {
             },
             allowsNewNote: allowsNewNote
         )
+        meta = try HeadMetadata(preview: preview)
     }
 }
 
@@ -117,6 +121,7 @@ extension Page {
             async let preview = request.commands.previews.fetch(previewID, for: .read)
             async let notes = request.commands.notes.fetchByAttachment(previewID)
             let resolvedPreview = try await preview
+            try await resolvedPreview.$catalogueCategory.load(on: request.commandDB)
             let allowsNewNote = (try? await request.permissions.previews.edit.grant(resolvedPreview)) != nil
             return try CatalogueItemViewModel(
                 preview: resolvedPreview,

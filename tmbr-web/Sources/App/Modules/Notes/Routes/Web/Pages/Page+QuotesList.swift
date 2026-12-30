@@ -4,12 +4,14 @@ import TmbrCore
 import Vapor
 
 struct QuotesListViewModel: Encodable, Sendable {
+    private let meta: HeadMetadata
     private let quotes: [QuoteItemViewModel]
     private let panels: [FilterPanelViewModel]
     private let term: String?
     private let isFiltered: Bool
 
-    init(quotes: [QuoteResponse], panels: [FilterPanelViewModel], term: String?, isFiltered: Bool) {
+    init(meta: HeadMetadata, quotes: [QuoteResponse], panels: [FilterPanelViewModel], term: String?, isFiltered: Bool) {
+        self.meta = meta
         self.quotes = quotes.map(QuoteItemViewModel.init)
         self.panels = panels
         self.term = term
@@ -43,6 +45,11 @@ extension Page {
                 }
             let isFiltered = payload.term != nil || payload.types != nil || payload.languages != nil
             return QuotesListViewModel(
+                meta: try .section(
+                    "Quotes",
+                    description: "Quotes from the posts and notes of Daniel Tombor.",
+                    path: "/quotes"
+                ),
                 quotes: responses,
                 panels: [.types(typeItems)],
                 term: payload.term,

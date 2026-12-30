@@ -19,6 +19,8 @@ struct PostEditorViewModel: Encodable, Sendable {
 
     private let state: Post.State
 
+    private let summary: String
+
     private let submit: Form.Submit
 
     let _csrf: String?
@@ -32,6 +34,7 @@ struct PostEditorViewModel: Encodable, Sendable {
         body: String = "",
         language: Language = .en,
         state: Post.State = .draft,
+        summary: String = "",
         submit: Form.Submit,
         error: String? = nil,
         csrf: String? = nil
@@ -42,6 +45,7 @@ struct PostEditorViewModel: Encodable, Sendable {
         self.body = body
         self.language = language.rawValue
         self.state = state
+        self.summary = summary
         self.submit = submit
         self.error = error
         self._csrf = csrf
@@ -56,6 +60,7 @@ struct PostEditorViewModel: Encodable, Sendable {
             body: post.content,
             language: post.language,
             state: post.state,
+            summary: post.summary ?? "",
             submit: Form.Submit(
                 action: "/posts/\(id)",
                 label: "Save"

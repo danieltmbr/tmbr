@@ -16,6 +16,9 @@ struct SongViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// Set only for public items.
+    private var meta: HeadMetadata?
+
     private let notes: [NoteViewModel]
 
     private let notesEndpoint: String
@@ -105,6 +108,7 @@ struct SongViewModel: Encodable, Sendable {
             resources: song.resourceURLs.compactMap(platform.hyperlink),
             title: song.title
         )
+        meta = try HeadMetadata(item: song, title: song.title, subtitle: song.artist, route: "songs")
     }
 }
 

@@ -14,6 +14,9 @@ struct MovieViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// Set only for public items.
+    private var meta: HeadMetadata?
+
     private let notes: [NoteViewModel]
 
     private let notesEndpoint: String
@@ -96,6 +99,7 @@ struct MovieViewModel: Encodable, Sendable {
             resources: movie.resourceURLs.compactMap(platform.hyperlink),
             title: movie.title
         )
+        meta = try HeadMetadata(item: movie, title: movie.title, subtitle: movie.director, route: "movies")
     }
 }
 

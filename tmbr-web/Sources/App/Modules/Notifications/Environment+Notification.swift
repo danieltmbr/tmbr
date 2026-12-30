@@ -4,10 +4,10 @@ import WebPush
 extension Environment {
     struct WebApp: Sendable {
         /// Name of the installed Progressive Web App
-        let appName = Environment.get("PWA_APP_NAME")!
+        let appName = Environment.get("PWA_APP_NAME") ?? "tmbr"
         
-        /// Start URL of the installed Progressive Web App
-        let startURL = Environment.get("PWA_START_URL")!
+        /// Start URL of the installed Progressive Web App, and the public origin of the site
+        let startURL = Environment.get("PWA_START_URL") ?? "https://tmbr.me"
     }
     
     struct WebPush: Sendable {
