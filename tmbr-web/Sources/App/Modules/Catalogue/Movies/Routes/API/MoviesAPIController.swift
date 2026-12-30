@@ -60,21 +60,20 @@ struct MoviesAPIController: RouteCollection {
             let payload = try request.content.decode(MoviePayload.self)
             return try await request.commands.transaction { commands in
                 let movieInput = MovieInput(payload: payload)
-                let movie = try await commands.movies.create(movieInput)
-                try await movie.$preview.load(on: request.commandDB)
-                try await movie.preview.$image.load(on: request.commandDB)
-                try await movie.preview.$catalogueCategory.load(on: request.commandDB)
+                let created = try await commands.movies.create(movieInput)
+                let movie = try await commands.movies.fetch(created.requireID(), for: .read)
                 let notesInput = payload.notes.map { entries in
                     BatchCreateNoteInput(
                         attachment: movie.preview,
                         notes: entries.map(NoteInput.init)
                     )
                 }
-                let notes = try await notesInput.map(commands.notes.batchCreate)
+                _ = try await notesInput.map(commands.notes.batchCreate)
+                let notes = try await commands.notes.query(id: created.requireID(), of: Movie.previewType)
                 return try MovieResponse(
                     movie: movie,
                     baseURL: request.baseURL,
-                    notes: notes ?? []
+                    notes: notes
                 )
             }
         })
@@ -87,9 +86,9 @@ struct MoviesAPIController: RouteCollection {
             let payload = try request.content.decode(MoviePayload.self)
             let input = MovieInput(payload: payload)
             return try await request.commands.transaction { commands in
-                let movie = try await commands.movies.edit(input.edit(id: movieID))
+                let edited = try await commands.movies.edit(input.edit(id: movieID))
                 if let entries = payload.notes {
-                    let preview = try await commands.previews.fetch(movie.$preview.id, for: .write)
+                    let preview = try await commands.previews.fetch(edited.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
                         SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
@@ -97,9 +96,7 @@ struct MoviesAPIController: RouteCollection {
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
                     )
                 }
-                try await movie.$preview.load(on: request.commandDB)
-                try await movie.preview.$image.load(on: request.commandDB)
-                try await movie.preview.$catalogueCategory.load(on: request.commandDB)
+                let movie = try await commands.movies.fetch(movieID, for: .read)
                 let notes = try await commands.notes.query(id: movieID, of: Movie.previewType)
                 return try MovieResponse(movie: movie, baseURL: request.baseURL, notes: notes)
             }

@@ -65,21 +65,20 @@ struct PodcastsAPIController: RouteCollection {
             let payload = try request.content.decode(PodcastPayload.self)
             return try await request.commands.transaction { commands in
                 let podcastInput = PodcastInput(payload: payload)
-                let podcast = try await commands.podcasts.create(podcastInput)
-                try await podcast.$preview.load(on: request.commandDB)
-                try await podcast.preview.$image.load(on: request.commandDB)
-                try await podcast.preview.$catalogueCategory.load(on: request.commandDB)
+                let created = try await commands.podcasts.create(podcastInput)
+                let podcast = try await commands.podcasts.fetch(created.requireID(), for: .read)
                 let notesInput = payload.notes.map { entries in
                     BatchCreateNoteInput(
                         attachment: podcast.preview,
                         notes: entries.map(NoteInput.init)
                     )
                 }
-                let notes = try await notesInput.map(commands.notes.batchCreate)
+                _ = try await notesInput.map(commands.notes.batchCreate)
+                let notes = try await commands.notes.query(id: created.requireID(), of: Podcast.previewType)
                 return try PodcastResponse(
                     podcast: podcast,
                     baseURL: request.baseURL,
-                    notes: notes ?? []
+                    notes: notes
                 )
             }
         })
@@ -92,9 +91,9 @@ struct PodcastsAPIController: RouteCollection {
             let payload = try request.content.decode(PodcastPayload.self)
             let input = PodcastInput(payload: payload)
             return try await request.commands.transaction { commands in
-                let podcast = try await commands.podcasts.edit(input.edit(id: podcastID))
+                let edited = try await commands.podcasts.edit(input.edit(id: podcastID))
                 if let entries = payload.notes {
-                    let preview = try await commands.previews.fetch(podcast.$preview.id, for: .write)
+                    let preview = try await commands.previews.fetch(edited.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
                         SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
@@ -102,9 +101,7 @@ struct PodcastsAPIController: RouteCollection {
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
                     )
                 }
-                try await podcast.$preview.load(on: request.commandDB)
-                try await podcast.preview.$image.load(on: request.commandDB)
-                try await podcast.preview.$catalogueCategory.load(on: request.commandDB)
+                let podcast = try await commands.podcasts.fetch(podcastID, for: .read)
                 let notes = try await commands.notes.query(id: podcastID, of: Podcast.previewType)
                 return try PodcastResponse(podcast: podcast, baseURL: request.baseURL, notes: notes)
             }

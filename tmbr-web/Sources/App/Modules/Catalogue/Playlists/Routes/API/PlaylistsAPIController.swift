@@ -57,20 +57,19 @@ struct PlaylistsAPIController: RouteCollection {
             let payload = try request.content.decode(PlaylistPayload.self)
             return try await request.commands.transaction { commands in
                 let playlistInput = PlaylistInput(payload: payload)
-                let playlist = try await commands.playlists.create(playlistInput)
-                try await playlist.$preview.load(on: request.commandDB)
-                try await playlist.preview.$image.load(on: request.commandDB)
-                try await playlist.preview.$catalogueCategory.load(on: request.commandDB)
+                let created = try await commands.playlists.create(playlistInput)
+                let playlist = try await commands.playlists.fetch(created.requireID(), for: .read)
                 let notesInput = payload.notes.map {
                     BatchCreateNoteInput(
                         attachment: playlist.preview,
                         notes: $0.map(NoteInput.init)
                     )
                 }
-                let notes = try await notesInput.map(commands.notes.batchCreate)
+                _ = try await notesInput.map(commands.notes.batchCreate)
+                let notes = try await commands.notes.query(id: created.requireID(), of: Playlist.previewType)
                 return try PlaylistResponse(
                     playlist: playlist,
-                    notes: notes ?? [],
+                    notes: notes,
                     baseURL: request.baseURL
                 )
             }
@@ -84,9 +83,9 @@ struct PlaylistsAPIController: RouteCollection {
             let payload = try request.content.decode(PlaylistPayload.self)
             let input = PlaylistInput(payload: payload)
             return try await request.commands.transaction { commands in
-                let playlist = try await commands.playlists.edit(input.edit(id: playlistID))
+                let edited = try await commands.playlists.edit(input.edit(id: playlistID))
                 if let entries = payload.notes {
-                    let preview = try await commands.previews.fetch(playlist.$preview.id, for: .write)
+                    let preview = try await commands.previews.fetch(edited.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
                         SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
@@ -94,9 +93,7 @@ struct PlaylistsAPIController: RouteCollection {
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
                     )
                 }
-                try await playlist.$preview.load(on: request.commandDB)
-                try await playlist.preview.$image.load(on: request.commandDB)
-                try await playlist.preview.$catalogueCategory.load(on: request.commandDB)
+                let playlist = try await commands.playlists.fetch(playlistID, for: .read)
                 let notes = try await commands.notes.query(id: playlistID, of: Playlist.previewType)
                 return try PlaylistResponse(playlist: playlist, notes: notes, baseURL: request.baseURL)
             }

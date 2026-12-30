@@ -60,21 +60,20 @@ struct BooksAPIController: RouteCollection {
             let payload = try request.content.decode(BookPayload.self)
             return try await request.commands.transaction { commands in
                 let bookInput = BookInput(payload: payload)
-                let book = try await commands.books.create(bookInput)
-                try await book.$preview.load(on: request.commandDB)
-                try await book.preview.$image.load(on: request.commandDB)
-                try await book.preview.$catalogueCategory.load(on: request.commandDB)
+                let created = try await commands.books.create(bookInput)
+                let book = try await commands.books.fetch(created.requireID(), for: .read)
                 let notesInput = payload.notes.map { entries in
                     BatchCreateNoteInput(
                         attachment: book.preview,
                         notes: entries.map(NoteInput.init)
                     )
                 }
-                let notes = try await notesInput.map(commands.notes.batchCreate)
+                _ = try await notesInput.map(commands.notes.batchCreate)
+                let notes = try await commands.notes.query(id: created.requireID(), of: Book.previewType)
                 return try BookResponse(
                     book: book,
                     baseURL: request.baseURL,
-                    notes: notes ?? []
+                    notes: notes
                 )
             }
         })
@@ -87,9 +86,9 @@ struct BooksAPIController: RouteCollection {
             let payload = try request.content.decode(BookPayload.self)
             let input = BookInput(payload: payload)
             return try await request.commands.transaction { commands in
-                let book = try await commands.books.edit(input.edit(id: bookID))
+                let edited = try await commands.books.edit(input.edit(id: bookID))
                 if let entries = payload.notes {
-                    let preview = try await commands.previews.fetch(book.$preview.id, for: .write)
+                    let preview = try await commands.previews.fetch(edited.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
                         SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
@@ -97,9 +96,7 @@ struct BooksAPIController: RouteCollection {
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
                     )
                 }
-                try await book.$preview.load(on: request.commandDB)
-                try await book.preview.$image.load(on: request.commandDB)
-                try await book.preview.$catalogueCategory.load(on: request.commandDB)
+                let book = try await commands.books.fetch(bookID, for: .read)
                 let notes = try await commands.notes.query(id: bookID, of: Book.previewType)
                 return try BookResponse(book: book, baseURL: request.baseURL, notes: notes)
             }
