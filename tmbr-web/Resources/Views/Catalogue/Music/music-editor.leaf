@@ -158,7 +158,7 @@
     #endexport
 
     #export("editor-type-script"):
-    <script src="/Scripts/Catalogue/Music/music-editor.js"></script>
+    <script src="#asset("/Scripts/Catalogue/Music/music-editor.js")"></script>
     #endexport
 
 #endextend

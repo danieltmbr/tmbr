@@ -87,7 +87,7 @@
     #endexport
 
     #export("editor-type-script"):
-    <script src="/Scripts/Catalogue/Songs/song-editor.js"></script>
+    <script src="#asset("/Scripts/Catalogue/Songs/song-editor.js")"></script>
     #endexport
 
 #endextend

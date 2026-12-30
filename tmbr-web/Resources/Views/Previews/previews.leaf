@@ -1,11 +1,10 @@
 <ul>
 #for(preview in previews):
     <a href="#(preview.href)"><li>
-        <span>
-            <span class="primary-info">#(preview.primaryInfo)</span>
-            #if(preview.secondaryInfo): <span class="secondary-info">#(preview.secondaryInfo)</span>#endif
-            #if(preview.isNoteMatch):<span class="note-badge"> [in notes]</span>#endif
-        </span>
+        <span class="primary-info">#(preview.primaryInfo)</span>
+        #if(preview.secondaryInfo || preview.isNoteMatch):
+        <span class="secondary-info">#if(preview.isNoteMatch):[in notes] #endif#(preview.secondaryInfo)<span class="stacked-date"> · <em>#(preview.created)</em></span></span>
+        #endif
         <span class="published-date">#(preview.created)</span>
     </li></a>
 #endfor

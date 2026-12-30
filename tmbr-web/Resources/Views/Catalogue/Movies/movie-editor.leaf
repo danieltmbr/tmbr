@@ -75,7 +75,7 @@
     #endexport
 
     #export("editor-type-script"):
-    <script src="/Scripts/Catalogue/Movies/movie-editor.js"></script>
+    <script src="#asset("/Scripts/Catalogue/Movies/movie-editor.js")"></script>
     #endexport
 
 #endextend

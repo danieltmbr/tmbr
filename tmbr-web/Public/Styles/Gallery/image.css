@@ -1,50 +1,31 @@
-section#image-detail {
-    max-width: initial;
+#image-detail > img {
+    align-self: flex-start;
+    max-width: 100%;
+    max-height: 80vh;
 }
 
-#image-detail-container {
+/* The description, then the facts about the file. */
+#image-detail > :is(div, form:not([hidden])) {
     display: flex;
-    gap: 1.25rem;
-    align-items: flex-start;
-    justify-content: center;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: var(--gap-within);
 }
 
-#image-detail-media {
-    flex: 0 1 500px;
-    max-width: 500px;
+#image-detail p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
 }
 
-#image-detail-media img {
-    width: 100%;
-    height: auto;
-    max-width: 500px;
-    max-height: calc(80vh);
-    min-height: 280px;
-    object-fit: contain;
-    display: block;
+#image-detail :is(p, input) ~ p {
+    font-size: var(--text-detail);
+    color: var(--quiet);
 }
 
-#image-detail-meta {
-    font-size: 1.5rem;
-    font-family: system-ui, -apple-system, Helvetica, sans-serif;
-    flex: 0 1 500px;
-    max-width: 500px;
+#image-form :is(.editor-error, .editor-actions) {
+    margin-block-start: calc(var(--gap-groups) - var(--gap-within));
 }
 
-#image-detail-meta > form > p {
-    opacity: 0.6;
-}
-
-@media (max-width: 600px) {
-    #image-detail-container {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    #image-detail-media,
-    #image-detail-meta {
-        max-width: 100%;
-        width: 100%;
-    }
+#image-form .editor-error {
+    color: var(--error-color);
 }

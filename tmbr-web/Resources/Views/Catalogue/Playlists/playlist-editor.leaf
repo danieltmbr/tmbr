@@ -58,7 +58,7 @@
     #endexport
 
     #export("editor-type-script"):
-    <script src="/Scripts/Catalogue/Playlists/playlist-editor.js"></script>
+    <script src="#asset("/Scripts/Catalogue/Playlists/playlist-editor.js")"></script>
     #endexport
 
 #endextend

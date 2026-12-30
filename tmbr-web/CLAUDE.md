@@ -41,6 +41,7 @@ Read the relevant doc:
 - Database/schema work → `.claude/docs/database.md`
 - Module system, commands, permissions, controllers → `.claude/docs/modules.md`
 - Frontend (HTML/CSS/JS/Leaf) → `.claude/docs/frontend.md`
+- Visual design (spacing, type, placement) → `.claude/docs/design-system.md`
 - QA backlog (specific tests to write) → `.claude/docs/qa-backlog.md`
 - Monorepo cross-package contracts → `/.claude/docs/repository-layout.md`
 - Swift design patterns → `/.claude/docs/swift-patterns.md`

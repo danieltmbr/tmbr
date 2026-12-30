@@ -51,7 +51,7 @@
 
     #export("detail-scripts"):
     #if(syncEndpoint):
-    <script src="/Scripts/Catalogue/Playlists/playlist-detail.js"></script>
+    <script src="#asset("/Scripts/Catalogue/Playlists/playlist-detail.js")"></script>
     #endif
     #endexport
 

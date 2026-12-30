@@ -1,16 +1,20 @@
 #extend("Shared/page"):
     #export("main"):
-        <a href="/">#extend("Shared/signature")</a>
+        <header>
+            <a href="/">#extend("Shared/signature")</a>
+        </header>
         <article>
             <h1>#(title)</h1>
-            #unsafeHTML(message)
-            #if(suggestedFixes):
-                <ul class="suggested-fix">
-                #for(fix in suggestedFixes):
-                    <li>#unsafeHTML(fix)</li>
-                #endfor
-                </ul>
-            #endif
+            <div class="prose">
+                #unsafeHTML(message)
+                #if(suggestedFixes):
+                    <ul class="suggested-fix">
+                    #for(fix in suggestedFixes):
+                        <li>#unsafeHTML(fix)</li>
+                    #endfor
+                    </ul>
+                #endif
+            </div>
         </article>
     #endexport
 #endextend

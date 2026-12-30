@@ -1,5 +1,5 @@
 <nav class="site-navigation">
-    <a href="/posts">Blog</a>
-    <a href="/catalogue">Catalogue</a>
-    <a href="/quotes">Quotes</a>
+    <a href="/posts" #import("blog-current")>Blog</a>
+    <a href="/catalogue" #import("catalogue-current")>Catalogue</a>
+    <a href="/quotes" #import("quotes-current")>Quotes</a>
 </nav>

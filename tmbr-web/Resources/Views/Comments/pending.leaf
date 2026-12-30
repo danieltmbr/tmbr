@@ -1,11 +1,13 @@
 #extend("Shared/page"):
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
     #endexport
 
     #export("main"):
-        #extend("Shared/site-navigation")
+        <header>
+            #extend("Shared/site-navigation")
+        </header>
         <section>
             <h1>Pending comments</h1>
             #if(count(items) > 0):
@@ -14,7 +16,7 @@
                 <li>
                     <article class="comment">
                         <header>
-                            <span>#(item.author)</span>
+                            <span>#(item.author)</span> ·
                             <span class="published-date">#(item.date)</span>
                         </header>
                         <p>#(item.body)</p>
@@ -29,7 +31,7 @@
                 #endfor
             </ol>
             #else:
-            <p class="system-info">Nothing to review.</p>
+            <p>Nothing to review.</p>
             #endif
         </section>
     #endexport

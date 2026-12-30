@@ -1,30 +1,31 @@
 #extend("Shared/page"):
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
     #endexport
 
     #export("main"):
-    <button id="gallery-open" class="icon" type="button">
-        #extend("Icons/photo-on-rectangle-angled")
-    </button>
-
     <form id="post-form" method="#(submit.method)" action="#(submit.action)">
         <input id="editor-post-id" type="hidden" name="id" value="#(id)" />
         #if(_csrf):
             <input type="hidden" name="_csrf" value="#(_csrf)" />
         #endif
 
-        <input
-            id="editor-post-title"
-            class="text-input title"
-            name="title"
-            type="text"
-            value="#(title)"
-            placeholder="Title"
-            autocomplete="off"
-            spellcheck="true"
-        />
+        <header>
+            <input
+                id="editor-post-title"
+                class="text-input title"
+                name="title"
+                type="text"
+                value="#(title)"
+                placeholder="Title"
+                autocomplete="off"
+                spellcheck="true"
+            />
+            <button id="gallery-open" class="icon" type="button" aria-label="Gallery">
+                #extend("Icons/photo-on-rectangle-angled")
+            </button>
+        </header>
 
         <textarea
             id="editor-post-body"
@@ -94,8 +95,8 @@
     #endexport
     
     #export("scripts"):
-        <script src="/Scripts/Shared/persistence.js"></script>
-        <script src="/Scripts/Media/media.js"></script>
-        <script src="/Scripts/Posts/post-editor.js"></script>
+        <script src="#asset("/Scripts/Shared/persistence.js")"></script>
+        <script src="#asset("/Scripts/Media/media.js")"></script>
+        <script src="#asset("/Scripts/Posts/post-editor.js")"></script>
     #endexport
 #endextend

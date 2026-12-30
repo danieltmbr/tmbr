@@ -13,16 +13,20 @@
         #endif
     #endexport
     #export("main"):
-        <a href="/" alt="Home page">
-            #extend("Shared/signature")
-        </a>
-        #extend("Shared/site-navigation")
+        <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
+            #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
+        </header>
         <section>
-            <h1>#(pageTitle)</h1>
-            <nav>
-                #extend("Shared/search")
-                #if(panels):#extend("Panels/filter")#endif
-            </nav>
+            <header>
+                <h1>#(pageTitle)</h1>
+                <nav aria-label="List controls">
+                    #extend("Shared/search")
+                    #if(panels):#extend("Panels/filter")#endif
+                </nav>
+            </header>
             #extend("Previews/previews")
         </section>
         #if(compose):
@@ -31,9 +35,9 @@
     #endexport
     #export("scripts"):
         #if(compose):
-            #if(compose.directURL):#else:<script src="/Scripts/Shared/toolbar.js"></script>#endif
+            #if(compose.directURL):#else:<script src="#asset("/Scripts/Shared/toolbar.js")"></script>#endif
         #endif
-        <script src="/Scripts/Shared/search.js"></script>
+        <script src="#asset("/Scripts/Shared/search.js")"></script>
         <script>document.addEventListener('DOMContentLoaded', () => new ShortcutsController([ShortcutsController.login]).init());</script>
     #endexport
 #endextend

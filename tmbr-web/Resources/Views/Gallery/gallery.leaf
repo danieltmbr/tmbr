@@ -1,7 +1,7 @@
 #extend("Shared/page"):
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Gallery/gallery.css">
+    <link rel="stylesheet" href="#asset("/Styles/Gallery/gallery.css")">
     #endexport
 
     #export("scripts"):
@@ -9,6 +9,12 @@
     #endexport
     
     #export("main"):
+        <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
+            #extend("Shared/site-navigation")
+        </header>
         <section aria-label="Gallery">
             <h1>#(title)</h1>
             <div id="gallery-grid">

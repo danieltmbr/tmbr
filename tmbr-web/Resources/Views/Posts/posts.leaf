@@ -9,16 +9,20 @@
     #endexport
 
     #export("main"):
-        <a href="/" alt="Home page">
-            #extend("Shared/signature")
-        </a>
-        #extend("Shared/site-navigation")
+        <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
+            #extend("Shared/site-navigation"):#export("blog-current"):aria-current="page"#endexport#endextend
+        </header>
         <section>
-            <h1>Blog posts</h1>
-            <nav>
-                #extend("Shared/search")
-                #if(panels):#extend("Panels/filter")#endif
-            </nav>
+            <header>
+                <h1>Blog posts</h1>
+                <nav aria-label="List controls">
+                    #extend("Shared/search")
+                    #if(panels):#extend("Panels/filter")#endif
+                </nav>
+            </header>
             #if(count(posts) > 0):
                 <ul class="counted">
                 #for(post in posts):
@@ -38,8 +42,8 @@
     #endexport
 
     #export("scripts"):
-        <script src="/Scripts/Shared/toolbar.js"></script>
-        <script src="/Scripts/Shared/search.js"></script>
+        <script src="#asset("/Scripts/Shared/toolbar.js")"></script>
+        <script src="#asset("/Scripts/Shared/search.js")"></script>
         <script>document.addEventListener('DOMContentLoaded', () => new ShortcutsController([ShortcutsController.login]).init());</script>
     #endexport
 

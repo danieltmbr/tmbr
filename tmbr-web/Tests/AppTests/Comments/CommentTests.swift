@@ -187,7 +187,7 @@ struct CommentTests {
             var csrf = ""
             try await app.testing().test(.GET, "/posts/\(post)", headers: reader) { res async in
                 let body = res.body.string
-                #expect(body.contains("Comments <span>(1)</span></h4>"))
+                #expect(body.contains("<span>1 comment</span>"))
                 #expect(body.contains("<details id=\"comments\" >"), "The section starts closed")
                 #expect(body.contains("<li id=\"\(anchor)\">"))
                 #expect(body.contains("<span class=\"published-date\">"))
@@ -213,6 +213,21 @@ struct CommentTests {
                 #expect(body.contains("<li id=\"\(anchor)\">"))
                 #expect(body.contains("Second thought"))
                 #expect(body.contains("· edited"))
+            }
+        }
+    }
+
+    @Test("The closed section says how many comments there are, or invites the first one")
+    func sectionSummary() async throws {
+        try await withTestApp { app in
+            let (author, authorHeaders) = try await makeTestUser(role: .author, on: app)
+            let post = try await makePost(by: author, on: app)
+
+            for expected in ["Add a comment", "1 comment", "2 comments"] {
+                try await app.testing().test(.GET, "/posts/\(post)") { res async in
+                    #expect(res.body.string.contains("<span>\(expected)</span>"))
+                }
+                _ = try await comment("Hello", on: .post(post), as: authorHeaders, app: app)
             }
         }
     }

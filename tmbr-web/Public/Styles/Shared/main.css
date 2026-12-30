@@ -28,8 +28,45 @@
     box-sizing: border-box;
 }
 
+/* For browsers without New York (`ui-serif`): only they download it. */
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("/Assets/Fonts/source-serif-4-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+100-12B, U+12E-130, U+134-151, U+154-165, U+168-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1E6-1E7, U+1F8-1F9, U+218-21B, U+237, U+251, U+259, U+261, U+2B0, U+2B2-2B3, U+2B7-2B8, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+2E1-2E3, U+300-301, U+303-304, U+306-30C, U+31B, U+323, U+326-329, U+32E, U+331, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D9C, U+1DA0, U+1DBB, U+1E0C-1E0F, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E36-1E3B, U+1E3E-1E3F, U+1E42-1E49, U+1E5A-1E63, U+1E6C-1E6F, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("/Assets/Fonts/source-serif-4-latin-ext-wght-italic.woff2") format("woff2");
+    unicode-range: U+100-12B, U+12E-130, U+134-151, U+154-165, U+168-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1DC, U+1E6-1E7, U+1F8-1F9, U+218-21B, U+237, U+251, U+259, U+261, U+2B0, U+2B2-2B3, U+2B7-2B8, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+2E1-2E3, U+300-301, U+303-304, U+306-30C, U+31B, U+323, U+326-329, U+32E, U+331, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D9C, U+1DA0, U+1DBB, U+1E0C-1E0F, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E36-1E3B, U+1E3E-1E3F, U+1E42-1E49, U+1E5A-1E63, U+1E6C-1E6F, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF, U+2113;
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("/Assets/Fonts/source-serif-4-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+329, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+202F, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("/Assets/Fonts/source-serif-4-latin-wght-italic.woff2") format("woff2");
+    unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+329, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+202F, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
 html {
-    font-family: ui-serif, "Times New Roman", serif;
+    font-family: ui-serif, "Source Serif 4", "Times New Roman", serif;
     font-size: 62.5%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -48,7 +85,57 @@ body {
     overflow: auto;
     font-size: 1.7rem;
     letter-spacing: 0.01em;
-    line-height: 180%;
+    /* Large text on a phone: a long word breaks instead of leaving the screen. */
+    overflow-wrap: break-word;
+}
+
+/* Follow the text size chosen in the system settings. Touch devices only: the Mac's is smaller than
+   ours. The line height has to come after this, because `font` resets it. */
+@supports (font: -apple-system-body) {
+    @media (hover: none) and (pointer: coarse) {
+        body {
+            font: -apple-system-body;
+            font-family: inherit;
+        }
+    }
+}
+
+@property --text {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 17px;
+}
+
+body {
+    --text: 1em;
+    --text-title: min(calc(1.5rem + var(--text)), 5.4rem);
+    --text-heading: calc(0.3rem + var(--text));
+    --text-detail: calc(var(--text) * 0.8235);
+    --text-control: calc(var(--text) * 0.8824);
+    --gap-within: calc(0.9rem + var(--text) * 0.5294);
+    --gap-between: calc(1.5rem + var(--text) * 0.8824);
+    --gap-groups: calc(3rem + var(--text) * 1.7647);
+    --gap-parts: calc(4.5rem + var(--text) * 2.6471);
+    --margin-page: 2.4rem;
+    --icon: min(calc(var(--text) * 1.1765), 3.3rem);
+    --hang: 0.8rem;
+    --control: calc(var(--text) * 2.5882);
+    /* Easy to tap at any size, so it stops growing: icons side by side have to fit on a phone. */
+    --control-width: min(var(--control), 4.4rem);
+    --quiet: color-mix(in srgb, CanvasText 65%, Canvas);
+    line-height: 1.7647;
+}
+
+@media (min-width: 640px) and (max-width: 695px) {
+    body {
+        --margin-page: 4.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        --margin-page: 2rem;
+    }
 }
 
 /* 
@@ -64,7 +151,8 @@ main {
     flex-direction: column;
     align-items: center;
 
-    padding: 60px 2em 30px 2em;
+    padding: calc(env(safe-area-inset-top) + 60px) var(--margin-page) var(--gap-parts);
+    gap: var(--gap-parts);
 }
 
 main > section,
@@ -78,44 +166,121 @@ main > article {
     min-height: 0;
 }
 
-main > section > ul {
-    padding: 0;
-    width: 100%;
-}
-
-main > section > ul > a {
+main section > ul > a {
     text-decoration: none;
     color: inherit;
 }
 
-main > section > ul > a > li {
+main section > ul:has(> a) {
+    container: entries / inline-size;
+    margin: calc(var(--gap-between) / -2) 0;
+    padding: 0;
+    list-style: none;
+}
+
+main section > ul > a > li {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 1rem;
-    row-gap: 0;
+    column-gap: var(--gap-between);
+    row-gap: var(--gap-within);
     align-items: baseline;
-    margin: 0.5em 0;
+    margin: 0;
+    padding: calc(var(--gap-between) / 2) 0;
+    line-height: 1.53;
 }
 
-main > section > ul.counted > a > li {
-    grid-template-columns: 1.4em 1fr auto;
+main section > ul > a > li > span {
+    text-box: trim-both cap alphabetic;
 }
 
-main > section > ul > a:hover > li {
+main section > ul > a > li > span > span {
+    text-box: inherit;
+}
+
+main section > ul > a > li .published-date {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+main section > ul > a > li .secondary-info {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: var(--text-detail);
+    color: var(--quiet);
+}
+
+main section > ul.counted > a > li {
+    position: relative;
+    grid-template-columns: 1fr auto;
+}
+
+main section > ul.counted > a > li > .post-id {
+    position: absolute;
+    inset-inline-end: 100%;
+    margin-inline-end: 1.2rem;
+    inset-block-start: calc(var(--gap-between) / 2);
+    color: var(--quiet);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+main section > ul.counted > a > li > .post-title {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+@media (max-width: 639px) {
+    main section > ul.counted > a > li {
+        padding-inline-start: calc(var(--text) * 2.12);
+    }
+    main section > ul.counted > a > li > .post-id {
+        inset-inline: 0 auto;
+        inline-size: calc(var(--text) * 1.6);
+        margin: 0;
+        text-align: end;
+    }
+}
+
+@container entries (max-width: 440px) {
+    main section > ul > a > li, main section > ul.counted > a > li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    main section > ul > a > li .published-date, main section > ul.counted > a > li > .post-date {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: start;
+    }
+}
+
+.stacked-date {
+    display: none;
+}
+
+@container entries (max-width: 440px) {
+    .stacked-date {
+        display: inline;
+    }
+    main section > ul > a > li:has(.stacked-date) > .published-date {
+        display: none;
+    }
+}
+
+main section > ul > a:hover > li {
     color: LinkText !important;
 }
 
-main section a span.post-id {
-    text-align: right;
+/* The whole row changes colour: the number fully, the date and details in a quieter shade. */
+main section > ul > a:hover > li > .post-id {
+    color: inherit;
+}
+
+main section > ul > a:hover > li :is(.published-date, .secondary-info) {
+    color: color-mix(in srgb, LinkText 70%, Canvas);
 }
 
 main section a span.post-title {
     text-decoration: underline;
     text-decoration-thickness: 1px;
-}
-
-main section a span.post-date {
-    text-align: right;
 }
 
 #compose {
@@ -130,42 +295,85 @@ main section a span.post-date {
  ------------------------------------------------
  */
 
-body > main > svg,
-body > main > a > svg {
-    margin-bottom: 20px;
-}
-
 main article {
     display: flex;
     flex-direction: column;
     margin: 0;
-    padding-bottom: 60px;
 }
 
-main > section > h1,
-main article h1 {
-    font-size: 3.2rem;
-    line-height: normal;
+main > article {
+    gap: var(--gap-groups);
 }
 
-main article h4 {
-    margin-block-end: 0.3em;
+main > article > .published-date {
+    text-box: trim-both cap alphabetic;
+}
+
+h1 {
+    margin: 0;
+    font-size: var(--text-title);
+    line-height: 1.2;
+    text-box: trim-both cap alphabetic;
+}
+
+main > section {
+    gap: var(--gap-groups);
 }
 
 main article p {
-    margin: 0.5em 0;
+    margin: 0;
     white-space: pre-wrap;
+}
+
+/* Written content: posts, notes and longer messages. */
+.prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-between);
+}
+
+.prose > * {
+    margin: 0;
+}
+
+.prose :is(p, li, h2, h3, h4) {
+    text-box: trim-both cap alphabetic;
+}
+
+/* Not part of a line of text, or trimming that line would pull the image over the text above. */
+.prose img {
+    display: block;
+}
+
+.prose :is(ul, ol) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+}
+
+.prose li > * + * {
+    margin-block-start: var(--gap-within);
+}
+
+/* A list right after plain text: that line isn't trimmed, so take its spare space off the gap. */
+.prose li > :is(ul, ol):first-child {
+    margin-block-start: calc(var(--gap-within) - (1lh - 1cap) / 2);
+}
+
+.prose blockquote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+    padding-inline-start: 3rem;
+    font-size: var(--text-heading);
+    line-height: 1.6;
 }
 
 main article sup {
     line-height: 0;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     /* Keeps the marker off the cited word, which matters most after italic text leaning right. */
     margin-inline-start: 0.2em;
-}
-
-main article p span.reference {
-    font-size: 1.3rem;
 }
 
 main article section.references ol {
@@ -175,7 +383,7 @@ main article section.references ol {
 }
 
 main article section.references li {
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     padding: 0;
 }
 
@@ -183,19 +391,8 @@ main article section.references li::before {
     content: counter(list-item) ": ";
 }
 
-main article li {
-    padding: 0 0;
-}
-
-main article li p {
-    margin-block-start: 0.5em;
-    margin-block-end: 0.5em;
-}
-
 main article blockquote {
     font-style: italic;
-    font-size: 1.25em;
-    line-height: 160%;
     opacity: 0.8;
 }
 
@@ -206,9 +403,8 @@ main article a {
 main article table {
     background: var(--table-background-color);
     border-radius: 12px;
-    font-size: 0.8em;
+    font-size: var(--text-detail);
     padding: 6px;
-    margin: 20px 0px;
 }
 
 main article table > thead th {
@@ -230,150 +426,115 @@ main article table td {
     padding: 4px 6px;
 }
 
-main article ul {
-    margin: 0.5em 0;
-}
-
 main article img {
     max-width: 100%;
 }
 
-main > a,
-main > a > svg {
-    color: inherit;
-}
-
 main article > a > svg.signature {
+    display: block;
     transform: translateX(-16px);
 }
 
-/* The date's own margins are equal on both sides, but the body above it adds a paragraph margin:
-   give the signature the same, so the date doesn't look closer to it than to the text. */
-main article > p.published-date + a {
-    margin-top: 0.5em;
+/* Catalogue items */
+main > article:has(> header) {
+    gap: var(--gap-parts);
 }
 
-main article > header {
+main > article > header {
     display: grid;
     grid-template-columns: 1fr auto;
+    column-gap: var(--gap-between);
     align-items: start;
-    gap: 16px;
-    width: 100%;
-    margin: 1em 0 1em 0;
 }
 
-main article > header .details {
+main > article > header .details,
+main > article > header hgroup {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: stretch;
+    gap: var(--gap-within);
 }
 
-main article > header h1 {
-    margin: 0;
-}
-
-main article > header h3 {
-    margin: 0.6em 0;
-}
-
-main article > header p {
-    margin: 0;
-    font-size: 1.4rem;
-}
-
-main article > header ul {
-    margin: 0.5em 0 0 0;
-    padding: 0;
-    font-size: 1.4rem;
-}
-
-main article > header ul > li {
+main > article > header :is(p, ul) {
     margin: 0;
     padding: 0;
-    display: inline-block;
+    font-size: var(--text-detail);
+    text-box: trim-both cap alphabetic;
 }
 
-main article > header ul > li + li::before {
+main > article > header p {
+    color: var(--quiet);
+}
+
+main > article > header hgroup > p {
+    font-size: var(--text-heading);
+    color: inherit;
+}
+
+main > article > header ul > li {
+    display: inline;
+}
+
+main > article > header ul > li + li::before {
     content: " · ";
 }
 
-main article > header ul > li > a:hover {
+main > article > header ul > li > a:hover {
     color: LinkText !important;
 }
 
-main article > header #tracks-section {
-    margin-top: 1em;
-}
-
-main article > header #tracks-section h4 {
-    margin: 0 0 0.3em 0;
-}
-
-main article > header .tracklist {
-    margin: 0;
-    font-size: 1.5rem;
-    line-height: 1.6;
-}
-
-main article > header .tracklist li {
-    padding: 0;
-}
-
-main article > header .artwork {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-}
-
-main article > header .artwork > img {
-    max-width: 130px;
-    width: 100%;
-    height: auto;
-    object-fit: cover;
+main > article > header .artwork > img {
     display: block;
+    inline-size: 120px;
+    block-size: auto;
     border-radius: 5px;
 }
 
-main article section.post {
-    padding-bottom: 30px;
+@media (max-width: 480px) {
+    main > article > header .artwork > img {
+        inline-size: 88px;
+    }
 }
 
-main article section.post a {
-    text-decoration: none;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 0.4rem;
-    row-gap: 0;
-    align-items: baseline;
+main > article > section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-between);
 }
 
-main article section.post a:hover {
-    color: LinkText !important;
-}
-
-main section.quotes article * {
-    height: 0;
-    overflow: hidden;
+main > article > section > h3 {
     margin: 0;
+    font-size: var(--text-heading);
+    text-box: trim-both cap alphabetic;
 }
 
-main section.quotes article blockquote {
-    height: auto;
-    margin: 20px 0;
-    font-size: 1.5em;
+.tracklist {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
 }
 
-main section.quotes article blockquote * {
-    height: auto;
+.tracklist > li {
+    text-box: trim-both cap alphabetic;
+}
+
+/* Tracks not in the catalogue yet are buttons for the owner, but read like the linked ones. */
+#tracks-section > .tracklist button {
+    display: block;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    text-box: trim-both cap alphabetic;
 }
 
 main article > footer {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
     align-items: baseline;
     margin-top: 0.75em;
-    font-size: 0.8em;
+    font-size: var(--text-detail);
     opacity: 0.6;
 }
 
@@ -381,23 +542,16 @@ main article > footer cite {
     font-style: normal;
 }
 
-main article > cite {
-    display: block;
-    font-size: 1.3rem;
-    font-style: normal;
-    opacity: 0.6;
-    text-align: center;
-    line-height: 170%;
+article.note {
+    gap: var(--gap-within);
 }
 
-main article > cite::before {
-    display: block;
-    content: "—";
+:is(.note-new, article.note) + article.note {
+    margin-block-start: calc(var(--gap-groups) - var(--gap-between));
 }
-
 
 article.note > p.published-date {
-    margin: 0;
+    text-box: trim-both cap alphabetic;
 }
 
 /*
@@ -411,19 +565,20 @@ article.note:has(.note-edit-area) {
     position: relative;
 }
 
-.note-new {
-    margin-bottom: 2em;
+.note-new,
+article.note.editing .note-edit-area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
 }
 
 .note-edit-area {
-    position: relative;
-    margin-top: 1em;
     display: none;
 }
 
 article.note:has(.note-edit-area) > button {
     position: absolute;
-    top: -2px;
+    top: -8px;
     right: -4px;
     padding: 4px;
     opacity: 0;
@@ -442,21 +597,18 @@ article.note.editing .note-body {
     display: none;
 }
 
-article.note.editing .note-edit-area {
-    display: block;
-}
-
 .note-new textarea,
 article.note.editing textarea {
-    width: calc(100% + 16px);
+    width: calc(100% + 2 * var(--hang));
     border: none;
     outline: none;
     background: transparent;
     font: inherit;
     line-height: inherit;
+    letter-spacing: inherit;
     color: inherit;
-    padding: 4px 72px 4px 8px;
-    margin: 0 -8px;
+    padding: var(--hang);
+    margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
     resize: none;
     border-radius: 6px;
     overflow: hidden;
@@ -472,8 +624,8 @@ article.note.editing textarea:focus {
 }
 
 .note-new textarea::placeholder {
-    color: currentColor;
-    opacity: 0.35;
+    color: color-mix(in srgb, CanvasText 55%, Canvas);
+    opacity: 1;
 }
 
 @keyframes note-saved-flash {
@@ -491,7 +643,7 @@ article.note.note-unsaved > p.published-date::after,
     content: " · unsaved";
     color: var(--error-color);
     font-style: italic;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
 }
 
 .note-new.note-unsaved::before {
@@ -499,42 +651,28 @@ article.note.note-unsaved > p.published-date::after,
     display: block;
 }
 
-article.note.note-error textarea,
-.note-new.note-error textarea {
+article.note.note-network-error textarea,
+.note-new.note-network-error textarea {
     outline: 1px solid var(--error-color);
     border-radius: 6px;
 }
 
-ol.instructions {
-  list-style-position: inside;
-  padding-left: 0;
-  margin-left: 0;
-  font-weight: 500;
+/* Steps with a screenshot each, so they sit further apart than the lines of a list. */
+.prose ol.instructions {
+    gap: var(--gap-between);
+    list-style-position: inside;
+    padding: 0;
 }
 
-ol.instructions > li > picture {
-    text-align: center;
-}
-
-ol.instructions > li > picture {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  margin: 1rem auto;
-}
-
-ol.instructions > li > picture img {
-    max-width: 100%;
+/* The line above isn't trimmed at its bottom, so take its spare space off the gap. */
+.prose ol.instructions picture {
+    display: block;
+    margin-block-start: calc(var(--gap-within) - (1lh - 1cap) / 2);
 }
 
 hr {
     border: none;
     border-top: 1px solid;
-}
-
-article hr {
-    margin: 1.5em 0;
 }
 
 /*
@@ -543,29 +681,65 @@ article hr {
  ------------------------------------------------
  */
 
-main > section > ul > a > li span.primary-info {
+main section > ul > a > li span.primary-info {
     text-decoration: underline;
     text-decoration-thickness: 1px;
 }
 
-main > section > ul > a > li span.secondary-info {
-    text-decoration: none;
-    font-size: 1.4rem;
-    opacity: 0.7;
-    text-decoration: none;
+/* Above 480px, pages without a signature keep its height (39px), so the navigation stays put between pages. */
+main > header {
+    width: 100%;
+    min-height: 39px;
+    max-width: 600px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--gap-between);
 }
 
-nav.site-navigation {
+main > header a {
+    color: inherit;
+}
+
+main > header svg.signature {
+    display: block;
+    margin: 0 0 0 -16px;
+}
+
+main > header nav.site-navigation {
     display: flex;
-    gap: 1em;
-    max-width: 600px;
-    width: 100%;
-    font-weight: 500;
-    margin-bottom: 1em;
+    margin: 0 0 3px auto;
+    flex-wrap: wrap;
+    gap: var(--gap-between);
+    font-weight: 400;
 }
 
 nav.site-navigation a {
     color: inherit;
+    text-box: trim-both cap alphabetic;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+nav.site-navigation a[aria-current] {
+    font-weight: 700;
+}
+
+nav.site-navigation a[aria-current="page"] {
+    text-decoration: none;
+}
+
+@media (max-width: 480px) {
+    main > header {
+        min-height: 0;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    main > header nav.site-navigation {
+        margin: 0;
+        column-gap: 2.4rem;
+    }
 }
 
 nav.site-navigation a:hover {
@@ -638,10 +812,6 @@ nav.site-navigation a:hover {
     gap: 1rem;
 }
 
-.panel-header button {
-    padding: 0;
-}
-
 #compose-panel ul {
     margin: 0;
     padding: 0;
@@ -660,59 +830,97 @@ nav.site-navigation a:hover {
 
 /*
  ------------------------------------------------
- Nav (list pages with search & filter)
+ Title line (title, search & filter)
  ------------------------------------------------
  */
 
-main > section > nav {
+main > section > header {
     position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
-    max-width: 600px;
+    block-size: calc(var(--text-title) * 0.71);
 }
 
-main > section > nav > form {
+main > section > header > h1 {
+    transform-origin: left bottom;
+    transition: transform 0.28s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+main > section > header > nav {
     display: flex;
-    flex: 1;
-    margin: 0 0.5rem;
+    align-items: center;
+    margin-inline-end: calc((var(--icon) - var(--control-width)) / 2);
+}
+
+main > section > header > nav > :is(button, a).icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-width);
+    block-size: var(--control);
+    padding: 0;
+    margin: 0;
+}
+
+main > section > header > nav > .icon > svg {
+    inline-size: var(--icon);
+    max-block-size: calc(var(--icon) * 0.85);
+}
+
+#search-form {
+    position: absolute;
+    inset-inline: calc(var(--hang) * -1);
+    inset-block-start: calc(50% - var(--control) / 2);
+    margin: 0;
     opacity: 0;
-    transition: opacity 200ms ease;
+    pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(0.3, 0, 0.1, 1);
 }
 
-main > section > nav > form:hover,
-main > section > nav > form:focus-within,
-main > section > nav > form:has(input:not(:placeholder-shown)) {
-    opacity: 1;
-    transition: opacity 100ms ease;
-}
-
-main > section > nav > button {
-    padding: 1px;
-}
-
-main > section > nav > form input[type="search"] {
-    flex: 1;
-    background: transparent;
-    border: none;
+#search-input {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--control);
+    padding: 0 calc(var(--control-width) * var(--controls, 1) + var(--hang)) 0 var(--hang);
+    border: 0;
+    border-radius: 6px;
     outline: none;
+    background: var(--input-background-hover);
+    color: inherit;
     font: inherit;
     font-family: system-ui, -apple-system, Helvetica, sans-serif;
-    line-height: 1;
-    padding: 4px 8px;
-    border-radius: 6px;
-    transition: background-color 0.3s ease;
+    line-height: normal;
+    appearance: none;
 }
 
-main > section > nav > form input[type="search"]::-webkit-search-cancel-button {
+main > section > header:has(#filter-open) {
+    --controls: 2;
+}
+
+main > section > header:has(#search-input:focus, #search-input:not(:placeholder-shown)) {
+    > h1 {
+        transform: translateY(calc((var(--control) / 2 + var(--gap-within) + 0.36em) * -1)) scale(0.625);
+    }
+    #search-form {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+section.quote-page > header #search-form {
+    inset-inline-end: calc(var(--control-width) * 2 - (var(--control-width) - var(--icon)) / 2);
+}
+
+#search-input::-webkit-search-cancel-button {
     display: none;
 }
 
-main > section > nav > form input[type="search"]:hover,
-main > section > nav > form input[type="search"]:focus,
-main > section > nav > form input[type="search"]:not(:placeholder-shown) {
-    background: var(--input-background-hover);
+@media (prefers-reduced-motion: reduce) {
+    main > section > header > h1,
+    #search-form { transition: none; }
 }
 
 #filter-open {
@@ -760,18 +968,14 @@ main > section > nav > form input[type="search"]:not(:placeholder-shown) {
     #notification-panel {
         position-anchor: --notification-bell-anchor;
         bottom: anchor(top);
-        left: anchor(center);
-        transform: translateX(-50%);
-        margin-bottom: 0.75rem;
+        left: 0;
     }
 }
 
 @supports not (anchor-name: --test) {
     #notification-panel {
         bottom: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        margin-bottom: 0.75rem;
+        left: 0;
     }
 }
 
@@ -812,45 +1016,49 @@ main > section > nav > form input[type="search"]:not(:placeholder-shown) {
  ------------------------------------------------
  */
 
-footer {
+#footer {
+    --glyph: calc(var(--icon) * 0.85);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-size: 1.2rem;
-    opacity: 1;
+    justify-content: center;
+    padding: 0 var(--margin-page) calc(env(safe-area-inset-bottom) + var(--gap-groups));
     transition: opacity 0.5s ease-in;
-    padding-bottom: env(safe-area-inset-bottom);
 }
 
-footer > nav {
+@media (prefers-reduced-motion: reduce) {
+    #footer {
+        transition: none;
+    }
+}
+
+#footer > nav {
     position: relative;
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 1.2rem;
-
     width: 100%;
     max-width: 600px;
-
-    margin-bottom: 1.5em;
 }
 
-footer > nav a {
-    display: inline-flex;
-    align-items: center;
-    color: inherit;
-    opacity: 0.65;
-    text-decoration: none
+/* Easy to tap, but only the glyphs take up space: the gaps above and below are measured from them. */
+#footer > nav > a {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-width);
+    block-size: var(--control);
+    margin-block: calc((var(--glyph) - var(--control)) / 2);
+    color: var(--quiet);
 }
 
-footer > nav a:hover {
-    opacity: 1;
+/* The bell's visible shape is 0.93 as wide as the glyph is tall. */
+#footer > nav > a:first-of-type {
+    margin-inline-start: calc((var(--glyph) * 0.93 - var(--control-width)) / 2);
 }
 
-footer > nav a > svg {
-    width: 20px;
-    max-height: 17px;
+#footer > nav > a:hover {
+    color: CanvasText;
+}
+
+#footer > nav > a > svg {
+    inline-size: var(--icon);
+    max-block-size: var(--glyph);
 }
 
 /*
@@ -860,10 +1068,13 @@ footer > nav a > svg {
  */
 
 form#signout {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: var(--gap-between);
+}
+
+form#signout > p {
+    margin: 0;
+    text-box: trim-both cap alphabetic;
 }
 
 /*
@@ -873,20 +1084,14 @@ form#signout {
  */
 
 .published-date {
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     font-style: italic;
-    opacity: 0.65;
-}
-
-p.published-date {
-    margin: 1.6em 0;
-    display: block;
+    color: var(--quiet);
 }
 
 .signin-button {
     width: 240px;
     height: 40px;
-    margin: 40px;
 }
 
 .signin-button > div > div > svg {
@@ -909,7 +1114,7 @@ p.published-date {
 }
 
 .system-info {
-    font-size: 1.5rem;
+    font-size: var(--text-control);
     font-weight: 500;
     opacity: 0.75;
     font-family: system-ui, -apple-system, Helvetica, sans-serif;
@@ -969,11 +1174,6 @@ p.published-date {
     filter: none;
 }
 
-.note-badge {
-    font-size: 1.2rem;
-    opacity: 0.65;
-}
-
 /*
  ------------------------------------------------
  Mobile adjustments
@@ -981,51 +1181,8 @@ p.published-date {
  */
 
 @media screen and (max-width: 600px) {
-    main {
-        /* top padding matches toolbar height (~52px = 17px icon + 2×16px margin)
-           to prevent the absolute-positioned toolbar from overlapping the site navigation */
-        padding: calc(env(safe-area-inset-top) + 52px) 1.2em 20px 1.2em;
-    }
-    
-    main > section > ul.counted > a > li {
-        grid-template-columns: 1.4em 1fr;
-        grid-template-rows: auto auto;
-    }
-
-    main > section > ul.counted > a > li > span.post-id {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    main > section > ul.counted > a > li > span.post-title {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    main > section > ul.counted > a > li > span.post-date {
-        grid-column: 2;
-        grid-row: 2;
-        text-align: left;
-    }
-    
-    main article blockquote {
-        margin-inline-start: 20px;
-        margin-inline-end: 20px;
-    }
-    
     main article > a > svg.signature {
         transform: translateX(-12px);
-    }
-    
-    main article > header {
-        display: flex;
-        flex-direction: column-reverse;
-        align-items: initial;
-        gap: 2em;
-    }
-    
-    main article > header .artwork {
-        justify-content: center;
     }
 }
 
@@ -1047,49 +1204,51 @@ main > article:has(~ #comments) {
     flex: 0 0 auto;
 }
 
-/* Supporting content: a closed "Comments (n)" disclosure, quieter than the post itself. */
+/* Supporting content: closed behind one quiet line, "1 comment". */
 #comments {
     width: 100%;
     max-width: 600px;
-    padding-bottom: 60px;
-    font-size: 0.8em;
 }
 
 #comments::details-content {
     display: flex;
     flex-direction: column;
-    gap: 1.5em;
+    gap: var(--gap-groups);
 }
 
 #comments[open]::details-content {
-    padding-top: 1.5em;
+    padding-top: var(--gap-between);
 }
 
+/* The padding makes the line easy to tap; the margin keeps it from taking up space. */
 #comments > summary {
+    --reach: calc((var(--control) - 1cap) / 2);
     display: flex;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.8rem;
     width: fit-content;
+    padding-block: var(--reach);
+    margin-block: calc(var(--reach) * -1);
+    font-size: var(--text-detail);
+    color: var(--quiet);
     list-style: none;
     cursor: pointer;
+}
+
+#comments > summary:hover {
+    color: LinkText;
 }
 
 #comments > summary::-webkit-details-marker {
     display: none;
 }
 
-#comments > summary > h4 {
-    margin: 0;
-}
-
-#comments > summary > h4 > span {
-    font-weight: normal;
-    opacity: 0.65;
+#comments > summary > span {
+    text-box: trim-both cap alphabetic;
 }
 
 #comments > summary > svg {
     width: 12px;
-    opacity: 0.65;
     transform: rotate(-90deg);
     transition: transform 0.15s;
 }
@@ -1098,60 +1257,74 @@ main > article:has(~ #comments) {
     transform: none;
 }
 
-#comments > p[role="alert"] {
+#comments > p {
     margin: 0;
+    text-box: trim-both cap alphabetic;
+}
+
+/* Sign in to comment */
+#comments > p > a {
+    font-size: var(--text-detail);
+    color: var(--quiet);
+}
+
+#comments > p > a:hover {
+    color: LinkText;
+}
+
+/* Belongs to the form below it. */
+#comments > p[role="alert"] {
+    margin-bottom: calc(var(--gap-within) - var(--gap-groups));
     color: var(--error-color);
 }
 
-/* A comment (post page and moderation queue). Columns: the text, then the edit and delete icons
-   on comments you can manage — empty, so zero-width, on everyone else's. */
+/* A comment (post page and moderation queue): a note written by someone else. Columns: the text,
+   then the edit and delete icons on comments you can manage — empty, so zero-width, on everyone
+   else's. */
 ol:has(> li > article.comment) {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.5em;
+    gap: var(--gap-groups);
+}
+
+/* Nothing to review */
+main > section > p {
+    margin: 0;
+    text-box: trim-both cap alphabetic;
 }
 
 main article.comment {
     display: grid;
     grid-template-columns: 1fr auto auto;
-    padding: 0;
+    row-gap: var(--gap-within);
 }
 
-/* Like the post list: name on the left, date on the right. */
-main article.comment > header {
+main article.comment > :is(header, footer) {
+    display: block;
     grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.75em;
     margin: 0;
+    font-size: var(--text-detail);
+    color: var(--quiet);
+    text-box: trim-both cap alphabetic;
 }
 
-article.comment > header > span:first-child {
-    font-weight: 500;
+/* Awaiting approval. Undo the fading of the quotes' footers. */
+main article.comment > footer {
+    opacity: 1;
 }
 
 main article.comment > p {
     grid-area: 2 / 1;
-    margin: 0.25em 0 0 0;
     white-space: pre-line;
     overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
 }
 
-article.comment > :is(form, footer) {
+article.comment > form {
     grid-column: 1 / -1;
-}
-
-/* Status line (awaiting approval); undo the site footer's and quotes' footer styles. */
-main article.comment > footer {
-    display: block;
-    font-size: inherit;
-    margin-top: 0.25em;
-    font-style: italic;
-    opacity: 0.65;
 }
 
 /* Admins moderate in place: quiet text buttons after the status. */
@@ -1175,24 +1348,22 @@ article.comment > form {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
-    margin-top: 0.5em;
+    gap: var(--gap-within);
 }
 
 article.comment > form > a {
     margin-right: auto;
 }
 
-/* Edit / delete: on the body's first line, revealed on hover like inline notes. The header keeps
-   the date flush right. Browsers disagree on a button's baseline, so instead each button is one
+/* Edit / delete: on the body's first line, revealed on hover like inline notes. Browsers disagree on a button's baseline, so instead each button is one
    line of the comment's own text tall, starting where the text starts, with the icon set inline on
-   that line's baseline — exactly like a glyph of the first line. */
+   that line's baseline — exactly like a glyph of the first line. The margins trim it like the text. */
 #comments article > :is(button, form:not(:has(textarea))) {
     grid-column: auto;
     grid-row: 2;
     align-self: start;
     display: block;
-    margin: 0.25em 0 0 0;
+    margin-block: calc((1cap - 1lh) / 2);
     opacity: 0;
     transition: opacity 0.15s;
 }
@@ -1232,7 +1403,6 @@ article.comment > form > a {
 #comments article > form:has(textarea) {
     display: none;
     grid-row: 2;
-    margin-top: 0.25em;
 }
 
 #comments article.editing > :is(p, button, form:not(:has(textarea))) {
@@ -1243,29 +1413,37 @@ article.comment > form > a {
     display: block;
 }
 
+/* Written where it will be read: the text keeps its place, only the background overhangs. */
 #comments textarea,
 #comment-form > input[type="text"] {
-    width: 100%;
-    padding: 6px 8px;
+    display: block;
+    width: calc(100% + 2 * var(--hang));
+    margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
+    padding: var(--hang);
     border: none;
     border-radius: 6px;
     outline: none;
-    background: var(--input-background-hover);
+    background: transparent;
     font: inherit;
     line-height: inherit;
+    letter-spacing: inherit;
     color: inherit;
     resize: none;
     overflow: hidden;
-    display: block;
+}
+
+#comments textarea:is(:hover, :focus),
+#comment-form > input[type="text"]:is(:hover, :focus) {
+    background: var(--input-background-hover);
 }
 
 #comments textarea[aria-invalid="true"] {
     outline: 1px solid var(--error-color);
 }
 
-#comments textarea::placeholder {
-    color: currentColor;
-    opacity: 0.35;
+#comments :is(textarea, input)::placeholder {
+    color: color-mix(in srgb, CanvasText 55%, Canvas);
+    opacity: 1;
 }
 
 /* New comment / display name: the send button sits inside the field, bottom right. */
@@ -1276,12 +1454,10 @@ article.comment > form > a {
 
 #comment-form > :is(p, label) {
     grid-column: 1 / -1;
-    margin: 0 0 0.5em 0;
-}
-
-#comment-form > p {
-    font-style: italic;
-    opacity: 0.65;
+    margin: 0 0 var(--gap-within) 0;
+    font-size: var(--text-detail);
+    color: var(--quiet);
+    text-box: trim-both cap alphabetic;
 }
 
 #comment-form > :is(textarea, input[type="text"]) {
@@ -1296,10 +1472,11 @@ article.comment > form > a {
     grid-column: 2;
     grid-row: 2;
     align-self: end;
-    margin-right: 4px;
+    margin-block: calc((1cap - 1lh) / 2 - var(--hang));
+    margin-right: calc(4px - var(--hang));
     font: inherit;
     line-height: inherit;
-    height: calc(1lh + 12px);
+    height: calc(1lh + 2 * var(--hang));
     padding: 0 6px;
     display: flex;
     align-items: center;
@@ -1307,6 +1484,11 @@ article.comment > form > a {
 
 #comment-form > button > svg {
     width: 14px;
+}
+
+/* Nothing to send yet. */
+#comment-form > :placeholder-shown + button {
+    visibility: hidden;
 }
 
 /* Honeypot: off-screen for people, still in the form for bots. */

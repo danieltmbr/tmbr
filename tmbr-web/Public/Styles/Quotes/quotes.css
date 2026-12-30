@@ -22,7 +22,7 @@ section.quote-page figure {
 
 section.quote-page figure blockquote .citation {
     display: block;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     font-style: normal;
     opacity: 0.6;
     text-align: center;
@@ -40,6 +40,8 @@ section.quote-page figure blockquote .citation::before {
 
 section.quote-page figure > blockquote {
     margin: 0;
+    font-size: var(--text-heading);
+    line-height: 1.6;
     text-align: center;
 }
 
@@ -80,7 +82,7 @@ section.quote-page > article {
     display: flex;
     flex-direction: column;
     margin: 0;
-    padding-bottom: 30px;
+    padding-bottom: var(--gap-between);
 }
 
 section.quote-page > article > figure {
@@ -223,10 +225,6 @@ section.quote-page.focused > ul > li.is-entering-backward figure { animation: qu
     }
 }
 
-nav button#layout-toggle {
-    margin: 0 8px;
-}
-
 /*
  ------------------------------------------------
  Immersion mode: after 2s of cursor inactivity,
@@ -248,11 +246,11 @@ section.quote-page article .quote-share.active {
     opacity: 1;
 }
 
-/* The tmbr signature logo (main > a) intentionally stays visible in
+/* The tmbr signature logo (main > header > a) intentionally stays visible in
    immersion mode — only the nav and page chrome fade. */
 nav.site-navigation,
 section.quote-page > h1,
-section.quote-page > nav,
+section.quote-page > header,
 section.quote-page article .quote-share,
 #toolbar,
 #footer {
@@ -261,7 +259,7 @@ section.quote-page article .quote-share,
 
 body.quotes-immersive nav.site-navigation,
 body.quotes-immersive section.quote-page > h1,
-body.quotes-immersive section.quote-page > nav,
+body.quotes-immersive section.quote-page > header,
 body.quotes-immersive section.quote-page article .quote-share,
 body.quotes-immersive #toolbar,
 body.quotes-immersive #footer {
@@ -272,7 +270,7 @@ body.quotes-immersive #footer {
 @media (prefers-reduced-motion: reduce) {
     nav.site-navigation,
     section.quote-page > h1,
-    section.quote-page > nav,
+    section.quote-page > header,
     section.quote-page article .quote-share,
     #toolbar,
     #footer {

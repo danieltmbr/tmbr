@@ -2,8 +2,10 @@
 
     #export("detail-header"):
     <div class="details">
-        <h1>#(episodeTitle)</h1>
-        <h3>from #(title)</h3>
+        <hgroup>
+            <h1>#(episodeTitle)</h1>
+            <p>from #(title)</p>
+        </hgroup>
         #if(info):
         <p>#(info)</p>
         #endif

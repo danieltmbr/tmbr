@@ -1,26 +1,30 @@
 #extend("Shared/page"):
 
     #export("styles"):
-        <link rel="stylesheet" href="/Styles/Quotes/quotes.css">
+        <link rel="stylesheet" href="#asset("/Styles/Quotes/quotes.css")">
     #endexport
 
     #export("main"):
-        <a href="/" alt="Home page">
-            #extend("Shared/signature")
-        </a>
-        #extend("Shared/site-navigation")
+        <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
+            #extend("Shared/site-navigation"):#export("quotes-current"):aria-current="page"#endexport#endextend
+        </header>
         <section class="quote-page">
-            <h1>Quotes</h1>
-            <nav>
-                #extend("Shared/search")
-                #if(panels):#extend("Panels/filter")#endif
-                <button id="layout-toggle" class="icon" type="button" aria-label="Toggle layout">
-                    #extend("Icons/rectangle-stack")
-                </button>
-                <a href="/quotes/random" class="icon" aria-label="Random quote">
-                    #extend("Icons/shuffle")
-                </a>
-            </nav>
+            <header>
+                <h1>Quotes</h1>
+                <nav aria-label="List controls">
+                    #extend("Shared/search")
+                    #if(panels):#extend("Panels/filter")#endif
+                    <button id="layout-toggle" class="icon" type="button" aria-label="Toggle layout">
+                        #extend("Icons/rectangle-stack")
+                    </button>
+                    <a href="/quotes/random" class="icon" aria-label="Random quote">
+                        #extend("Icons/shuffle")
+                    </a>
+                </nav>
+            </header>
             #if(count(quotes) > 0):
                 <ul>
                 #for(quote in quotes):
@@ -56,16 +60,16 @@
     #endexport
 
     #export("scripts"):
-        <script src="/Scripts/Shared/search.js"></script>
-        <script src="/Scripts/Quotes/quote-focus.js"></script>
-        <script src="/Scripts/Quotes/quote-immersion.js"></script>
-        <script src="/Scripts/Quotes/quote-share.js"></script>
+        <script src="#asset("/Scripts/Shared/search.js")"></script>
+        <script src="#asset("/Scripts/Quotes/quote-focus.js")"></script>
+        <script src="#asset("/Scripts/Quotes/quote-immersion.js")"></script>
+        <script src="#asset("/Scripts/Quotes/quote-share.js")"></script>
         <script>document.addEventListener('DOMContentLoaded', () => {
             new ShortcutsController([ShortcutsController.login]).init();
             const section = document.querySelector('section.quote-page');
             const toggle = document.getElementById('layout-toggle');
-            const nav = section ? section.querySelector(':scope > nav') : null;
-            const immersion = new QuoteImmersionController({ hold: nav });
+            const header = section ? section.querySelector(':scope > header') : null;
+            const immersion = new QuoteImmersionController({ hold: header });
             if (section && section.querySelector(':scope > ul > li')) {
                 new QuoteFocusController({ section, toggle }, { immersion }).init();
             }

@@ -5,9 +5,13 @@
     #endexport
 
     #export("main"):
-        #extend("Shared/signature")
+        <header>
+            #extend("Shared/signature")
+        </header>
         <script type="text/javascript" src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
-        <div id="appleid-signin" data-border="false" class="signin-button"></div>
+        <section>
+            <div id="appleid-signin" data-border="false" class="signin-button"></div>
+        </section>
         <script type="text/javascript">
             AppleID.auth.init({
                 clientId : '#(clientId)',

@@ -405,6 +405,7 @@ class ResourceInputsController {
         input.addEventListener('change', this._onChange);
         input.addEventListener('paste', this._onPaste);
         this.inputListeners.push({ input });
+        this.updatePlaceholders();
     }
 
     detachListener(input) {
@@ -421,8 +422,13 @@ class ResourceInputsController {
         input.type = 'url';
         input.name = 'resourceURLs[]';
         input.value = '';
-        input.placeholder = 'https://…';
         return input;
+    }
+
+    updatePlaceholders() {
+        this.getInputs().forEach((input, index) => {
+            input.placeholder = index === 0 ? 'Paste a link to fill in the rest' : 'Add another link';
+        });
     }
 
     onInput(event) {
@@ -437,6 +443,7 @@ class ResourceInputsController {
         } else if (!input.value.trim() && emptyInputs.length > 1) {
             this.detachListener(input);
             input.remove();
+            this.updatePlaceholders();
         }
 
         if (typeof this.onInputCallback === 'function') {

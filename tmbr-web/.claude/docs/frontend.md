@@ -1,11 +1,13 @@
 # Frontend Development
 
+Visual design (spacing, type, placement) → [design-system.md](design-system.md). Read it before changing CSS or templates.
+
 ## Typography
 
 **Content = serif (default font). Functional UI = sans-serif.**
 
-- Page text, article content, catalogue item names, note body → default (serif) font
-- Inputs, labels, nav controls, badges, filter items, form elements, metadata → `system-ui, -apple-system, Helvetica, sans-serif` (same family as `.system-info`)
+- Page text, article content, catalogue item names, note body, navigation, metadata, and the text fields these are written in → default (serif) font
+- Labels, checkboxes, buttons, filter items, popups, the search field → `system-ui, -apple-system, Helvetica, sans-serif` (same family as `.system-info`)
 
 Never apply sans-serif to reading content. Never apply serif to controls.
 
@@ -170,10 +172,10 @@ Page templates extend via:
     </article>
 }
 #export("styles") {
-    <link rel="stylesheet" href="/Styles/article.css">
+    <link rel="stylesheet" href="#asset("/Styles/article.css")">
 }
 #export("scripts") {
-    <script src="/Scripts/article.js"></script>
+    <script src="#asset("/Scripts/article.js")"></script>
 }
 ```
 
@@ -216,12 +218,12 @@ Any catalogue detail page (song, book, movie, podcast) that supports inline note
 
 ```leaf
 #export("styles"):
-<link rel="stylesheet" href="/Styles/Shared/editor.css">
+<link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
 #endexport
 
 #export("scripts"):
-<script src="/Scripts/Shared/persistence.js"></script>
-<script src="/Scripts/Notes/note-detail.js"></script>
+<script src="#asset("/Scripts/Shared/persistence.js")"></script>
+<script src="#asset("/Scripts/Notes/note-detail.js")"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
@@ -235,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
 #endexport
 ```
 
-Without `editor.css`, the `.note-controls` / `.note-access` elements are not positioned absolutely — they overflow the textarea and appear out of bounds. Without `note-detail.js`, the note edit button does nothing.
+Without `editor.css`, the `.note-controls` / `.note-access` elements are unstyled. Without `note-detail.js`, the note edit button does nothing.
 
 The `NoteDetailController` reads `data-notes-endpoint` from the `#notes-section` element. This is populated via `#(notesEndpoint)` in `details.leaf`. Every detail-page view model must include a `notesEndpoint: String` property set to e.g. `"/books/\(id)/notes"`.
 
@@ -244,6 +246,14 @@ The `NoteDetailController` reads `data-notes-endpoint` from the `#notes-section`
 - `Public/Styles/` — CSS files
 - `Public/Scripts/` — JavaScript files
 - `Public/Assets/` — Images and other static assets
+
+Link to stylesheets and scripts with `#asset`, never with a plain path:
+
+```leaf
+<link rel="stylesheet" href="#asset("/Styles/Shared/main.css")">
+```
+
+Browsers and Cloudflare keep these files for hours. The tag adds a version made from the file's contents, so a changed file has a new address and is loaded right after a deploy.
 
 ---
 
