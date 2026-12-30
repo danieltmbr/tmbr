@@ -11,11 +11,13 @@
     #export("main"):
         <article>
             <h1>Notifications</h1>
-            <div class="prose">            
+            <div class="prose">
             <p>To receive notifications from a desktop browser, just click on the bell icon below to grant permissions. You can disable them by clicking on it again.</p>
             
-            <h4>Mobile notifications</h4>
-            
+            </div>
+            <section>
+            <h3>Mobile notifications</h3>
+            <div class="prose">
             <p>In order to receive notifications on mobile the site needs to be added to your home screen first. Follow the instructions below.</p>
             
             <ol class="instructions">
@@ -49,7 +51,7 @@
                     />
                     <img
                     src="Assets/Images/Push/push-step-2-light.jpg"
-                    alt="Screenshot of the "Add to Home Screen" option from the Safari Share Sheet"
+                    alt="Screenshot of the “Add to Home Screen” option from the Safari Share Sheet"
                     />
                 </picture>
                 </li>
@@ -90,6 +92,7 @@
             </ol>
             <p>Tap again on the crossed bell to disable notifications.</p>
             </div>
+            </section>
             <a href="/">#extend("Shared/signature")</a>
         </article>
     #endexport

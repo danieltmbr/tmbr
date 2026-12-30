@@ -31,7 +31,7 @@
                 #endfor
             </ol>
             #else:
-            <p class="system-info">Nothing to review.</p>
+            <p>Nothing to review.</p>
             #endif
         </section>
     #endexport

@@ -4,10 +4,16 @@
         #(name)
     #endexport
 
+    #export("styles"):
+    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    #endexport
+
     #export("main"):
-        #extend("Shared/signature")
+        <header>
+            #extend("Shared/signature")
+        </header>
         <form id="signout" action="/signout" method="post">
-            Welcome #(name)
+            <p>Welcome #(name)</p>
             <input type="hidden" name="_csrf" value="#(csrf)">
             <button type="submit">Sign out</button>
         </form>

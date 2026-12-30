@@ -242,11 +242,6 @@ main section a span.post-title {
  ------------------------------------------------
  */
 
-body > main > svg,
-body > main > a > svg {
-    margin-bottom: 20px;
-}
-
 main article {
     display: flex;
     flex-direction: column;
@@ -386,11 +381,6 @@ main article img {
     max-width: 100%;
 }
 
-main > a,
-main > a > svg {
-    color: inherit;
-}
-
 main article > a > svg.signature {
     display: block;
     transform: translateX(-16px);
@@ -507,6 +497,7 @@ main section.quotes article blockquote * {
 
 main article > footer {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
     align-items: baseline;
     margin-top: 0.75em;
@@ -648,27 +639,17 @@ article.note.note-error textarea,
     border-radius: 6px;
 }
 
-ol.instructions {
-  list-style-position: inside;
-  padding-left: 0;
-  margin-left: 0;
-  font-weight: 500;
+/* Steps with a screenshot each, so they sit further apart than the lines of a list. */
+.prose ol.instructions {
+    gap: var(--gap-between);
+    list-style-position: inside;
+    padding: 0;
 }
 
-ol.instructions > li > picture {
-    text-align: center;
-}
-
-ol.instructions > li > picture {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  margin: 1rem auto;
-}
-
-ol.instructions > li > picture img {
-    max-width: 100%;
+/* The line above isn't trimmed at its bottom, so take its spare space off the gap. */
+.prose ol.instructions picture {
+    display: block;
+    margin-block-start: calc(var(--gap-within) - (1lh - 1cap) / 2);
 }
 
 hr {
@@ -973,18 +954,14 @@ section.quote-page > header #search-form {
     #notification-panel {
         position-anchor: --notification-bell-anchor;
         bottom: anchor(top);
-        left: anchor(center);
-        transform: translateX(-50%);
-        margin-bottom: 0.75rem;
+        left: 0;
     }
 }
 
 @supports not (anchor-name: --test) {
     #notification-panel {
         bottom: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        margin-bottom: 0.75rem;
+        left: 0;
     }
 }
 
@@ -1025,45 +1002,49 @@ section.quote-page > header #search-form {
  ------------------------------------------------
  */
 
-footer {
+#footer {
+    --glyph: calc(var(--icon) * 0.85);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-size: 1.2rem;
-    opacity: 1;
+    justify-content: center;
+    padding: 0 var(--margin-page) calc(env(safe-area-inset-bottom) + var(--gap-groups));
     transition: opacity 0.5s ease-in;
-    padding-bottom: env(safe-area-inset-bottom);
 }
 
-footer > nav {
+@media (prefers-reduced-motion: reduce) {
+    #footer {
+        transition: none;
+    }
+}
+
+#footer > nav {
     position: relative;
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 1.2rem;
-
     width: 100%;
     max-width: 600px;
-
-    margin-bottom: 1.5em;
 }
 
-footer > nav a {
-    display: inline-flex;
-    align-items: center;
-    color: inherit;
-    opacity: 0.65;
-    text-decoration: none
+/* Easy to tap, but only the glyphs take up space: the gaps above and below are measured from them. */
+#footer > nav > a {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control);
+    block-size: var(--control);
+    margin-block: calc((var(--glyph) - var(--control)) / 2);
+    color: var(--quiet);
 }
 
-footer > nav a:hover {
-    opacity: 1;
+/* The bell's visible shape is 0.93 as wide as the glyph is tall. */
+#footer > nav > a:first-of-type {
+    margin-inline-start: calc((var(--glyph) * 0.93 - var(--control)) / 2);
 }
 
-footer > nav a > svg {
-    width: 20px;
-    max-height: 17px;
+#footer > nav > a:hover {
+    color: CanvasText;
+}
+
+#footer > nav > a > svg {
+    inline-size: var(--icon);
+    max-block-size: var(--glyph);
 }
 
 /*
@@ -1073,10 +1054,13 @@ footer > nav a > svg {
  */
 
 form#signout {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: var(--gap-between);
+}
+
+form#signout > p {
+    margin: 0;
+    text-box: trim-both cap alphabetic;
 }
 
 /*
@@ -1094,7 +1078,6 @@ form#signout {
 .signin-button {
     width: 240px;
     height: 40px;
-    margin: 40px;
 }
 
 .signin-button > div > div > svg {
@@ -1117,7 +1100,7 @@ form#signout {
 }
 
 .system-info {
-    font-size: 1.5rem;
+    font-size: var(--text-control);
     font-weight: 500;
     opacity: 0.75;
     font-family: system-ui, -apple-system, Helvetica, sans-serif;
@@ -1291,6 +1274,12 @@ ol:has(> li > article.comment) {
     display: flex;
     flex-direction: column;
     gap: var(--gap-groups);
+}
+
+/* Nothing to review */
+main > section > p {
+    margin: 0;
+    text-box: trim-both cap alphabetic;
 }
 
 main article.comment {
