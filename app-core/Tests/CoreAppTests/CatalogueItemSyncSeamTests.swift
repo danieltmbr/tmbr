@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 import TmbrCore
 import AppApi
+import AppPersistence
 @testable import AppCore
 
 @MainActor

@@ -2,6 +2,7 @@ import Testing
 import Foundation
 import SwiftData
 import TmbrCore
+import AppPersistence
 @testable import AppCore
 
 @MainActor
@@ -10,12 +11,17 @@ struct PostUpsertTests {
 
     // Hold the container for the test's lifetime — returning a bare `mainContext` lets the container
     // deallocate out from under it (dangling context → trap).
-    private func makeStore() throws -> (PostStore, ModelContext) {
-        let container = try ModelContainer(
+    private let container: ModelContainer
+
+    init() throws {
+        container = try ModelContainer(
             for: PostRecord.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
-        return (PostStore(context: container.mainContext), container.mainContext)
+    }
+
+    private func makeStore() -> (PostStore, ModelContext) {
+        (PostStore(context: container.mainContext), container.mainContext)
     }
 
     private func post(id: Int, title: String, content: String = "body") -> PostResponse {
@@ -27,6 +33,7 @@ struct PostUpsertTests {
             createdAt: Date(timeIntervalSince1970: TimeInterval(id)),
             language: .en,
             publishedAt: nil,
+            quotes: [],
             state: .published,
             title: title
         )
@@ -37,13 +44,13 @@ struct PostUpsertTests {
     }
 
     @Test func insertsNewPosts() throws {
-        let (store, context) = try makeStore()
+        let (store, context) = makeStore()
         try store.upsert([post(id: 1, title: "A"), post(id: 2, title: "B")])
         #expect(try allPosts(context).count == 2)
     }
 
     @Test func upsertingSameServerIDYieldsOneRecord() throws {
-        let (store, context) = try makeStore()
+        let (store, context) = makeStore()
         try store.upsert([post(id: 1, title: "A")])
         try store.upsert([post(id: 1, title: "A")])
         let all = try allPosts(context)
@@ -52,7 +59,7 @@ struct PostUpsertTests {
     }
 
     @Test func updatesExistingFields() throws {
-        let (store, context) = try makeStore()
+        let (store, context) = makeStore()
         try store.upsert([post(id: 1, title: "Old", content: "old")])
         try store.upsert([post(id: 1, title: "New", content: "new")])
         let all = try allPosts(context)
