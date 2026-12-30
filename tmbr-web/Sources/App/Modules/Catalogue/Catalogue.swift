@@ -23,6 +23,7 @@ struct Catalogue: Module {
         app.migrations.add(DeferPreviewForeignKeys())
         app.migrations.add(SyncPreviewAccess())
         app.migrations.add(SyncPreviewImages())
+        app.migrations.add(AddBylineToBookPreviews())
     }
     
     func boot(_ routes: any Vapor.RoutesBuilder) async throws {

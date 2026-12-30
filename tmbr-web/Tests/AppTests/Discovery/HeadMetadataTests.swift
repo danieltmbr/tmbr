@@ -99,7 +99,7 @@ struct HeadMetadataTests {
             for path in ["/books/\(try visible.requireID())", "/catalogue/item/\(visible.$preview.id)"] {
                 let page = try await fetch(path, headers: headers, on: app)
                 #expect(page.contains(canonical))
-                #expect(page.contains("<meta name=\"description\" content=\"A Book – Writer\">"))
+                #expect(page.contains("<meta name=\"description\" content=\"A Book – by Writer\">"))
                 #expect(!head(of: page).contains("Private note"))
             }
             let hidden = try await makeBook(.private)
