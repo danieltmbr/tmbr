@@ -48,7 +48,42 @@ body {
     overflow: auto;
     font-size: 1.7rem;
     letter-spacing: 0.01em;
-    line-height: 180%;
+}
+
+@property --text {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 17px;
+}
+
+body {
+    --text: 1em;
+    --text-title: calc(1.5rem + var(--text));
+    --text-heading: calc(0.3rem + var(--text));
+    --text-detail: calc(var(--text) * 0.8235);
+    --text-control: calc(var(--text) * 0.8824);
+    --gap-within: calc(0.9rem + var(--text) * 0.5294);
+    --gap-between: calc(1.5rem + var(--text) * 0.8824);
+    --gap-groups: calc(3rem + var(--text) * 1.7647);
+    --gap-parts: calc(4.5rem + var(--text) * 2.6471);
+    --margin-page: 2.4rem;
+    --icon: calc(var(--text) * 1.1765);
+    --hang: 0.8rem;
+    --control: calc(var(--text) * 2.5882);
+    --quiet: color-mix(in srgb, CanvasText 65%, Canvas);
+    line-height: 1.7647;
+}
+
+@media (min-width: 640px) and (max-width: 695px) {
+    body {
+        --margin-page: 4.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        --margin-page: 2rem;
+    }
 }
 
 /* 
