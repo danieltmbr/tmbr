@@ -60,20 +60,19 @@ struct SongsAPIController: RouteCollection {
             let payload = try request.content.decode(SongPayload.self)
             return try await request.commands.transaction { commands in
                 let songInput = SongInput(payload: payload)
-                let song = try await commands.songs.create(songInput)
-                try await song.$preview.load(on: request.commandDB)
-                try await song.preview.$image.load(on: request.commandDB)
-                try await song.preview.$catalogueCategory.load(on: request.commandDB)
+                let created = try await commands.songs.create(songInput)
+                let song = try await commands.songs.fetch(created.requireID(), for: .read)
                 let notesInput = payload.notes.map {
                     BatchCreateNoteInput(
                         attachment: song.preview,
                         notes: $0.map(NoteInput.init)
                     )
                 }
-                let notes = try await notesInput.map(commands.notes.batchCreate)
+                _ = try await notesInput.map(commands.notes.batchCreate)
+                let notes = try await commands.notes.query(id: created.requireID(), of: Song.previewType)
                 return try SongResponse(
                     song: song,
-                    notes: notes ?? [],
+                    notes: notes,
                     baseURL: request.baseURL
                 )
             }
@@ -87,9 +86,9 @@ struct SongsAPIController: RouteCollection {
             let payload = try request.content.decode(SongPayload.self)
             let input = SongInput(payload: payload)
             return try await request.commands.transaction { commands in
-                let song = try await commands.songs.edit(songID, with: input)
+                let edited = try await commands.songs.edit(songID, with: input)
                 if let entries = payload.notes {
-                    let preview = try await commands.previews.fetch(song.$preview.id, for: .write)
+                    let preview = try await commands.previews.fetch(edited.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
                         SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
@@ -97,9 +96,7 @@ struct SongsAPIController: RouteCollection {
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
                     )
                 }
-                try await song.$preview.load(on: request.commandDB)
-                try await song.preview.$image.load(on: request.commandDB)
-                try await song.preview.$catalogueCategory.load(on: request.commandDB)
+                let song = try await commands.songs.fetch(songID, for: .read)
                 let notes = try await commands.notes.query(id: songID, of: Song.previewType)
                 return try SongResponse(song: song, notes: notes, baseURL: request.baseURL)
             }
@@ -120,11 +117,9 @@ struct SongsAPIController: RouteCollection {
                 let previewID: UUID
             }
             let payload = try request.content.decode(PromotePayload.self)
-            let song = try await request.commands.songs.promote(payload.previewID)
-            try await song.$preview.load(on: request.commandDB)
-            try await song.preview.$image.load(on: request.commandDB)
-            try await song.preview.$catalogueCategory.load(on: request.commandDB)
-            let notes = try await request.commands.notes.query(id: song.id!, of: Song.previewType)
+            let songID = try await request.commands.songs.promote(payload.previewID).requireID()
+            let song = try await request.commands.songs.fetch(songID, for: .read)
+            let notes = try await request.commands.notes.query(id: songID, of: Song.previewType)
             return try SongResponse(song: song, notes: notes, baseURL: request.baseURL)
         }
 

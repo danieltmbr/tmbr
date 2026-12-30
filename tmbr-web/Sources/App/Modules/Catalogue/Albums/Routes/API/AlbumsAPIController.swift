@@ -75,20 +75,19 @@ struct AlbumsAPIController: RouteCollection {
             let payload = try request.content.decode(AlbumPayload.self)
             return try await request.commands.transaction { commands in
                 let albumInput = AlbumInput(payload: payload)
-                let album = try await commands.albums.create(albumInput)
-                try await album.$preview.load(on: request.commandDB)
-                try await album.preview.$image.load(on: request.commandDB)
-                try await album.preview.$catalogueCategory.load(on: request.commandDB)
+                let created = try await commands.albums.create(albumInput)
+                let album = try await commands.albums.fetch(created.requireID(), for: .read)
                 let notesInput = payload.notes.map {
                     BatchCreateNoteInput(
                         attachment: album.preview,
                         notes: $0.map(NoteInput.init)
                     )
                 }
-                let notes = try await notesInput.map(commands.notes.batchCreate)
+                _ = try await notesInput.map(commands.notes.batchCreate)
+                let notes = try await commands.notes.query(id: created.requireID(), of: Album.previewType)
                 return try AlbumResponse(
                     album: album,
-                    notes: notes ?? [],
+                    notes: notes,
                     baseURL: request.baseURL
                 )
             }
@@ -102,9 +101,9 @@ struct AlbumsAPIController: RouteCollection {
             let payload = try request.content.decode(AlbumPayload.self)
             let input = AlbumInput(payload: payload)
             return try await request.commands.transaction { commands in
-                let album = try await commands.albums.edit(albumID, with: input)
+                let edited = try await commands.albums.edit(albumID, with: input)
                 if let entries = payload.notes {
-                    let preview = try await commands.previews.fetch(album.$preview.id, for: .write)
+                    let preview = try await commands.previews.fetch(edited.$preview.id, for: .write)
                     let syncEntries = entries.map { entry in
                         SyncNoteEntry(id: entry.noteID, body: entry.body, access: entry.access, language: entry.language, deleted: entry.deleted ?? false)
                     }
@@ -112,9 +111,7 @@ struct AlbumsAPIController: RouteCollection {
                         SyncNotesInput(attachment: preview, parentAccess: payload.access, entries: syncEntries)
                     )
                 }
-                try await album.$preview.load(on: request.commandDB)
-                try await album.preview.$image.load(on: request.commandDB)
-                try await album.preview.$catalogueCategory.load(on: request.commandDB)
+                let album = try await commands.albums.fetch(albumID, for: .read)
                 let notes = try await commands.notes.query(id: albumID, of: Album.previewType)
                 return try AlbumResponse(album: album, notes: notes, baseURL: request.baseURL)
             }
