@@ -82,7 +82,7 @@ section.quote-page > article {
     display: flex;
     flex-direction: column;
     margin: 0;
-    padding-bottom: 30px;
+    padding-bottom: var(--gap-between);
 }
 
 section.quote-page > article > figure {

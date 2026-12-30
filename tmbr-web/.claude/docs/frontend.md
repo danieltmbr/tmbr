@@ -1,11 +1,13 @@
 # Frontend Development
 
+Visual design (spacing, type, placement) → [design-system.md](design-system.md). Read it before changing CSS or templates.
+
 ## Typography
 
 **Content = serif (default font). Functional UI = sans-serif.**
 
-- Page text, article content, catalogue item names, note body → default (serif) font
-- Inputs, labels, nav controls, badges, filter items, form elements, metadata → `system-ui, -apple-system, Helvetica, sans-serif` (same family as `.system-info`)
+- Page text, article content, catalogue item names, note body, navigation, metadata, and the text fields these are written in → default (serif) font
+- Labels, checkboxes, buttons, filter items, popups, the search field → `system-ui, -apple-system, Helvetica, sans-serif` (same family as `.system-info`)
 
 Never apply sans-serif to reading content. Never apply serif to controls.
 
@@ -235,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
 #endexport
 ```
 
-Without `editor.css`, the `.note-controls` / `.note-access` elements are not positioned absolutely — they overflow the textarea and appear out of bounds. Without `note-detail.js`, the note edit button does nothing.
+Without `editor.css`, the `.note-controls` / `.note-access` elements are unstyled. Without `note-detail.js`, the note edit button does nothing.
 
 The `NoteDetailController` reads `data-notes-endpoint` from the `#notes-section` element. This is populated via `#(notesEndpoint)` in `details.leaf`. Every detail-page view model must include a `notesEndpoint: String` property set to e.g. `"/books/\(id)/notes"`.
 

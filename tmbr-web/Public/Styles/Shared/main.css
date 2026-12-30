@@ -376,10 +376,6 @@ main article sup {
     margin-inline-start: 0.2em;
 }
 
-main article p span.reference {
-    font-size: var(--text-detail);
-}
-
 main article section.references ol {
     list-style: none;
     padding: 0;
@@ -407,7 +403,7 @@ main article a {
 main article table {
     background: var(--table-background-color);
     border-radius: 12px;
-    font-size: 0.8em;
+    font-size: var(--text-detail);
     padding: 6px;
 }
 
@@ -532,50 +528,19 @@ main > article > section > h3 {
     text-box: trim-both cap alphabetic;
 }
 
-main section.quotes article * {
-    height: 0;
-    overflow: hidden;
-    margin: 0;
-}
-
-main section.quotes article blockquote {
-    height: auto;
-    margin: 20px 0;
-    font-size: 1.5em;
-}
-
-main section.quotes article blockquote * {
-    height: auto;
-}
-
 main article > footer {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: baseline;
     margin-top: 0.75em;
-    font-size: 0.8em;
+    font-size: var(--text-detail);
     opacity: 0.6;
 }
 
 main article > footer cite {
     font-style: normal;
 }
-
-main article > cite {
-    display: block;
-    font-size: var(--text-detail);
-    font-style: normal;
-    opacity: 0.6;
-    text-align: center;
-    line-height: 170%;
-}
-
-main article > cite::before {
-    display: block;
-    content: "—";
-}
-
 
 article.note {
     gap: var(--gap-within);
@@ -686,8 +651,8 @@ article.note.note-unsaved > p.published-date::after,
     display: block;
 }
 
-article.note.note-error textarea,
-.note-new.note-error textarea {
+article.note.note-network-error textarea,
+.note-new.note-network-error textarea {
     outline: 1px solid var(--error-color);
     border-radius: 6px;
 }
@@ -845,10 +810,6 @@ nav.site-navigation a:hover {
     margin-bottom: 0.5rem;
     min-width: 180px;
     gap: 1rem;
-}
-
-.panel-header button {
-    padding: 0;
 }
 
 #compose-panel ul {
@@ -1387,7 +1348,7 @@ article.comment > form {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
+    gap: var(--gap-within);
 }
 
 article.comment > form > a {

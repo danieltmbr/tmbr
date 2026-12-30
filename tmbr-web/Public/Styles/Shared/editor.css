@@ -125,7 +125,7 @@ form .editor-actions {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--gap-within);
     margin-block-start: calc(var(--gap-groups) - var(--gap-parts));
     flex: 0 0 auto;
     font-size: var(--text-control);
@@ -155,7 +155,6 @@ form button {
     border-radius: 5px;
     background-color: var(--button-neutral-background);
     color: inherit;
-/*    transition: background-color 140ms ease, filter 140ms ease;*/
     cursor: pointer;
 }
 
@@ -435,7 +434,7 @@ form section > header {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 1.6rem;
+    gap: var(--gap-within);
 }
 
 .note-access,
@@ -556,7 +555,7 @@ main > form .editor-actions > div {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2rem;
+    gap: var(--gap-within);
 }
 
 main > form#preview-form {
@@ -628,7 +627,7 @@ dialog {
 }
 
 dialog p {
-    margin: 0 0 16px;
+    margin: 0 0 var(--gap-within);
     font-size: var(--text-control);
 }
 
@@ -636,7 +635,7 @@ dialog > div {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: var(--gap-within);
 }
 
 dialog button,
@@ -657,12 +656,6 @@ dialog::backdrop {
 
 /*
  ------------------------------------------------
- Mobile adjustments
- ------------------------------------------------
- */
-
-/*
- ------------------------------------------------
  Music type picker
  ------------------------------------------------
  */
@@ -670,7 +663,7 @@ dialog::backdrop {
 .type-picker {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: var(--gap-within);
     align-items: center;
     margin-block: calc(var(--gap-between) - var(--gap-groups)) calc(var(--gap-groups) - var(--gap-parts));
 }
