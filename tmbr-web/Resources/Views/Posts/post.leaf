@@ -6,7 +6,7 @@
         </header>
         <article>
             <h1>#(title)</h1>
-            <div class="prose">#unsafeHTML(content)</div>
+            <div class="writing">#unsafeHTML(content)</div>
             <p class="published-date">#(publishDate)</p>
             <a href="/">#extend("Shared/signature")</a>
         </article>

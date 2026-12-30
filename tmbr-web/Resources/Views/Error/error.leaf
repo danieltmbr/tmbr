@@ -5,7 +5,7 @@
         </header>
         <article>
             <h1>#(title)</h1>
-            <div class="prose">
+            <div class="writing">
                 #unsafeHTML(message)
                 #if(suggestedFixes):
                     <ul class="suggested-fix">
