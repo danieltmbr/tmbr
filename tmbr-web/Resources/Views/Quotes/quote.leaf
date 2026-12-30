@@ -17,13 +17,15 @@
                 <article data-quote-id="#(quote.id)">
                     <figure>
                         #unsafeHTML(quote.body)
-                        <figcaption>From <a href="#(quote.sourceURL)"><cite>#(quote.sourceTitle)#if(quote.sourceSubtitle): · #(quote.sourceSubtitle)#endif</cite></a></figcaption>
                         #if(isShareable):
                             <button class="quote-share icon" type="button" aria-label="Share quote">
                                 #extend("Icons/square-and-arrow-up")
                             </button>
                         #endif
                     </figure>
+                    <footer>
+                        From: <a href="#(quote.sourceURL)"><cite>#(quote.sourceTitle)#if(quote.sourceSubtitle): · #(quote.sourceSubtitle)#endif</cite></a>
+                    </footer>
                 </article>
             #else:
                 <p>No quotes yet.</p>

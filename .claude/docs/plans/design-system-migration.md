@@ -616,6 +616,8 @@ main > article > .published-date {
 
 ## Step 8: Quotes
 
+**Decided 30 December 2026: not done.** The original layout stays: the source at the bottom of the screen and `8em` between quotes in the list.
+
 **Goal:** the quote and its source belong together.
 
 - The source ("From: …") sits `--gap-between` below the quote instead of at the bottom of the screen, on the focused layout, `/quotes/random` and single quotes.

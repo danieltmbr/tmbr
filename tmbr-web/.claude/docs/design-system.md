@@ -77,7 +77,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 ### The column
 
 - 600 px wide at most, with one left edge. The footer icons start on that edge too.
-- A single quote on the Quotes page is the only centred content.
+- A single quote on the Quotes page is the only centred content. Its source stays at the bottom of the screen, away from the quote.
 - Two things may hang outside the left edge: the signature's opening stroke and the post numbers.
 
 | Window width | Side margin | Post numbers | Dates in lists |
