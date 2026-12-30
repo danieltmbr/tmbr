@@ -56,6 +56,12 @@ final class Preview: Model, @unchecked Sendable {
         self.$parentOwner.id = parentOwner
     }
 
+    /// Access belongs to the item (or, for a shallow track, to the album or playlist it's in);
+    /// `parentAccess` only mirrors it, so that previews can be filtered without their items.
+    func mirrorAccess(of item: some Previewable) {
+        parentAccess = item.access
+    }
+
     init(
         id: UUID,
         parentID: Int?,

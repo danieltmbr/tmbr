@@ -89,8 +89,10 @@ final class PreviewModelMiddleware<M: Previewable>: AsyncModelMiddleware {
     ) async throws {
         try await next.update(model, on: db)
         var preview = try await fetch(model, db)
+        preview.mirrorAccess(of: model)
         try configure(&preview, model)
         try await preview.save(on: db)
+        try await updateTracks(of: model, on: db)
     }
     
     func delete(
@@ -102,6 +104,23 @@ final class PreviewModelMiddleware<M: Previewable>: AsyncModelMiddleware {
         let preview = try await fetch(model, db)
         try await next.delete(model, force: force, on: db)
         try await preview.delete(on: db)
+    }
+
+    /// Unpromoted tracks have no access of their own, so they follow the album or playlist they're in.
+    /// Promoted ones are items in their own right and keep theirs.
+    private func updateTracks(of model: M, on db: any Database) async throws {
+        let tracks = try await Preview.query(on: db)
+            .join(ContainerEntry.self, on: \Preview.$id == \ContainerEntry.$preview.$id)
+            .join(CatalogueCategory.self, on: \Preview.$catalogueCategory.$id == \CatalogueCategory.$id)
+            .filter(ContainerEntry.self, \.$containerType == M.previewType)
+            .filter(ContainerEntry.self, \.$containerID == model.requireID())
+            .filter(CatalogueCategory.self, \.$kind == .promotable)
+            .filter(\.$parentAccess != model.access)
+            .all()
+        for track in tracks {
+            track.mirrorAccess(of: model)
+            try await track.save(on: db)
+        }
     }
 }
 

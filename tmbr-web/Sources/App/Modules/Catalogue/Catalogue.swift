@@ -21,6 +21,7 @@ struct Catalogue: Module {
 
         // Run after all catalogue sub-modules have added their table migrations
         app.migrations.add(DeferPreviewForeignKeys())
+        app.migrations.add(SyncPreviewAccess())
     }
     
     func boot(_ routes: any Vapor.RoutesBuilder) async throws {
