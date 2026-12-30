@@ -196,6 +196,9 @@ class QuoteFocusController {
     }
 
     onKeyDown(event) {
+        // These keys belong to the search field and filter checkboxes while they have focus.
+        if (event.target.closest?.('input, textarea')) return;
+
         switch (event.key) {
             case 'ArrowDown':
             case 'PageDown':
