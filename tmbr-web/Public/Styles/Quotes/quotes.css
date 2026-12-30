@@ -22,7 +22,7 @@ section.quote-page figure {
 
 section.quote-page figure blockquote .citation {
     display: block;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     font-style: normal;
     opacity: 0.6;
     text-align: center;

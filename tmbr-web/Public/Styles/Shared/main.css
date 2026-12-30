@@ -48,6 +48,19 @@ body {
     overflow: auto;
     font-size: 1.7rem;
     letter-spacing: 0.01em;
+    /* Large text on a phone: a long word breaks instead of leaving the screen. */
+    overflow-wrap: break-word;
+}
+
+/* Follow the text size chosen in the system settings. Touch devices only: the Mac's is smaller than
+   ours. The line height has to come after this, because `font` resets it. */
+@supports (font: -apple-system-body) {
+    @media (hover: none) and (pointer: coarse) {
+        body {
+            font: -apple-system-body;
+            font-family: ui-serif, "Times New Roman", serif;
+        }
+    }
 }
 
 @property --text {
@@ -58,7 +71,7 @@ body {
 
 body {
     --text: 1em;
-    --text-title: calc(1.5rem + var(--text));
+    --text-title: min(calc(1.5rem + var(--text)), 5.8rem);
     --text-heading: calc(0.3rem + var(--text));
     --text-detail: calc(var(--text) * 0.8235);
     --text-control: calc(var(--text) * 0.8824);
@@ -67,9 +80,11 @@ body {
     --gap-groups: calc(3rem + var(--text) * 1.7647);
     --gap-parts: calc(4.5rem + var(--text) * 2.6471);
     --margin-page: 2.4rem;
-    --icon: calc(var(--text) * 1.1765);
+    --icon: min(calc(var(--text) * 1.1765), 3.3rem);
     --hang: 0.8rem;
     --control: calc(var(--text) * 2.5882);
+    /* Easy to tap at any size, so it stops growing: icons side by side have to fit on a phone. */
+    --control-width: min(var(--control), 4.4rem);
     --quiet: color-mix(in srgb, CanvasText 65%, Canvas);
     line-height: 1.7647;
 }
@@ -169,6 +184,7 @@ main section > ul.counted > a > li > .post-id {
     inset-block-start: calc(var(--gap-between) / 2);
     color: var(--quiet);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 main section > ul.counted > a > li > .post-title {
@@ -182,7 +198,7 @@ main section > ul.counted > a > li > .post-title {
     }
     main section > ul.counted > a > li > .post-id {
         inset-inline: 0 auto;
-        inline-size: calc(var(--text) * 1.42);
+        inline-size: calc(var(--text) * 1.6);
         margin: 0;
         text-align: end;
     }
@@ -190,7 +206,7 @@ main section > ul.counted > a > li > .post-title {
 
 @container entries (max-width: 440px) {
     main section > ul > a > li, main section > ul.counted > a > li {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
     main section > ul > a > li .published-date, main section > ul.counted > a > li > .post-date {
         grid-column: 1;
@@ -318,13 +334,13 @@ main article p {
 
 main article sup {
     line-height: 0;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     /* Keeps the marker off the cited word, which matters most after italic text leaning right. */
     margin-inline-start: 0.2em;
 }
 
 main article p span.reference {
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
 }
 
 main article section.references ol {
@@ -334,7 +350,7 @@ main article section.references ol {
 }
 
 main article section.references li {
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     padding: 0;
 }
 
@@ -423,7 +439,7 @@ main > article > header hgroup > p {
 }
 
 main > article > header ul > li {
-    display: inline-block;
+    display: inline;
 }
 
 main > article > header ul > li + li::before {
@@ -511,7 +527,7 @@ main article > footer cite {
 
 main article > cite {
     display: block;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
     font-style: normal;
     opacity: 0.6;
     text-align: center;
@@ -625,7 +641,7 @@ article.note.note-unsaved > p.published-date::after,
     content: " · unsaved";
     color: var(--error-color);
     font-style: italic;
-    font-size: 1.3rem;
+    font-size: var(--text-detail);
 }
 
 .note-new.note-unsaved::before {
@@ -836,7 +852,7 @@ main > section > header > h1 {
 main > section > header > nav {
     display: flex;
     align-items: center;
-    margin-inline-end: calc((var(--icon) - var(--control)) / 2);
+    margin-inline-end: calc((var(--icon) - var(--control-width)) / 2);
 }
 
 main > section > header > nav > :is(button, a).icon {
@@ -844,7 +860,7 @@ main > section > header > nav > :is(button, a).icon {
     z-index: 1;
     display: grid;
     place-items: center;
-    inline-size: var(--control);
+    inline-size: var(--control-width);
     block-size: var(--control);
     padding: 0;
     margin: 0;
@@ -870,7 +886,7 @@ main > section > header > nav > .icon > svg {
     box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--control);
-    padding: 0 calc(var(--control) * var(--controls, 1) + var(--hang)) 0 var(--hang);
+    padding: 0 calc(var(--control-width) * var(--controls, 1) + var(--hang)) 0 var(--hang);
     border: 0;
     border-radius: 6px;
     outline: none;
@@ -897,7 +913,7 @@ main > section > header:has(#search-input:focus, #search-input:not(:placeholder-
 }
 
 section.quote-page > header #search-form {
-    inset-inline-end: calc(var(--control) * 2 - (var(--control) - var(--icon)) / 2);
+    inset-inline-end: calc(var(--control-width) * 2 - (var(--control-width) - var(--icon)) / 2);
 }
 
 #search-input::-webkit-search-cancel-button {
@@ -1027,7 +1043,7 @@ section.quote-page > header #search-form {
 #footer > nav > a {
     display: grid;
     place-items: center;
-    inline-size: var(--control);
+    inline-size: var(--control-width);
     block-size: var(--control);
     margin-block: calc((var(--glyph) - var(--control)) / 2);
     color: var(--quiet);
@@ -1035,7 +1051,7 @@ section.quote-page > header #search-form {
 
 /* The bell's visible shape is 0.93 as wide as the glyph is tall. */
 #footer > nav > a:first-of-type {
-    margin-inline-start: calc((var(--glyph) * 0.93 - var(--control)) / 2);
+    margin-inline-start: calc((var(--glyph) * 0.93 - var(--control-width)) / 2);
 }
 
 #footer > nav > a:hover {

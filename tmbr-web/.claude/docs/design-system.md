@@ -141,7 +141,8 @@ Dates in lists move to the second line based on the width of the *list*, not the
 
 ## 5. Behaviour that must keep working
 
-- **Large text.** Sizes and gaps follow the reader's text size, including iOS Dynamic Type. Test at 28 px body text on a 390 px wide screen: nothing is clipped and nothing overlaps.
+- **Large text.** Sizes and gaps follow the reader's text size, including iOS Dynamic Type. Test at 28 px body text on a 390 px wide screen: nothing is clipped and nothing overlaps. The title and the icons stop growing at some point, and so does the width of icon buttons (`--control-width`), so a title and four icons still fit on a phone.
+- **Text sizes use the tokens.** A fixed `font-size` doesn't follow the reader's setting. Check in Safari too: New York is wider than the fallback.
 - **Dark mode.** Use the existing variables and `CanvasText` / `Canvas` mixes. Never hard-code black, white or grey.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, transitions are off and every state still works.
 - **Keyboard.** Everything is reachable with Tab, focus is visible, and it never gets stuck.
