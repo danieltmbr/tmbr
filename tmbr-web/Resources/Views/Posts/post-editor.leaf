@@ -1,7 +1,7 @@
 #extend("Shared/page"):
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
     #endexport
 
     #export("main"):
@@ -95,8 +95,8 @@
     #endexport
     
     #export("scripts"):
-        <script src="/Scripts/Shared/persistence.js"></script>
-        <script src="/Scripts/Media/media.js"></script>
-        <script src="/Scripts/Posts/post-editor.js"></script>
+        <script src="#asset("/Scripts/Shared/persistence.js")"></script>
+        <script src="#asset("/Scripts/Media/media.js")"></script>
+        <script src="#asset("/Scripts/Posts/post-editor.js")"></script>
     #endexport
 #endextend

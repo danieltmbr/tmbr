@@ -34,8 +34,8 @@
     #endexport
 
     #export("scripts"):
-        <script src="/Scripts/Shared/toolbar.js"></script>
-        <script src="/Scripts/Shared/search.js"></script>
+        <script src="#asset("/Scripts/Shared/toolbar.js")"></script>
+        <script src="#asset("/Scripts/Shared/search.js")"></script>
         <script>document.addEventListener('DOMContentLoaded', () => new ShortcutsController([ShortcutsController.login]).init());</script>
     #endexport
 

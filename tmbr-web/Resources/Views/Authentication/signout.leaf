@@ -5,7 +5,7 @@
     #endexport
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
     #endexport
 
     #export("main"):

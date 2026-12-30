@@ -1,7 +1,7 @@
 #extend("Shared/page"):
 
     #export("styles"):
-        <link rel="stylesheet" href="/Styles/Quotes/quotes.css">
+        <link rel="stylesheet" href="#asset("/Styles/Quotes/quotes.css")">
     #endexport
 
     #export("main"):
@@ -34,8 +34,8 @@
     #endexport
 
     #export("scripts"):
-        <script src="/Scripts/Quotes/quote-immersion.js"></script>
-        <script src="/Scripts/Quotes/quote-share.js"></script>
+        <script src="#asset("/Scripts/Quotes/quote-immersion.js")"></script>
+        <script src="#asset("/Scripts/Quotes/quote-share.js")"></script>
         <script>document.addEventListener('DOMContentLoaded', () => {
             new ShortcutsController([ShortcutsController.login]).init();
             new QuoteImmersionController().init();

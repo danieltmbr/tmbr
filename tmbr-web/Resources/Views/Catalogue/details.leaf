@@ -54,12 +54,12 @@
     #endexport
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
     #endexport
 
     #export("scripts"):
-    <script src="/Scripts/Shared/persistence.js"></script>
-    <script src="/Scripts/Notes/note-detail.js"></script>
+    <script src="#asset("/Scripts/Shared/persistence.js")"></script>
+    <script src="#asset("/Scripts/Notes/note-detail.js")"></script>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();

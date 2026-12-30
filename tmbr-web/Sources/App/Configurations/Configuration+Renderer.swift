@@ -11,6 +11,10 @@ extension Configuration where Self == CoreConfiguration {
                 publicDirectory: app.directory.publicDirectory
             ))
             app.views.use(.leaf)
+            app.leaf.tags["asset"] = AssetTag(
+                publicDirectory: app.directory.publicDirectory,
+                environment: app.environment
+            )
         }
     }
 }

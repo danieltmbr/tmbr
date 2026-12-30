@@ -14,7 +14,7 @@
     #endexport
     
     #export("scripts"):
-    <script src="/Scripts/Comments/comments.js"></script>
+    <script src="#asset("/Scripts/Comments/comments.js")"></script>
     <script>document.addEventListener('DOMContentLoaded', () => {
         new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
         const section = document.getElementById('comments');

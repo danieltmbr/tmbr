@@ -35,9 +35,9 @@
     #endexport
     #export("scripts"):
         #if(compose):
-            #if(compose.directURL):#else:<script src="/Scripts/Shared/toolbar.js"></script>#endif
+            #if(compose.directURL):#else:<script src="#asset("/Scripts/Shared/toolbar.js")"></script>#endif
         #endif
-        <script src="/Scripts/Shared/search.js"></script>
+        <script src="#asset("/Scripts/Shared/search.js")"></script>
         <script>document.addEventListener('DOMContentLoaded', () => new ShortcutsController([ShortcutsController.login]).init());</script>
     #endexport
 #endextend

@@ -1,7 +1,7 @@
 #extend("Shared/page"):
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
     #endexport
 
     #export("main"):
@@ -106,11 +106,11 @@
     #endexport
 
     #export("scripts"):
-    <script src="/Scripts/Shared/persistence.js"></script>
-    <script src="/Scripts/Media/media.js"></script>
-    <script src="/Scripts/Notes/notes-editor.js"></script>
-    <script src="/Scripts/Catalogue/catalogue-editor.js"></script>
-    <script src="/Scripts/Catalogue/catalogue-item-editor.js"></script>
+    <script src="#asset("/Scripts/Shared/persistence.js")"></script>
+    <script src="#asset("/Scripts/Media/media.js")"></script>
+    <script src="#asset("/Scripts/Notes/notes-editor.js")"></script>
+    <script src="#asset("/Scripts/Catalogue/catalogue-editor.js")"></script>
+    <script src="#asset("/Scripts/Catalogue/catalogue-item-editor.js")"></script>
     #endexport
 
 #endextend

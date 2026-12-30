@@ -172,10 +172,10 @@ Page templates extend via:
     </article>
 }
 #export("styles") {
-    <link rel="stylesheet" href="/Styles/article.css">
+    <link rel="stylesheet" href="#asset("/Styles/article.css")">
 }
 #export("scripts") {
-    <script src="/Scripts/article.js"></script>
+    <script src="#asset("/Scripts/article.js")"></script>
 }
 ```
 
@@ -218,12 +218,12 @@ Any catalogue detail page (song, book, movie, podcast) that supports inline note
 
 ```leaf
 #export("styles"):
-<link rel="stylesheet" href="/Styles/Shared/editor.css">
+<link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
 #endexport
 
 #export("scripts"):
-<script src="/Scripts/Shared/persistence.js"></script>
-<script src="/Scripts/Notes/note-detail.js"></script>
+<script src="#asset("/Scripts/Shared/persistence.js")"></script>
+<script src="#asset("/Scripts/Notes/note-detail.js")"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
@@ -246,6 +246,14 @@ The `NoteDetailController` reads `data-notes-endpoint` from the `#notes-section`
 - `Public/Styles/` — CSS files
 - `Public/Scripts/` — JavaScript files
 - `Public/Assets/` — Images and other static assets
+
+Link to stylesheets and scripts with `#asset`, never with a plain path:
+
+```leaf
+<link rel="stylesheet" href="#asset("/Styles/Shared/main.css")">
+```
+
+Browsers and Cloudflare keep these files for hours. The tag adds a version made from the file's contents, so a changed file has a new address and is loaded right after a deploy.
 
 ---
 

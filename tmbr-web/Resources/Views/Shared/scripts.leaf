@@ -1,5 +1,5 @@
-<script src="/Scripts/Shared/draft-clear.js"></script>
-<script src="/Scripts/Notifications/notifications.js"></script>
-<script src="/Scripts/Shortcuts/shortcuts.js"></script>
-<script src="/Scripts/Shared/filter.js"></script>
+<script src="#asset("/Scripts/Shared/draft-clear.js")"></script>
+<script src="#asset("/Scripts/Notifications/notifications.js")"></script>
+<script src="#asset("/Scripts/Shortcuts/shortcuts.js")"></script>
+<script src="#asset("/Scripts/Shared/filter.js")"></script>
 #import("scripts")

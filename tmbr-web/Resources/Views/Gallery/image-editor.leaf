@@ -1,8 +1,8 @@
 #extend("Shared/page"):
 
     #export("styles"):
-    <link rel="stylesheet" href="/Styles/Shared/editor.css">
-    <link rel="stylesheet" href="/Styles/Gallery/image.css">
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
+    <link rel="stylesheet" href="#asset("/Styles/Gallery/image.css")">
     #endexport
 
     #export("main"):
@@ -49,6 +49,6 @@
     #endexport
     
     #export("scripts"):
-        <script src="/Scripts/Media/image-editor.js"></script>
+        <script src="#asset("/Scripts/Media/image-editor.js")"></script>
     #endexport
 #endextend

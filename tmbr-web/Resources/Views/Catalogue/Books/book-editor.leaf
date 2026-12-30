@@ -75,7 +75,7 @@
     #endexport
 
     #export("editor-type-script"):
-    <script src="/Scripts/Catalogue/Books/book-editor.js"></script>
+    <script src="#asset("/Scripts/Catalogue/Books/book-editor.js")"></script>
     #endexport
 
 #endextend
