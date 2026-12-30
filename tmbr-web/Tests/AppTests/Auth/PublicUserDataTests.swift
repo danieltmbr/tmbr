@@ -73,5 +73,7 @@ struct PublicUserDataTests {
         #expect(body.contains("\"firstName\":\"Test\""))
         #expect(!body.contains("test@example.com"))
         #expect(!body.contains(user.appleID))
+        #expect(!body.contains("\"appleID\""))
+        #expect(!body.contains("\"email\""))
     }
 }
