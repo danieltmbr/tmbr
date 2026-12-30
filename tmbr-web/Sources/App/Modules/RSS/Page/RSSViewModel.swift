@@ -48,20 +48,19 @@ struct RSSViewModel: Encodable {
 
     private let url: String
 
-    init(posts: [Post], language: Language?, siteURL: String) throws {
-        self.description = switch language {
-        case nil: "Poems and essays by Daniel Tombor"
-        case .en: "English posts by Daniel Tombor"
-        case .hu: "Tombor Dániel magyar nyelvű írásai"
-        }
-        self.feedURL = siteURL + (language.map { "/rss-\($0.rawValue).xml" } ?? "/rss.xml")
+    init(
+        title: String,
+        description: String,
+        language: Language?,
+        path: String,
+        posts: [Post],
+        siteURL: String
+    ) throws {
+        self.description = description
+        self.feedURL = siteURL + path
         self.language = language?.rawValue
         self.posts = try posts.map { try Item(post: $0, siteURL: siteURL) }
-        self.title = switch language {
-        case nil: "tmbr"
-        case .en: "tmbr – English"
-        case .hu: "tmbr – magyar"
-        }
+        self.title = title
         self.url = siteURL
     }
 }

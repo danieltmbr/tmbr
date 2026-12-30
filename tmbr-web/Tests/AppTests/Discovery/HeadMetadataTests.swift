@@ -14,14 +14,14 @@ struct HeadMetadataTests {
     func postMetadata() async throws {
         try await withTestApp { app in
             let (author, _) = try await makeTestUser(role: .author, on: app)
-            let post = try await makePost(by: author, content: "Rabul ejtetted szívemet,\nDe nem tartottad fogva.", language: .hu, title: "Szabadság", on: app)
+            let post = try await makePost(by: author, content: "Rabul ejtetted szívemet,\nDe nem tartottad fogva.\nElengedted két kezem,", language: .hu, title: "Szabadság", on: app)
             let url = "https://tmbr.me/posts/\(try post.requireID())"
 
             // The host of the request must not leak into the canonical URL.
             let page = try await fetch("/posts/\(try post.requireID())?utm=1", headers: ["Host": "evil.example"], on: app)
             #expect(page.contains("<html lang=\"hu\">"))
             #expect(page.contains("<title>Szabadság | tmbr</title>"))
-            #expect(page.contains("<meta name=\"description\" content=\"Rabul ejtetted szívemet, De nem tartottad fogva.\">"))
+            #expect(page.contains("<meta name=\"description\" content=\"Rabul ejtetted szívemet, De nem tartottad fogva…\">"))
             #expect(page.contains("<link rel=\"canonical\" href=\"\(url)\">"))
             #expect(page.contains("<meta property=\"og:title\" content=\"Szabadság\">"))
             #expect(page.contains("<meta property=\"og:locale\" content=\"hu_HU\">"))

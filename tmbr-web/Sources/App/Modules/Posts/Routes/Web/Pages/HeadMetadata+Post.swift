@@ -35,8 +35,9 @@ extension HeadMetadata {
 }
 
 extension Post {
-    /// Description for search results, link previews and feeds.
+    /// Description for search results, link previews and feeds. Without one of its own, a post is
+    /// described by its first two lines, so that a short poem isn't given away in full.
     var description: String? {
-        summary?.nonBlank ?? MarkdownFormatter.excerpt().format(content).nonBlank
+        summary?.nonBlank ?? MarkdownFormatter.excerpt(maxLines: 2).format(content).nonBlank
     }
 }

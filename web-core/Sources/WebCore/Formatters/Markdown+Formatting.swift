@@ -33,20 +33,24 @@ public struct MarkdownFormatter: Sendable {
     }()
 
     /// The opening of the text as a single plain line: no formatting, images or citations.
-    /// Longer texts are cut between words and end with an ellipsis.
-    public static func excerpt(maxLength: Int = 160) -> MarkdownFormatter {
+    /// Longer texts are cut after `maxLines` lines, or between words, and end with an ellipsis.
+    public static func excerpt(maxLength: Int = 160, maxLines: Int = .max) -> MarkdownFormatter {
         MarkdownFormatter { markdown in
             var collector = PlainTextCollector()
             collector.visit(Document(parsing: markdown))
-            let text = collector.text
-                .split(whereSeparator: \.isWhitespace)
-                .joined(separator: " ")
-            guard text.count > maxLength else { return text }
+            let lines = collector.text
+                .split(whereSeparator: \.isNewline)
+                .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+                .filter { !$0.isEmpty }
+            let text = lines.prefix(maxLines).joined(separator: " ")
+            guard text.count > maxLength || lines.count > maxLines else { return text }
 
-            let clipped = text.prefix(maxLength - 1)
-            let endsAtWord = text[clipped.endIndex] == " "
-            let words = endsAtWord ? clipped : clipped[..<(clipped.lastIndex(of: " ") ?? clipped.endIndex)]
-            var opening = String(words)
+            var opening = text
+            if text.count >= maxLength {
+                let clipped = text.prefix(maxLength - 1)
+                let endsAtWord = clipped.endIndex == text.endIndex || text[clipped.endIndex] == " "
+                opening = String(endsAtWord ? clipped : clipped[..<(clipped.lastIndex(of: " ") ?? clipped.endIndex)])
+            }
             while let last = opening.last, !last.isLetter, !last.isNumber { opening.removeLast() }
             return opening + "…"
         }
@@ -61,18 +65,18 @@ private struct PlainTextCollector: MarkupWalker {
 
     mutating func visitInlineCode(_ node: InlineCode) { text += node.code }
 
-    mutating func visitSoftBreak(_ node: SoftBreak) { text += " " }
+    mutating func visitSoftBreak(_ node: SoftBreak) { text += "\n" }
 
-    mutating func visitLineBreak(_ node: LineBreak) { text += " " }
+    mutating func visitLineBreak(_ node: LineBreak) { text += "\n" }
 
     mutating func visitParagraph(_ node: Paragraph) {
         descendInto(node)
-        text += " "
+        text += "\n"
     }
 
     mutating func visitHeading(_ node: Heading) {
         descendInto(node)
-        text += " "
+        text += "\n"
     }
 
     mutating func visitImage(_ node: Image) {}

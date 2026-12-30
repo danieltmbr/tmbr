@@ -553,6 +553,12 @@ main > form > textarea {
     flex: 1 0 auto;
 }
 
+/* The description belongs to the story like its date does on the finished page. */
+main > form > textarea + input.text-input {
+    flex: none;
+    margin-block-start: calc((1cap - 2.1em) / 2 + var(--gap-groups) - var(--gap-parts));
+}
+
 main > form .editor-actions > div {
     display: inline-flex;
     flex-wrap: wrap;

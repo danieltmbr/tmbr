@@ -58,6 +58,22 @@ struct MarkdownFormatterExcerptTests {
         #expect(["Száműzött…", "Száműzött egy…"].contains(text))
     }
 
+    @Test("Texts with more lines than allowed are cut after the last one", arguments: [
+        ("Rabul ejtetted szívemet,\nDe nem tartottad fogva.\nElengedted két kezem,", "Rabul ejtetted szívemet, De nem tartottad fogva…"),
+        ("Rabul ejtetted szívemet,\r\n\r\nDe nem tartottad fogva.\r\n\r\nElengedted", "Rabul ejtetted szívemet, De nem tartottad fogva…"),
+        ("Rabul ejtetted szívemet,\nDe nem tartottad fogva.", "Rabul ejtetted szívemet, De nem tartottad fogva."),
+    ])
+    func lines(source: String, expected: String) {
+        #expect(MarkdownFormatter.excerpt(maxLines: 2).format(source) == expected)
+    }
+
+    @Test("The length limit also applies to the lines that are kept", arguments: [16, 17, 18, 19, 20])
+    func linesAndLength(maxLength: Int) {
+        let text = MarkdownFormatter.excerpt(maxLength: maxLength, maxLines: 1).format("Száműzött egy szoba\nüres")
+        #expect(text.count <= maxLength)
+        #expect(text == (maxLength == 20 ? "Száműzött egy szoba…" : "Száműzött egy…"))
+    }
+
     @Test("Text without paragraphs has no excerpt")
     func empty() {
         #expect(MarkdownFormatter.excerpt().format("![alt](/image.png)") == "")
