@@ -5,7 +5,7 @@ import Foundation
 import WebAuth
 import TmbrCore
 
-final class Note: Model, Content, @unchecked Sendable {
+final class Note: Model, @unchecked Sendable {
     
     static let schema = "notes"
 

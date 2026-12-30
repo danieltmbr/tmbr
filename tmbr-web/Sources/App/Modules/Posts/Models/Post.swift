@@ -4,7 +4,7 @@ import Vapor
 import WebAuth
 import TmbrCore
 
-final class Post: Model, Content, @unchecked Sendable {
+final class Post: Model, @unchecked Sendable {
 
     typealias State = PostState
     
