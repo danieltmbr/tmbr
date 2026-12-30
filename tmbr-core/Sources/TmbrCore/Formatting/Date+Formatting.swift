@@ -34,14 +34,6 @@ public struct DateFormat: Sendable {
 #endif
     }
 
-    /// Day, abbreviated month and year in the current locale, e.g. "27 Dec 2026" or "Dec 27, 2026".
-    public static let shortDate = Self { date in
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        dateFormatter.timeStyle = .none
-        return dateFormatter.string(from: date)
-    }
-
     public static let releaseDate = Self { date in
 #if os(Linux)
         let dateFormatter = DateFormatter()

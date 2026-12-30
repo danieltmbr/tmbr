@@ -59,8 +59,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 
 ### Dates
 
-- Lists and comments: short, "27 Dec 2026". The order and abbreviations follow the current locale.
-- Posts and notes: full, "Sunday, 27 December 2026".
+- Always the full date, "Sunday, 27 December 2026": lists, comments, posts and notes.
 
 ## 3. Where things go
 
@@ -108,7 +107,7 @@ Dates in lists move to the second line based on the width of the *list*, not the
 
 ### Lists
 - A row is an underlined title in Body, an optional second line in Detail, and a Date on the right.
-- When the list is narrow, the date joins the second line: "by Coldplay · 5 Nov 2026".
+- When the list is narrow, the date joins the second line: "by Coldplay · Thursday, 5 November 2026".
 - The whole row, including the space around it, is clickable.
 
 ### Post

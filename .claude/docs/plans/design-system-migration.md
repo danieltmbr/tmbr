@@ -398,13 +398,9 @@ Quotes page:
 
 ## Step 4: Lists
 
-**Goal:** new row layout, short dates, post numbers outside the column.
+**Goal:** new row layout, post numbers outside the column.
 
-**Dates.** In `tmbr-core`, `Date+Formatting.swift`, add a `shortDate` format next to `publishDate`, for example "27 Dec 2026". Use the medium date style in the current locale, not a fixed locale or format string: the format is shared with the native app and should feel native there. Add a test in `TmbrCoreTests`. Don't change `publishDate`; other pages use it.
-
-Use `shortDate` in:
-- `PostItemViewModel` (`Page+Posts.swift`). It builds the date in two places; change both.
-- `PreviewViewModel.swift`
+**Dates.** Keep `publishDate`. Short dates were tried and rejected, so ignore them in the reference images.
 
 **Markup.** `posts.leaf` stays as it is. In `previews.leaf`, make the row flat:
 
@@ -609,11 +605,10 @@ main > article > .published-date {
 **Goal:** a comment looks like a note written by someone else.
 
 - `section.leaf` summary: drop the `h4`. Show "1 comment", "3 comments", or "Add a comment" when there are none, in Detail role with the chevron.
-- Comment header: name and date together on the left, "Name · 29 Dec 2026", in Detail role. Then the text in Body, `--gap-within` below.
+- Comment header: name and date together on the left, "Name · Tuesday, 29 December 2026", in Detail role. Then the text in Body, `--gap-within` below.
 - Comments are `--gap-groups` apart. The first sits `--gap-between` below the summary.
 - `#comments` loses `font-size: 0.8em`, so the text is 17 px.
 - The new-comment field has no background until hover or focus. The send button appears only when the field has text: `textarea:not(:placeholder-shown) + button`.
-- Use `shortDate` in `CommentSectionViewModel.swift` and `Page+PendingComments.swift`.
 
 **Watch out:** `CommentTests.swift` checks for the exact string `<span class="published-date">`. Keep that markup. "· edited", pending and moderation states must keep working.
 
