@@ -8,7 +8,8 @@ import TmbrCore
 /// Whether the signed-in user's next comment on `target` will wait for approval.
 ///
 /// Approval is a one-time step: a user is trusted everywhere once any of their comments
-/// has been published. The target's owner and admins never need approval.
+/// has been published. A new display name starts this over: only comments written after
+/// the change count. The target's owner and admins never need approval.
 struct CommentApprovalCommand: Command {
 
     typealias Input = CommentTarget
@@ -41,11 +42,13 @@ struct CommentApprovalCommand: Command {
         if (try? await bypass.grant(ownerID)) != nil {
             return false
         }
-        let published = try await Comment.query(on: database)
+        let published = Comment.query(on: database)
             .filter(\.$author.$id == user.userID)
             .filter(\.$status == .published)
-            .first()
-        return published == nil
+        if let nameChangedAt = user.displayNameChangedAt {
+            published.filter(\.$createdAt > nameChangedAt)
+        }
+        return try await published.first() == nil
     }
 }
 

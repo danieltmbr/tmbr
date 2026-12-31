@@ -102,6 +102,7 @@ func makeTestUser(
     role: User.Role = .standard,
     firstName: String? = "Test",
     lastName: String? = "User",
+    displayName: String? = "Test Reader",
     on app: Application
 ) async throws -> (User, HTTPHeaders) {
     let user = User(
@@ -111,8 +112,13 @@ func makeTestUser(
         lastName: lastName,
         role: role
     )
+    user.displayName = displayName
     try await user.save(on: app.db)
+    return (user, try await sessionHeaders(for: user, on: app))
+}
 
+/// Signs `user` in on a new session, like another browser would.
+func sessionHeaders(for user: User, on app: Application) async throws -> HTTPHeaders {
     var cookieHeader = ""
     try await app.testing().test(
         .POST, "/__test/login",
@@ -134,7 +140,7 @@ func makeTestUser(
     if !cookieHeader.isEmpty {
         headers.add(name: "Cookie", value: cookieHeader)
     }
-    return (user, headers)
+    return headers
 }
 
 // MARK: - Test-only routes

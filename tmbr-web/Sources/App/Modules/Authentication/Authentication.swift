@@ -23,6 +23,7 @@ struct Authentication: Module {
     func configure(_ app: Application) async throws {
         app.migrations.add(CreateAccess())
         app.migrations.add(AddUserDisplayName())
+        app.migrations.add(AddUserDisplayNameChangedAt())
         
         app.sessions.use(.memory)
         app.sessions.configuration.cookieFactory = { sessionID in

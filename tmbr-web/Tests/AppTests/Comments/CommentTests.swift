@@ -93,7 +93,7 @@ struct CommentTests {
 
             try await app.testing().test(.GET, "/posts/\(post)", headers: reader) { res async in
                 let body = res.body.string
-                #expect(body.contains("This is only needed for your first comment"))
+                #expect(body.contains("your next comments will appear right away"))
                 #expect(!body.contains(moderateAction), "Only admins moderate")
             }
 
@@ -103,7 +103,7 @@ struct CommentTests {
                 #expect(body.contains("Please approve"))
                 #expect(body.contains(moderateAction))
                 #expect(body.contains("name=\"returnPath\" value=\"/posts/\(post)#comments\""))
-                #expect(!body.contains("This is only needed for your first comment"), "That notice is for the commenter")
+                #expect(!body.contains("your next comments will appear right away"), "That notice is for the commenter")
                 csrf = formToken(in: body)
             }
             #expect(!csrf.isEmpty)
@@ -153,7 +153,7 @@ struct CommentTests {
             let (_, reader) = try await makeTestUser(on: app)
             let post = try await makePost(by: author, on: app)
             let firstNotice = "Your first comment will be reviewed before it appears."
-            let pendingNotice = "This is only needed for your first comment"
+            let pendingNotice = "your next comments will appear right away"
 
             try await app.testing().test(.GET, "/posts/\(post)", headers: reader) { res async in
                 #expect(res.status == .ok)
@@ -284,7 +284,7 @@ struct CommentTests {
     func displayNameRequired() async throws {
         try await withTestApp { app in
             let (author, _) = try await makeTestUser(role: .author, on: app)
-            let (_, nameless) = try await makeTestUser(firstName: nil, lastName: nil, on: app)
+            let (_, nameless) = try await makeTestUser(displayName: nil, on: app)
             let post = try await makePost(by: author, on: app)
 
             try await app.testing().test(.POST, "/api/posts/\(post)/comments", headers: nameless, beforeRequest: { req in

@@ -14,6 +14,9 @@ struct PendingCommentsViewModel: Encodable {
 
         let date: String
 
+        /// For the moderator only; other people never see it. `nil` when Apple gave none.
+        let fullName: String?
+
         let moderateAction: String
 
         let targetPath: String
@@ -31,6 +34,7 @@ struct PendingCommentsViewModel: Encodable {
                 author: comment.author.publicName ?? "Anonymous",
                 body: comment.body,
                 date: comment.createdAt.formatted(.publishDate),
+                fullName: comment.author.fullName,
                 moderateAction: "/comments/\(try comment.requireID().uuidString)/moderate",
                 targetPath: target.webPath
             )

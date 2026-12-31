@@ -25,6 +25,9 @@ struct CommentSectionViewModel: Encodable {
 
         let editAction: String
 
+        /// True for the site's authors, whose name is followed by "author".
+        let isAuthor: Bool
+
         let isEdited: Bool
 
         let isOwn: Bool
@@ -39,10 +42,13 @@ struct CommentSectionViewModel: Encodable {
 
     struct Viewer: Encodable {
 
+        /// True when the user replaced their display name, which is why a comment may need approval again.
+        let hasChangedName: Bool
+
         /// True until the user has a display name; the section asks for one instead of showing the form.
         let needsDisplayName: Bool
 
-        /// True when the user's next comment waits for approval (only ever their first one).
+        /// True when the user's next comment waits for approval: their first one, or the first with a new name.
         let needsApproval: Bool
 
         let suggestedName: String
@@ -99,6 +105,7 @@ struct CommentSectionViewModel: Encodable {
                 date: comment.createdAt.formatted(.publishDate),
                 deleteAction: "/comments/\(id)/delete",
                 editAction: "/comments/\(id)/edit",
+                isAuthor: comment.author.isSiteAuthor,
                 isEdited: comment.editedAt != nil,
                 isOwn: isOwn,
                 isPending: isPending,
@@ -111,11 +118,10 @@ struct CommentSectionViewModel: Encodable {
         if isOpen, let user = try? await request.permissions.comments.commenter.grant() {
             let needsApproval = (try? await request.commands.comments.approval(target)) ?? true
             viewer = Viewer(
+                hasChangedName: user.displayNameChangedAt != nil,
                 needsDisplayName: user.publicName == nil,
                 needsApproval: needsApproval,
-                suggestedName: [user.firstName, user.lastName]
-                    .compactMap { $0 }
-                    .joined(separator: " ")
+                suggestedName: user.fullName ?? ""
             )
         }
 

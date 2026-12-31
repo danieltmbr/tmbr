@@ -16,10 +16,13 @@ public final class User: Model, Authenticatable, @unchecked Sendable {
     @Field(key: "apple_id")
     public var appleID: String
 
-    /// Public name chosen by the user, shown next to their comments.
-    /// Optional because Apple only shares first/last name on the very first sign-in.
+    /// Public name chosen by the user, shown next to their comments. `nil` until they choose one.
     @OptionalField(key: "display_name")
     public var displayName: String?
+
+    /// When the user last replaced their display name with another one. `nil` while they keep their first.
+    @OptionalField(key: "display_name_changed_at")
+    public var displayNameChangedAt: Date?
         
     @Field(key: "email")
     public var email: String?
@@ -68,8 +71,8 @@ public final class User: Model, Authenticatable, @unchecked Sendable {
             user = User(
                 appleID: appleID,
                 email: email,
-                firstName: firstName,
-                lastName: lastName
+                firstName: firstName?.singleLineName(maximumLength: 100),
+                lastName: lastName?.singleLineName(maximumLength: 100)
             )
             try await user.save(on: database)
         }
@@ -98,14 +101,34 @@ extension User {
         return fullName.isEmpty ? nil : fullName
     }
 
-    /// The name to show publicly: the chosen display name, or the first/last name Apple shared.
-    /// `nil` when neither is available — the user must pick a display name before commenting.
+    /// The only name other people see. `nil` until the user picks a display name, which they must before commenting.
     public var publicName: String? {
-        if let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !displayName.isEmpty {
-            return displayName
-        }
-        return fullName
+        guard let displayName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !displayName.isEmpty
+        else { return nil }
+        return displayName
+    }
+
+    /// Whether the user writes for this site. It comes from the role, so nobody can claim it with a name.
+    public var isSiteAuthor: Bool {
+        role == .author || role == .admin
+    }
+}
+
+extension String {
+
+    /// The text as a name on one line: single spaces, and no control characters or marks that
+    /// change the reading direction, which could disguise a name.
+    public func singleLineName(maximumLength: Int? = nil) -> String {
+        let name = components(separatedBy: .whitespacesAndNewlines)
+            .map { word in
+                String(String.UnicodeScalarView(word.unicodeScalars.filter {
+                    $0.properties.generalCategory != .control && !$0.properties.isBidiControl
+                }))
+            }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return maximumLength.map { String(name.prefix($0)) } ?? name
     }
 }
 
