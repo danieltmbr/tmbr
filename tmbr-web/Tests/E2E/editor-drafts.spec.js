@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ context, baseURL }) => {
+    await context.route(/\/(metadata|lookup)\?/, route => route.fulfill({ status: 404 })); // these fetch other websites
     const [name, ...value] = process.env.E2E_COOKIE.split('=');
     await context.addCookies([{ name, value: value.join('='), url: baseURL }]);
 });
@@ -159,4 +160,119 @@ test.describe('editing an untyped item', () => {
         expect(bodies).toHaveLength(2);
         expect(bodies).toContain('Note three');
     });
+});
+
+test.describe('editing a post', () => {
+    async function openEditor(page) {
+        await page.goto('/posts/new');
+        await page.fill('#editor-post-title', 'Original');
+        await page.fill('#editor-post-body', 'First line\nSecond line');
+        await page.click('#editor-post-save');
+        await expect(page).toHaveURL(/\/posts\/\d+$/);
+        const url = `${page.url()}/edit`;
+        await page.goto(url);
+        return url;
+    }
+
+    test('changes survive leaving the page, and are gone from storage after saving', async ({ page }) => {
+        const url = await openEditor(page);
+        await page.fill('#editor-post-title', 'Changed');
+        await page.fill('#editor-post-body', 'Rewritten');
+        await page.selectOption('#editor-post-language', 'hu');
+        await page.check('#editor-post-published');
+        await page.goto('/');
+        await page.goto(url);
+
+        await expect(page.locator('#editor-post-title')).toHaveValue('Changed');
+        await expect(page.locator('#editor-post-body')).toHaveValue('Rewritten');
+        await expect(page.locator('#editor-post-language')).toHaveValue('hu');
+        await expect(page.locator('#editor-post-published')).toBeChecked();
+
+        await page.click('#editor-post-save');
+        await expect(page).toHaveURL(/\/posts\/\d+$/);
+        expect(await page.evaluate(() => Object.keys(localStorage).filter(key => /^editor:post:\d/.test(key)))).toEqual([]);
+        await page.goto(url);
+        await expect(page.locator('#editor-post-body')).toHaveValue('Rewritten');
+    });
+
+    test('a draft of an older version is dropped', async ({ page }) => {
+        const url = await openEditor(page);
+        await page.fill('#editor-post-title', 'Draft title');
+        const draft = await page.evaluate(() => ({ ...localStorage }));
+        await page.fill('#editor-post-title', 'Newer title');
+        await page.click('#editor-post-save');
+        await expect(page).toHaveURL(/\/posts\/\d+$/);
+        await page.evaluate(draft => Object.entries(draft).forEach(([key, value]) => localStorage.setItem(key, value)), draft);
+
+        await page.goto(url);
+        await expect(page.locator('#editor-post-title')).toHaveValue('Newer title');
+    });
+});
+
+const typedItems = [
+    { type: 'song', title: '#editor-title', fields: { '#editor-artist': 'Someone', '#editor-album': 'An album', '#editor-genre': 'Folk' } },
+    { type: 'album', title: '#editor-title', fields: { '#editor-artist': 'Someone', '#editor-genre': 'Folk' } },
+    { type: 'playlist', title: '#editor-title', fields: { '#editor-description': 'For running' } },
+    { type: 'book', title: '#editor-title', fields: { '#editor-author': 'Someone', '#editor-genre': 'Poetry' } },
+    { type: 'movie', title: '#editor-title', fields: { '#editor-director': 'Someone', '#editor-genre': 'Drama' } },
+    { type: 'podcast', title: '#editor-title', fields: { '#editor-show-title': 'A show', '#editor-genre': 'Talk' } },
+];
+
+for (const { type, title, fields } of typedItems) {
+    test(`editing a ${type}: changes survive leaving the page, and are gone from storage after saving`, async ({ page }) => {
+        const note = index => page.locator('.note-wrapper').nth(index).locator('textarea');
+        const link = page.locator('input.resource-url').first();
+        const saved = new RegExp(`/${type}s/\\d+$`);
+
+        await page.goto(`/${type}s/new`);
+        await page.fill(title, 'Original');
+        for (const [field, value] of Object.entries(fields)) await page.fill(field, value);
+        await note(0).fill('A note');
+        await page.click('#editor-post-save');
+        await expect(page).toHaveURL(saved);
+        const url = `${page.url()}/edit`;
+
+        await page.goto(url);
+        await page.fill(title, 'Changed');
+        for (const [field, value] of Object.entries(fields)) await page.fill(field, `${value}, changed`);
+        await link.fill('https://example.com/changed');
+        await note(0).fill('A note, changed');
+        await note(1).fill('Another note');
+        await page.goto('/');
+        await page.goto(url);
+
+        const expectChanges = async () => {
+            await expect(page.locator(title)).toHaveValue('Changed');
+            for (const [field, value] of Object.entries(fields)) await expect(page.locator(field)).toHaveValue(`${value}, changed`);
+            await expect(link).toHaveValue('https://example.com/changed');
+            const notes = await page.locator('.note-wrapper textarea').evaluateAll(all => all.map(t => t.value).filter(Boolean));
+            expect(notes.sort()).toEqual(['A note, changed', 'Another note']);
+        };
+        await expectChanges();
+
+        await page.click('#editor-post-save');
+        await expect(page).toHaveURL(saved);
+        expect(await page.evaluate(() => Object.keys(localStorage).filter(key => /^editor:\w+:\d/.test(key)))).toEqual([]);
+        await page.goto(url);
+        await expectChanges();
+    });
+}
+
+test('editing a song: new artwork survives leaving the page', async ({ page }) => {
+    await page.goto('/songs/new');
+    await page.fill('#editor-title', 'Original');
+    await page.fill('#editor-artist', 'Someone');
+    await page.click('#editor-post-save');
+    await expect(page).toHaveURL(/\/songs\/\d+$/);
+    const url = `${page.url()}/edit`;
+
+    const artwork = 'https://example.com/artwork.png';
+    await page.route(/\/songs\/metadata\?/, route => route.fulfill({ json: { artwork } }));
+    await page.goto(url);
+    await page.locator('input.resource-url').first().fill('https://example.com/song');
+    await page.locator('input.resource-url').first().blur();
+    await expect(page.locator('#editor-artwork-source-url')).toHaveValue(artwork);
+    await page.goto('/');
+    await page.goto(url);
+    await expect(page.locator('#editor-artwork-source-url')).toHaveValue(artwork);
 });

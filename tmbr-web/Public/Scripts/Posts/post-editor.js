@@ -1,11 +1,12 @@
 class EditorController {
-    constructor({ form, idInput, draftKeyInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, previewButton }, { persistence }) {
+    constructor({ form, idInput, draftKeyInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, languageSelect, previewButton }, { persistence }) {
         this.form = form;
         this.idInput = idInput;
         this.titleInput = titleInput;
         this.bodyTextArea = bodyTextArea;
         this.summaryInput = summaryInput;
         this.publishedCheckbox = publishedCheckbox;
+        this.languageSelect = languageSelect;
         this.previewButton = previewButton;
         this.postID = this.idInput ? this.idInput.value : '';
         this.storageKey = this.postID ? `editor:post:${this.postID}` : 'editor:post:new';
@@ -15,6 +16,12 @@ class EditorController {
         this._onPublishedChange = this.onPublishedChange.bind(this);
         this._onPreviewClick = this.preview.bind(this);
         this.persistence = persistence;
+        this.editDraft = new EditDraftController({
+            form,
+            storageKey: this.storageKey,
+            getState: this.getState.bind(this),
+            restore: this.setState.bind(this),
+        }, { persistence });
     }
 
     init() {
@@ -26,6 +33,7 @@ class EditorController {
         this.bodyTextArea.addEventListener('input', this._onSaveDraft);
         this.summaryInput.addEventListener('input', this._onSaveDraft);
         this.publishedCheckbox.addEventListener('change', this._onPublishedChange);
+        this.languageSelect.addEventListener('change', this._onSaveDraft);
         // Initial autosize pass
         this.autosize();
     }
@@ -38,6 +46,7 @@ class EditorController {
         this.bodyTextArea.removeEventListener('input', this._onSaveDraft);
         this.summaryInput.removeEventListener('input', this._onSaveDraft);
         this.publishedCheckbox.removeEventListener('change', this._onPublishedChange);
+        this.languageSelect.removeEventListener('change', this._onSaveDraft);
     }
 
     getStorageKey() {
@@ -110,30 +119,43 @@ class EditorController {
             body: this.bodyTextArea.value || '',
             summary: this.summaryInput.value || '',
             published: !!this.publishedCheckbox.checked,
+            language: this.languageSelect.value,
         };
     }
 
+    // Fills in what is still empty on a new post, and replaces everything on an existing one.
     setState(state) {
         if (!state || typeof state !== 'object') return;
-        if (typeof state.title === 'string' && !this.titleInput.value) {
+        if (typeof state.title === 'string' && (this.postID || !this.titleInput.value)) {
             this.titleInput.value = state.title;
         }
-        if (typeof state.body === 'string' && !this.bodyTextArea.value) {
+        if (typeof state.body === 'string' && (this.postID || !this.bodyTextArea.value)) {
             this.bodyTextArea.value = state.body;
         }
-        if (typeof state.summary === 'string' && !this.summaryInput.value) {
+        if (typeof state.summary === 'string' && (this.postID || !this.summaryInput.value)) {
             this.summaryInput.value = state.summary;
         }
         if (typeof state.published === 'boolean') {
             this.publishedCheckbox.checked = state.published;
         }
+        if (typeof state.language === 'string') {
+            this.languageSelect.value = state.language;
+        }
     }
 
     saveDraft() {
+        if (this.postID) {
+            this.editDraft.save();
+            return;
+        }
         this.persistence.save(this.storageKey, this.getState());
     }
 
     loadDraft() {
+        if (this.postID) {
+            this.editDraft.load();
+            return;
+        }
         // If this key was marked for pending clear (after form submission), clear it now
         if (this.persistence.clearIfPending(this.storageKey)) {
             return;
@@ -385,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const bodyTextArea = document.getElementById('editor-post-body');
     const summaryInput = document.getElementById('editor-post-summary');
     const publishedCheckbox = document.getElementById('editor-post-published');
+    const languageSelect = document.getElementById('editor-post-language');
     const previewButton = document.getElementById('editor-post-preview');
     
     const gallery = document.getElementById('gallery');
@@ -404,6 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bodyTextArea,
         summaryInput,
         publishedCheckbox,
+        languageSelect,
         previewButton,
     }, { persistence });
     editor.init();
@@ -427,6 +451,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
     shortcuts.init();
 
-    form.addEventListener('submit', () => persistence.markPendingClear(editor.getStorageKey()));
+    form.addEventListener('submit', () => {
+        if (!editor.postID) persistence.markPendingClear(editor.getStorageKey());
+    });
 });
 

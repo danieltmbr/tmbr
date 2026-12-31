@@ -80,24 +80,37 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Fills in what is still empty on a new item, and replaces everything on an existing one.
     function setState(state) {
         if (!state || typeof state !== 'object') return;
-        if (typeof state.episodeTitle === 'string' && !episodeTitleInput.value) episodeTitleInput.value = state.episodeTitle;
-        if (typeof state.showTitle === 'string' && !showTitleInput.value) showTitleInput.value = state.showTitle;
-        if (typeof state.genre === 'string' && !genreInput.value) genreInput.value = state.genre;
-        if (typeof state.releaseDate === 'string' && !releaseDateInput.value) releaseDateInput.value = state.releaseDate;
-        if (typeof state.seasonNumber === 'string' && !seasonNumberInput.value) seasonNumberInput.value = state.seasonNumber;
-        if (typeof state.episodeNumber === 'string' && !episodeNumberInput.value) episodeNumberInput.value = state.episodeNumber;
-        if (Array.isArray(state.notes)) notes.setNotes(state.notes, true);
+        if (typeof state.episodeTitle === 'string' && (itemID || !episodeTitleInput.value)) episodeTitleInput.value = state.episodeTitle;
+        if (typeof state.showTitle === 'string' && (itemID || !showTitleInput.value)) showTitleInput.value = state.showTitle;
+        if (typeof state.genre === 'string' && (itemID || !genreInput.value)) genreInput.value = state.genre;
+        if (typeof state.releaseDate === 'string' && (itemID || !releaseDateInput.value)) releaseDateInput.value = state.releaseDate;
+        if (typeof state.seasonNumber === 'string' && (itemID || !seasonNumberInput.value)) seasonNumberInput.value = state.seasonNumber;
+        if (typeof state.episodeNumber === 'string' && (itemID || !episodeNumberInput.value)) episodeNumberInput.value = state.episodeNumber;
+        if (itemID) notes.restoreNotes(state.notes);
+        else if (Array.isArray(state.notes)) notes.setNotes(state.notes, true);
+        if (itemID) resourceInputs.clear();
         if (Array.isArray(state.resourceURLs)) resourceInputs.setValues(state.resourceURLs);
+        if (itemID) artwork.clear();
         if (artwork.isEmpty()) {
             if (state.artworkId) artwork.setArtwork(state.artworkId, state.artworkThumbnailUrl);
             else if (state.artworkExternalURL) artwork.setExternalURL(state.artworkExternalURL);
         }
     }
 
-    function saveDraft() { persistence.save(storageKey, getState()); }
+    const editDraft = new EditDraftController({ form, storageKey, getState, restore: setState }, { persistence });
+
+    function saveDraft() {
+        if (itemID) editDraft.save();
+        else persistence.save(storageKey, getState());
+    }
     function loadDraft() {
+        if (itemID) {
+            editDraft.load();
+            return;
+        }
         if (persistence.clearIfPending(storageKey)) return;
         const saved = persistence.load(storageKey);
         if (saved) setState(saved);
@@ -194,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (date) releaseDateISOInput.value = date.toISOString();
         else releaseDateISOInput.disabled = true;
         notes.reindex();
-        persistence.markPendingClear(storageKey);
+        if (!itemID) persistence.markPendingClear(storageKey);
         form.submit();
     });
 });
