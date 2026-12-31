@@ -89,10 +89,52 @@ struct SearchTermTests {
                 for path in ["/api/posts", "/api/quotes", "/catalogue"] {
                     let result = try await get(path, "term", term, app: app)
                     #expect(result.status == .ok, "\(path) \(term)")
-                    // Quotes are stored with typographic apostrophes, which a straight one doesn't match.
-                    if path != "/api/quotes" || !term.contains("'") {
+                    // Quotes are stored with a typographic dash in place of "--", which doesn't match it.
+                    if path != "/api/quotes" || !term.contains("--") {
                         #expect(result.body.contains("Title\(index)X"), "\(path) \(term)")
                     }
+                    #expect(!result.body.contains("PlainTitle"), "\(path) \(term)")
+                }
+            }
+        }
+    }
+
+    /// Accents don't matter on either side, however they are encoded.
+    private static let accentedTerms = ["sziv", "szív", "SZÍV", "szi\u{301}v", "turo", "TŰRŐ"]
+
+    @Test("Accents are ignored in catalogue titles and notes", arguments: routes)
+    func accentsInCatalogue(route: String) async throws {
+        try await withAuthenticatedApp(role: .author) { app, headers in
+            try await create(Item(title: "PlainTitle szov"), in: route, headers: headers, app: app)
+            try await create(Item(title: "TitleX Szív tűrő"), in: route, headers: headers, app: app)
+            try await create(Item(notes: [.init(body: "A szív tűrő", language: .hu)], title: "NotedX"), in: route, headers: headers, app: app)
+            for term in Self.accentedTerms {
+                let page = try await get("/\(route)", "term", term, app: app)
+                #expect(page.status == .ok)
+                #expect(page.body.contains("TitleX"), "\(term)")
+                #expect(page.body.contains("NotedX"), "\(term)")
+                #expect(!page.body.contains("PlainTitle"), "\(term)")
+            }
+        }
+    }
+
+    @Test("Accents are ignored in posts, quotes and the whole catalogue")
+    func accentsInPostsQuotesAndPreviews() async throws {
+        try await withAuthenticatedApp(role: .author) { app, headers in
+            let author = try #require(try await User.query(on: app.db).first())
+            // The last one is stored with separate accents.
+            let texts = ["PlainTitle szov", "TitleX Szív tűrő", "SplitX " + "szív tűrő".decomposedStringWithCanonicalMapping]
+            for text in texts {
+                try await create(Item(title: text), in: "books", headers: headers, app: app)
+                let post = Post(authorID: try author.requireID(), content: "> \(text)", state: .published, title: "A post")
+                try await post.save(on: app.db)
+            }
+            for term in Self.accentedTerms {
+                for path in ["/api/posts", "/api/quotes", "/catalogue"] {
+                    let result = try await get(path, "term", term, app: app)
+                    #expect(result.status == .ok, "\(path) \(term)")
+                    #expect(result.body.contains("TitleX"), "\(path) \(term)")
+                    #expect(result.body.contains("SplitX"), "\(path) \(term)")
                     #expect(!result.body.contains("PlainTitle"), "\(path) \(term)")
                 }
             }
