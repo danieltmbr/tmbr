@@ -1137,6 +1137,7 @@ section.quote-page > header #search-form {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 4px 8px;
 }
 
 #toolbar-leading,
@@ -1145,8 +1146,13 @@ section.quote-page > header #search-form {
     align-items: center;
 }
 
-#toolbar :is(button, a).icon {
-    margin: 16px;
+/* Side by side without a gap, like the icons beside a list title: the space is part of what you can tap. */
+#toolbar .icon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-width);
+    block-size: var(--control-width);
+    padding: 0;
 }
 
 /* Inline, an icon stands on a line of text, which is taller in a link than in a button. */
