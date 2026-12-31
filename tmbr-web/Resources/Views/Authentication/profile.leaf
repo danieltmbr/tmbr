@@ -1,0 +1,90 @@
+#extend("Shared/page"):
+
+    #export("title"):
+        Profile
+    #endexport
+
+    #export("styles"):
+    <link rel="stylesheet" href="#asset("/Styles/Shared/editor.css")">
+    #endexport
+
+    #export("main"):
+    <header>
+        <a href="/" aria-label="Home page">
+            #extend("Shared/signature")
+        </a>
+        #extend("Shared/site-navigation")
+    </header>
+    <section id="account">
+        <h1>Profile</h1>
+        #if(fullName):
+        <dl>
+            <dt>Full name, not shown publicly</dt>
+            <dd>#(fullName)</dd>
+        </dl>
+        #endif
+        <form id="profile-name" action="/profile/display-name" method="post">
+            <input type="hidden" name="_csrf" value="#(csrf)">
+            <label for="profile-display-name">Display name, shown next to your comments</label>
+            <div>
+                <input
+                    id="profile-display-name"
+                    class="text-input"
+                    name="displayName"
+                    type="text"
+                    value="#(displayName)"
+                    data-saved="#(savedDisplayName)"
+                    placeholder="Your name"
+                    autocomplete="nickname"
+                    maxlength="50"
+                    required
+                />
+                <button id="profile-save" class="primary" type="submit">Save</button>
+            </div>
+            #if(error):
+                <p class="editor-error" role="alert">#(error)</p>
+            #endif
+        </form>
+        <div>
+            <form action="/signout" method="post">
+                <input type="hidden" name="_csrf" value="#(csrf)">
+                <button type="submit">Sign out</button>
+            </form>
+            #if(canDelete):
+            <details>
+                <summary>
+                    <span>Delete account</span>
+                    #extend("Icons/chevron-down")
+                </summary>
+                <div>
+                    <p>This can’t be undone. What should happen to your comments?</p>
+                    <form id="delete-account" action="/profile/delete" method="post">
+                        <input type="hidden" name="_csrf" value="#(csrf)">
+                        <label class="access">
+                            <input type="radio" name="comments" value="delete" required />
+                            Delete them too
+                        </label>
+                        <label class="access">
+                            <input type="radio" name="comments" value="keep" required />
+                            Keep them, shown as “Deleted user”
+                        </label>
+                        <button class="destructive" type="submit">Delete my account</button>
+                    </form>
+                    <p>To remove the site from your Apple Account as well, open its settings and choose Sign in with Apple.</p>
+                </div>
+            </details>
+            #endif
+        </div>
+    </section>
+    #endexport
+
+    #export("scripts"):
+    <script>
+        const field = document.getElementById('profile-display-name');
+        const save = document.getElementById('profile-save');
+        const update = () => { save.hidden = field.value.trim() === field.dataset.saved; };
+        field.addEventListener('input', update);
+        update();
+    </script>
+    #endexport
+#endextend

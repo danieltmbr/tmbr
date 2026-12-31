@@ -23,6 +23,7 @@ struct Comments: Module {
 
     func configure(_ app: Vapor.Application) async throws {
         app.migrations.add(CreateComment())
+        app.migrations.add(KeepCommentsOfDeletedUsers())
         try await app.permissions.add(scope: permissions)
         try await app.commands.add(collection: commands)
     }

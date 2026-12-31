@@ -1,5 +1,6 @@
 import Vapor
 import WebCore
+import WebAuth
 import Foundation
 
 struct MusicEditorViewModel: Encodable, Sendable {
@@ -28,7 +29,10 @@ extension Page {
         Page(template: .musicEditor) { req in
             let allowed: ComposeDefinition = req.permissions.compose(.music)
             guard !allowed.sections.isEmpty else {
-                throw Abort(.unauthorized)
+                // "Unauthorized" leads to sign-in, which sends someone who is signed in straight back here.
+                throw req.auth.has(User.self)
+                    ? Abort(.forbidden, reason: "You don't have permission to add music.")
+                    : Abort(.unauthorized)
             }
             let csrf = UUID().uuidString
             req.session.data["csrf.editor"] = csrf

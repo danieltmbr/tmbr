@@ -25,8 +25,9 @@ final class Comment: Model, @unchecked Sendable {
     @OptionalParent(key: "preview_id")
     fileprivate var preview: Preview?
 
-    @Parent(key: "author_id")
-    private(set) var author: User
+    /// `nil` when the author deleted their account and chose to keep their comments.
+    @OptionalParent(key: "author_id")
+    private(set) var author: User?
 
     @Field(key: "body")
     var body: String
@@ -65,6 +66,12 @@ final class Comment: Model, @unchecked Sendable {
         self.body = body
         self.status = status
         self.createdAt = createdAt
+    }
+
+    /// The public name shown next to the comment. Requires `author` to be eager loaded.
+    var authorName: String {
+        guard let author else { return "Deleted user" }
+        return author.publicName ?? "Anonymous"
     }
 
     func requireTarget() throws -> CommentTarget {

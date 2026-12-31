@@ -7,16 +7,20 @@ extension PermissionScopes {
 extension PermissionScopes {
     struct Auth: PermissionScope, Sendable {
 
+        let deleteAccount: AuthPermission<Void>
+
         let displayName: AuthPermission<Void>
 
-        let signOut: AuthPermission<Void>
+        let profile: AuthPermission<Void>
 
         init(
+            deleteAccount: AuthPermission<Void> = .deleteAccount,
             displayName: AuthPermission<Void> = .setDisplayName,
-            signOut: AuthPermission<Void> = .signOut
+            profile: AuthPermission<Void> = .profile
         ) {
+            self.deleteAccount = deleteAccount
             self.displayName = displayName
-            self.signOut = signOut
+            self.profile = profile
         }
     }
 }

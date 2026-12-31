@@ -12,7 +12,7 @@
         <li id="#(comment.anchor)">
             <article class="comment">
                 <header>
-                    <span>#(comment.author)</span> ·
+                    <span>#(comment.author)#if(comment.isAuthor):, author#endif</span> ·
                     <span class="published-date">#(comment.date)#if(comment.isEdited): · edited#endif</span>
                 </header>
                 <p>#(comment.body)</p>
@@ -43,7 +43,7 @@
                     </form>
                 </footer>
                 #else:
-                <footer>Awaiting approval. This is only needed for your first comment; future comments will appear right away.</footer>
+                <footer>Awaiting approval. Once it’s approved, your next comments will appear right away.</footer>
                 #endif
                 #endif
             </article>
@@ -73,7 +73,7 @@
                     <input name="website" type="text" tabindex="-1" autocomplete="off" />
                 </label>
                 #if(comments.viewer.needsApproval):
-                <p>Your first comment will be reviewed before it appears. After that, your comments are published instantly.</p>
+                <p>#if(comments.viewer.hasChangedName):You changed your name, so your next comment will be reviewed before it appears.#else:Your first comment will be reviewed before it appears.#endif After that, your comments are published instantly.</p>
                 #endif
                 <textarea name="body" required maxlength="#(comments.maximumLength)" rows="1" placeholder="Add a comment" aria-label="Add a comment" autocapitalize="sentences" spellcheck="true">#(comments.draft)</textarea>
                 <button type="submit" class="icon" aria-label="Post comment">#extend("Icons/paper-plane")</button>

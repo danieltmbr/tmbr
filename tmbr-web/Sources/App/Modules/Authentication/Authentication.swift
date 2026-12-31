@@ -23,6 +23,7 @@ struct Authentication: Module {
     func configure(_ app: Application) async throws {
         app.migrations.add(CreateAccess())
         app.migrations.add(AddUserDisplayName())
+        app.migrations.add(AddUserDisplayNameChangedAt())
         
         app.sessions.use(.memory)
         app.sessions.configuration.cookieFactory = { sessionID in
@@ -42,6 +43,9 @@ struct Authentication: Module {
         app.middleware.use(User.sessionAuthenticator())
         app.middleware.use(UserIDLoggingMiddleware())
         app.middleware.use(LanguagePreferenceMiddleware())
+        app.middleware.use(PrivatePagesMiddleware())
+
+        app.leaf.tags["signInLink"] = SignInLinkTag()
 
         // Skip Apple Sign In JWT setup when env vars are absent (e.g. test environment).
         if let appID = Environment.get("SIWA_APP_ID"),
