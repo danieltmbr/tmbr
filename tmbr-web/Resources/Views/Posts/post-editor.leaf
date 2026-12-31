@@ -74,7 +74,7 @@
                         name="state"
                         type="checkbox"
                         value="published"
-                        #if(state=="published"){ checked }
+                        #if(state == "published"):checked#endif
                     />
                     Publish
                 </label>

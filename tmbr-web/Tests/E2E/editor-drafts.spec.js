@@ -199,6 +199,23 @@ test('a new post is an essay unless changed, and is found by the filter of its t
     await expect(post).toBeVisible();
 });
 
+test('a new post is saved as a draft unless Publish is ticked', async ({ page }) => {
+    const publish = page.locator('#editor-post-published');
+    await page.goto('/posts/new');
+    await expect(publish).not.toBeChecked();
+    await page.fill('#editor-post-title', 'Not ready yet');
+    await page.click('#editor-post-save');
+    await expect(page).toHaveURL(/\/posts\/\d+$/);
+    const url = `${page.url()}/edit`;
+
+    await page.goto('/posts');
+    await expect(page.getByText('Not ready yet')).toHaveCount(0);
+    await page.goto('/drafts');
+    await expect(page.getByText('Not ready yet')).toBeVisible();
+    await page.goto(url);
+    await expect(publish).not.toBeChecked();
+});
+
 test.describe('editing a post', () => {
     async function openEditor(page) {
         await page.goto('/posts/new');
