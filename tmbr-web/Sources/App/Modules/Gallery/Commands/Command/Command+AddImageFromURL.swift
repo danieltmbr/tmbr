@@ -5,7 +5,7 @@ import Logging
 import Fluent
 import WebAuth
 
-/// Downloads an image from an external URL, validates its content type, stores the file
+/// Downloads an image from an external URL, stores the file
 /// (plus thumbnail), and saves an `Image` record with `sourceURL` set for deduplication.
 /// If the database save fails, stored files are deleted to prevent orphaned data.
 struct AddImageFromURLCommand: Command {
@@ -56,9 +56,7 @@ struct AddImageFromURLCommand: Command {
             throw Abort(.badGateway, reason: "Image fetch failed. Response body is empty")
         }
 
-        let contentType = try resolveContentType(from: response)
-
-        let meta = try await storage.store(data: data, contentType: contentType)
+        let meta = try await storage.store(data)
 
         let image = Image(
             alt: payload.alt,
@@ -78,19 +76,6 @@ struct AddImageFromURLCommand: Command {
         }
 
         return image
-    }
-
-    private func resolveContentType(from response: ClientResponse) throws -> MediaContentType {
-        guard let httpMediaType = response.headers.contentType else {
-            throw Abort(.unsupportedMediaType, reason: "Missing content type in response")
-        }
-
-        let knownTypes: [MediaContentType] = [.png, .jpeg, .webp, .gif, .svg]
-        guard let mediaType = knownTypes.first(where: { $0.httpType == httpMediaType }) else {
-            throw Abort(.unsupportedMediaType, reason: "Unsupported image content type: \(httpMediaType.serialize())")
-        }
-
-        return mediaType
     }
 }
 

@@ -6,17 +6,16 @@ import Fluent
 import WebAuth
 
 extension Command where Self == PlainCommand<Void, [Image]> {
-    
-    // TODO: Maybe filter by logged in owner
+
     static func listImages(
         database: Database,
-        permission: AuthPermissionResolver<Void>
+        permission: AuthPermissionResolver<QueryBuilder<Image>>
     ) -> Self {
         PlainCommand {
-            try await permission.grant()
-            return try await Image.query(on: database)
+            let query = Image.query(on: database)
                 .sort(\.$uploadedAt, .descending)
-                .all()
+            try await permission.grant(query)
+            return try await query.all()
         }
     }
 }

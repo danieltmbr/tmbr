@@ -90,13 +90,26 @@ struct GalleryWebController: RouteCollection {
             .joined()
         
         if req.headers.first(name: .ifNoneMatch) == etag {
-            return Response(status: .notModified)
+            let notModified = Response(status: .notModified)
+            sandbox(notModified)
+            return notModified
         }
         
         res.headers.replaceOrAdd(name: .eTag, value: etag)
         res.headers.replaceOrAdd(name: .cacheControl, value: "public, max-age=31536000, immutable")
+        sandbox(res)
         
         return res
+    }
+
+    /// An SVG opened directly is a page on this site, and could run scripts as the person who opened it.
+    /// Images in `<img>` never run scripts, so pages aren't affected.
+    private func sandbox(_ response: Response) {
+        response.headers.replaceOrAdd(name: .xContentTypeOptions, value: "nosniff")
+        response.headers.replaceOrAdd(
+            name: .contentSecurityPolicy,
+            value: "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+        )
     }
 
     @Sendable

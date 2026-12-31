@@ -17,7 +17,6 @@ protocol ImageService: Sendable {
 
     func image(for key: String) async throws -> Data
 
-    func store(image: File) async throws -> ImageMetadata
-
-    func store(data: Data, contentType: MediaContentType) async throws -> ImageMetadata
+    /// The image's type is read from its content, whatever type the sender declared.
+    func store(_ data: Data) async throws -> ImageMetadata
 }

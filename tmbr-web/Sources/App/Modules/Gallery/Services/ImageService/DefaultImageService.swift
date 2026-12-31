@@ -55,14 +55,8 @@ actor DefaultImageService: ImageService {
         try await storage.file(named: name)
     }
     
-    func store(image file: File) async throws -> ImageMetadata {
-        let mediaType = try validateAndResolveMediaType(for: file)
-        let imageData = Data(buffer: file.data)
-        return try await store(data: imageData, contentType: mediaType)
-    }
-
-    func store(data imageData: Data, contentType mediaType: MediaContentType) async throws -> ImageMetadata {
-        guard allowedMediaTypes.contains(mediaType) else {
+    func store(_ imageData: Data) async throws -> ImageMetadata {
+        guard let mediaType = MediaContentType(data: imageData), allowedMediaTypes.contains(mediaType) else {
             throw Abort(.unsupportedMediaType, reason: "Unsupported image content type")
         }
 
@@ -92,17 +86,5 @@ actor DefaultImageService: ImageService {
             thumbnailKey: thumbnailFileName,
             size: resizer.dimensions(of: imageData)
         )
-    }
-    
-    // MARK: - Helpers
-    
-    private func validateAndResolveMediaType(for file: File) throws -> MediaContentType {
-        guard let contentType = file.contentType else {
-            throw Abort(.unsupportedMediaType, reason: "Missing content type")
-        }
-        guard let mediaType = allowedMediaTypes.first(where: { $0.httpType == contentType }) else {
-            throw Abort(.unsupportedMediaType, reason: "Unsupported image content type")
-        }
-        return mediaType
     }
 }
