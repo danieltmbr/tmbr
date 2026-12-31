@@ -6,7 +6,9 @@ import Fluent
 import TmbrCore
 
 struct ListPostsInput: Sendable {
-    let query: PostQueryPayload
+    let term: String?
+    /// `nil` means every type.
+    let types: Set<PostType>?
     let page: PageInput?
 }
 
@@ -18,8 +20,9 @@ extension Command where Self == PlainCommand<ListPostsInput, [Post]> {
             var query = Post.query(on: database)
                 .published()
                 .languages(languages)
+                .filter(\.$type ~~? input.types)
 
-            if let term = input.query.term?.nonBlank {
+            if let term = input.term?.nonBlank {
                 query = query.group(.or) { group in
                     group.filter(\.$title, contains: term)
                     group.filter(\.$content, contains: term)

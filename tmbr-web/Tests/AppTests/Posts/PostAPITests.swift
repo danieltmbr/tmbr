@@ -14,6 +14,7 @@ struct PostAPITests {
         var body = "Before\n\n> A quote\n\nAfter"
         var language = Language.en
         var state = PostState.draft
+        var type: PostType? = .essay
     }
 
     @Test("Creating, editing and reading a post return the same shape as the list")
@@ -75,7 +76,7 @@ struct PostAPITests {
             preview.primaryInfo = "A song"
             preview.externalLinks = []
             try await preview.create(on: app.db)
-            let post = Post(attachmentID: preview.id, authorID: userID, content: "Body", state: .published, title: "A post")
+            let post = Post(attachmentID: preview.id, authorID: userID, content: "Body", state: .published, title: "A post", type: .essay)
             try await post.save(on: app.db)
 
             try await app.testing().test(.GET, "/api/posts/\(try post.requireID())") { res async throws in

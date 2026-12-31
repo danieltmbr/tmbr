@@ -169,6 +169,7 @@ func makePost(
     state: PostState = .published,
     summary: String? = nil,
     title: String,
+    type: PostType = .essay,
     on app: Application
 ) async throws -> Post {
     let post = Post(
@@ -177,7 +178,8 @@ func makePost(
         language: language,
         state: state,
         summary: summary,
-        title: title
+        title: title,
+        type: type
     )
     if state == .published { post.publishedAt = .now }
     try await post.save(on: app.db)

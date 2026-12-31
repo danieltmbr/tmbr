@@ -10,7 +10,10 @@ const stored = (page, key) => page.evaluate(key => localStorage.getItem(key), ke
 
 const editors = [
     { name: 'post', path: '/posts/new', key: 'editor:post:new', title: '#editor-post-title', saved: /\/posts\/\d+$/,
-      fill: page => page.fill('#editor-post-body', 'The body') },
+      fill: async page => {
+          await page.fill('#editor-post-body', 'The body');
+          await page.selectOption('#editor-post-type', 'poem');
+      } },
     { name: 'untyped item', path: '/catalogue/new', key: 'editor:catalogue:new', title: '#editor-title', saved: /\/catalogue\/item\/[\w-]+$/,
       fill: page => page.fill('#editor-category', 'recipe') },
     { name: 'song', path: '/songs/new', key: 'editor:song:new', title: '#editor-title', saved: /\/songs\/\d+$/,
@@ -162,11 +165,46 @@ test.describe('editing an untyped item', () => {
     });
 });
 
+test('a new post is an essay unless changed, and is found by the filter of its type', async ({ page }) => {
+    await page.goto('/posts/new');
+    await page.fill('#editor-post-title', 'Typed post');
+    await page.fill('#editor-post-body', 'The body');
+    await page.check('#editor-post-published');
+    const icons = page.locator('.post-type-picker > svg');
+    await expect(page.locator('#editor-post-type')).toHaveValue('essay');
+    await expect(icons.first()).toBeHidden();
+    await expect(icons.last()).toBeVisible();
+
+    await page.selectOption('#editor-post-type', 'poem');
+    await expect(icons.first()).toBeVisible();
+    await expect(icons.last()).toBeHidden();
+    await page.click('#editor-post-save');
+    await expect(page).toHaveURL(/\/posts\/\d+$/);
+
+    const post = page.locator('.post-title', { hasText: 'Typed post' });
+    await page.goto('/posts');
+    await expect(post).toBeVisible();
+    await page.click('#filter-open');
+    await page.uncheck('#filter-panel-poem');
+    await page.click('main > section > header > h1');
+    await expect(page).toHaveURL(/types=essay/);
+    await expect(post).toHaveCount(0);
+
+    await page.click('#filter-open');
+    await expect(page.locator('#filter-panel-poem')).not.toBeChecked();
+    await page.check('#filter-panel-poem');
+    await page.uncheck('#filter-panel-essay');
+    await page.click('main > section > header > h1');
+    await expect(page).toHaveURL(/types=poem/);
+    await expect(post).toBeVisible();
+});
+
 test.describe('editing a post', () => {
     async function openEditor(page) {
         await page.goto('/posts/new');
         await page.fill('#editor-post-title', 'Original');
         await page.fill('#editor-post-body', 'First line\nSecond line');
+        await page.selectOption('#editor-post-type', 'essay');
         await page.click('#editor-post-save');
         await expect(page).toHaveURL(/\/posts\/\d+$/);
         const url = `${page.url()}/edit`;
@@ -179,6 +217,7 @@ test.describe('editing a post', () => {
         await page.fill('#editor-post-title', 'Changed');
         await page.fill('#editor-post-body', 'Rewritten');
         await page.selectOption('#editor-post-language', 'hu');
+        await page.selectOption('#editor-post-type', 'poem');
         await page.check('#editor-post-published');
         await page.goto('/');
         await page.goto(url);
@@ -186,6 +225,7 @@ test.describe('editing a post', () => {
         await expect(page.locator('#editor-post-title')).toHaveValue('Changed');
         await expect(page.locator('#editor-post-body')).toHaveValue('Rewritten');
         await expect(page.locator('#editor-post-language')).toHaveValue('hu');
+        await expect(page.locator('#editor-post-type')).toHaveValue('poem');
         await expect(page.locator('#editor-post-published')).toBeChecked();
 
         await page.click('#editor-post-save');

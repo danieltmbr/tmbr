@@ -12,16 +12,17 @@ struct PostsAPIController: RouteCollection {
         let postsRoute = routes.grouped("api", "posts")
         let protectedRoutes = postsRoute
 
-        // GET /api/posts — cursor-paginated list with optional ?term= text filter.
+        // GET /api/posts — cursor-paginated list with optional ?term= text and ?types= filter.
         // Supports ?since=&cursor=&limit= for pagination and ?term= for full-text search.
-        // Both can be combined; language filtering uses the request's Accept-Language preference.
+        // ?types=poem&types=essay keeps only posts of those types.
+        // All can be combined; language filtering uses the request's Accept-Language preference.
         postsRoute.get { req async throws -> PageResult<PostResponse> in
             let baseURL = req.baseURL
             let pageQuery = try req.query.decode(PageQuery.self)
-            let term = try? req.query.get(String.self, at: "term")
+            let query = try req.query.decode(PostQueryPayload.self)
             let page = PageInput(since: pageQuery.since, before: pageQuery.cursorDate, limit: pageQuery.limit)
             let posts = try await req.commands.posts.list(
-                ListPostsInput(query: PostQueryPayload(term: term), page: page)
+                ListPostsInput(term: query.term, types: query.selectedTypes, page: page)
             )
             return try PageResult(from: posts, limit: page.limit) { try PostResponse(post: $0, baseURL: baseURL) }
         }

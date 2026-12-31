@@ -22,6 +22,8 @@ public struct PostResponse: Codable, Sendable {
 
     public let title: String
 
+    public let type: PostType
+
     public init(
         id: PostID,
         attachment: PreviewResponse?,
@@ -32,7 +34,8 @@ public struct PostResponse: Codable, Sendable {
         publishedAt: Date?,
         quotes: [QuoteResponse],
         state: PostState,
-        title: String
+        title: String,
+        type: PostType
     ) {
         self.id = id
         self.attachment = attachment
@@ -44,5 +47,6 @@ public struct PostResponse: Codable, Sendable {
         self.quotes = quotes
         self.state = state
         self.title = title
+        self.type = type
     }
 }

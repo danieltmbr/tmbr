@@ -41,6 +41,9 @@ struct EditPostCommand: Command {
         if let summary = payload.summary {
             post.summary = summary.nonBlank
         }
+        if let type = payload.type {
+            post.type = type
+        }
         if post.state == .published && post.publishedAt == nil {
             post.publishedAt = .now
         }

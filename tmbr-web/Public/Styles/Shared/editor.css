@@ -434,7 +434,8 @@ form section > header {
 }
 
 .note-access,
-.language-picker {
+.language-picker,
+.post-type-picker {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -451,7 +452,7 @@ form section > header {
 }
 
 /* The select reaches under the icon, because clicking a label doesn't open its select. */
-.language-picker > svg {
+:is(.language-picker, .post-type-picker) > svg {
     position: absolute;
     width: 14px;
     height: 14px;
@@ -459,7 +460,8 @@ form section > header {
     pointer-events: none;
 }
 
-.language-picker > select {
+.language-picker > select,
+.post-type-picker > select {
     appearance: none;
     -webkit-appearance: none;
     border: none;
@@ -469,6 +471,12 @@ form section > header {
     cursor: pointer;
     padding: 0 0 0 18px;
     outline: none;
+}
+
+/* The icons are those of a poem and an essay, in this order: only the selected type's is shown. */
+.post-type-picker:has(option[value="essay"]:checked) > svg:first-of-type,
+.post-type-picker:has(option[value="poem"]:checked) > svg:last-of-type {
+    display: none;
 }
 
 .note-toggle {

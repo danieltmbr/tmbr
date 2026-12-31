@@ -129,7 +129,7 @@ struct DeleteAccountTests {
         func make(ownedBy userID: UserID, on database: Database) async throws {
             switch self {
             case .post:
-                try await Post(authorID: userID, content: "Body", state: .draft, title: "Mine").save(on: database)
+                try await Post(authorID: userID, content: "Body", state: .draft, title: "Mine", type: .essay).save(on: database)
             case .note:
                 let preview = try await Self.makePreview(ownedBy: userID, on: database)
                 try await Note(attachmentID: preview, authorID: userID, access: .private, body: "Mine").save(on: database)
@@ -176,7 +176,7 @@ struct DeleteAccountTests {
     }
 
     private func makePost(by author: User, on app: Application) async throws -> PostID {
-        let post = Post(authorID: try author.requireID(), content: "Body", state: .published, title: "A post")
+        let post = Post(authorID: try author.requireID(), content: "Body", state: .published, title: "A post", type: .essay)
         try await post.save(on: app.db)
         return try post.requireID()
     }

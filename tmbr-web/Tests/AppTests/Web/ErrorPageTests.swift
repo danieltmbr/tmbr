@@ -21,7 +21,7 @@ struct ErrorPageTests {
         try await withTestApp { app in
             let (author, _) = try await makeTestUser(role: .author, on: app)
             let (_, reader) = try await makeTestUser(on: app)
-            let draft = Post(authorID: try author.requireID(), content: "Secret", state: .draft, title: "Draft")
+            let draft = Post(authorID: try author.requireID(), content: "Secret", state: .draft, title: "Draft", type: .essay)
             try await draft.save(on: app.db)
             try await app.testing().test(.GET, "/posts/\(try draft.requireID())", headers: reader) { res async in
                 #expect(res.status == .forbidden)

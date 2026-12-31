@@ -79,6 +79,15 @@
                     Publish
                 </label>
 
+                <label class="post-type-picker">
+                    #extend("Icons/append-page")
+                    #extend("Icons/text-page")
+                    <select id="editor-post-type" name="type" aria-label="Type">
+                        <option value="poem" #if(type == "poem"):selected#endif>Poem</option>
+                        <option value="essay" #if(type == "essay"):selected#endif>Essay</option>
+                    </select>
+                </label>
+
                 <label class="language-picker">
                     #extend("Icons/globe")
                     <select id="editor-post-language" name="language">

@@ -50,6 +50,7 @@ Post (posts)
   ├── attachment: Preview?    (@OptionalParent, key: "attachment_id")
   ├── author: User            (@Parent, key: "author_id")
   ├── state: .published|.draft
+  ├── type: .poem|.essay
   └── content, title, createdAt
 
 Note (notes)

@@ -180,7 +180,7 @@ struct NameTests {
     // MARK: - Helpers
 
     private func makePost(by author: User, on app: Application) async throws -> PostID {
-        let post = Post(authorID: try author.requireID(), content: "Body", state: .published, title: "A post")
+        let post = Post(authorID: try author.requireID(), content: "Body", state: .published, title: "A post", type: .essay)
         try await post.save(on: app.db)
         return try post.requireID()
     }
