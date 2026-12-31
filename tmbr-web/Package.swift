@@ -25,8 +25,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.65.0"),
         // 🔑 JWT library for token verification.
         .package(url: "https://github.com/vapor/jwt.git", from: "5.2.0"),
-        // 🔔 Push notifications
-        .package(url: "https://github.com/mochidev/swift-webpush.git", from: "0.4.1"),
+        // 🔔 Push notifications. A fork of mochidev/swift-webpush 0.4.2 that compiles on Linux with swift-crypto 4.
+        .package(url: "https://github.com/danieltmbr/swift-webpush.git", exact: "0.4.2-tmbr.1"),
         // 🖼️ File storage for gallery
         .package(url: "https://github.com/soto-project/soto.git", from: "7.9.0"),
         // 🔏 CryptoKit substitution for Linux

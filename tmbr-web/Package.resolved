@@ -1,5 +1,5 @@
 {
-  "originHash" : "df9b2ded7533ab033a422d5f9948a848998ea0da58c301a1da18c0ac9c11088a",
+  "originHash" : "622cfea9270b1bfcd93a41e76f3f70dd290a86cd1f084c819d2572186147b46d",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -400,10 +400,10 @@
     {
       "identity" : "swift-webpush",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/mochidev/swift-webpush.git",
+      "location" : "https://github.com/danieltmbr/swift-webpush.git",
       "state" : {
-        "revision" : "70e9c03eb355c181ce0f9beada7eac3496d786b5",
-        "version" : "0.4.2"
+        "revision" : "745670ea16c97e71b63f1625f89ddb139de6f7d2",
+        "version" : "0.4.2-tmbr.1"
       }
     },
     {

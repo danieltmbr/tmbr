@@ -1,0 +1,47 @@
+# Compiles the server the way Heroku does. A Mac build can't show what is missing on Linux.
+name: Linux build
+
+on:
+  pull_request:
+    paths: &paths
+      - .github/workflows/linux-build.yml
+      - .swift-version
+      - tmbr-core/**
+      - tmbr-web/**
+      - web-auth/**
+      - web-core/**
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: echo "version=$(cat .swift-version)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: swift-version
+    runs-on: ubuntu-24.04
+    container: swift:${{ needs.swift-version.outputs.version }}-noble
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: tmbr-web/.build
+          key: linux-${{ needs.swift-version.outputs.version }}-${{ hashFiles('tmbr-web/Package.resolved') }}
+      - name: Build
+        working-directory: tmbr-web
+        run: swift build -c release --static-swift-stdlib --force-resolved-versions
