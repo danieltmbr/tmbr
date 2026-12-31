@@ -18,6 +18,9 @@ struct PlaylistViewModel: Encodable, Sendable {
 
     private let metadataEndpoint: String?
 
+    /// `nil` in the editor's preview, where the item doesn't exist yet.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -75,6 +78,7 @@ struct PlaylistViewModel: Encodable, Sendable {
         tracks: [TrackViewModel],
         baseURL: String,
         allowsNewNote: Bool,
+        comments: CommentSectionViewModel,
         csrf: String? = nil,
         platform: Platform<PlaylistMetadata> = .playlist
     ) throws {
@@ -106,6 +110,7 @@ struct PlaylistViewModel: Encodable, Sendable {
             tracks: tracks,
             csrf: csrf
         )
+        self.comments = comments
         meta = try HeadMetadata(item: playlist, title: playlist.title, subtitle: nil, route: "playlists")
     }
 }
@@ -137,12 +142,14 @@ extension Page {
             } else {
                 csrf = nil
             }
+            let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedPlaylist.$preview.id), request: request)
             return try PlaylistViewModel(
                 playlist: resolvedPlaylist,
                 notes: await playlistNotes,
                 tracks: tracks,
                 baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
+                comments: comments,
                 csrf: csrf
             )
         }

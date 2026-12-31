@@ -96,16 +96,12 @@ struct HeadMetadataTests {
             }
             let visible = try await makeBook(.public)
             let canonical = "<link rel=\"canonical\" href=\"https://tmbr.me/books/\(try visible.requireID())\">"
-            for path in ["/books/\(try visible.requireID())", "/catalogue/item/\(visible.$preview.id)"] {
-                let page = try await fetch(path, headers: headers, on: app)
-                #expect(page.contains(canonical))
-                #expect(page.contains("<meta name=\"description\" content=\"A Book – by Writer\">"))
-                #expect(!head(of: page).contains("Private note"))
-            }
+            let page = try await fetch("/books/\(try visible.requireID())", headers: headers, on: app)
+            #expect(page.contains(canonical))
+            #expect(page.contains("<meta name=\"description\" content=\"A Book – by Writer\">"))
+            #expect(!head(of: page).contains("Private note"))
             let hidden = try await makeBook(.private)
-            for path in ["/books/\(try hidden.requireID())", "/catalogue/item/\(hidden.$preview.id)"] {
-                expectNoMetadata(in: try await fetch(path, headers: headers, on: app))
-            }
+            expectNoMetadata(in: try await fetch("/books/\(try hidden.requireID())", headers: headers, on: app))
         }
     }
 

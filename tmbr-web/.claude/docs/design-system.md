@@ -123,6 +123,7 @@ Dates in lists move to the second line based on the width of the *list*, not the
 
 ### Comments
 - A comment is a note written by someone else: "Name · date" in Detail, then the text in Body. The site's author is marked: "Name, author · date".
+- They follow 90 px below posts and catalogue items. Album tracks have none until they are songs of their own.
 - Closed by default behind one quiet line: "1 comment". With none, the line says "Add a comment".
 - The section has no bold heading, so the signature remains the end of the post.
 

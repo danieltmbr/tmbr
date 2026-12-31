@@ -13,12 +13,7 @@ extension HeadMetadata {
     /// `nil` for private items.
     init?(preview: Preview) throws {
         guard preview.parentAccess == .public else { return nil }
-        // Songs, books etc. answer here too, but their own page is the official one.
-        let path = if let parentID = preview.parentID, let route = preview.catalogueCategory?.route {
-            "/\(route)/\(parentID)"
-        } else {
-            "/catalogue/item/\(try preview.requireID())"
-        }
+        let path = try preview.itemPath ?? "/catalogue/item/\(preview.requireID())"
         try self.init(title: preview.primaryInfo, subtitle: preview.secondaryInfo, path: path)
     }
 

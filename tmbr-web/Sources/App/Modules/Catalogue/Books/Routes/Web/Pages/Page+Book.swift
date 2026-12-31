@@ -16,6 +16,9 @@ struct BookViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// `nil` in the editor's preview, where the item doesn't exist yet.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -88,6 +91,7 @@ struct BookViewModel: Encodable, Sendable {
         notes: [Note],
         baseURL: String,
         allowsNewNote: Bool,
+        comments: CommentSectionViewModel,
         platform: Platform<BookMetadata> = .book
     ) throws {
         let bookID = try book.requireID()
@@ -108,6 +112,7 @@ struct BookViewModel: Encodable, Sendable {
             resources: book.resourceURLs.compactMap(platform.hyperlink),
             title: book.title
         )
+        self.comments = comments
         meta = try HeadMetadata(item: book, title: book.title, subtitle: "by \(book.author)", route: "books")
     }
 }
@@ -126,11 +131,13 @@ extension Page {
             async let notesTask = request.commands.notes.query(id: bookID, of: Book.previewType, languages: request.languagePreference)
             let resolvedBook = try await bookTask
             let allowsNewNote = (try? await request.permissions.books.edit.grant(resolvedBook)) != nil
+            let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedBook.$preview.id), request: request)
             return try BookViewModel(
                 book: resolvedBook,
                 notes: await notesTask,
                 baseURL: request.baseURL,
-                allowsNewNote: allowsNewNote
+                allowsNewNote: allowsNewNote,
+                comments: comments
             )
         }
     }

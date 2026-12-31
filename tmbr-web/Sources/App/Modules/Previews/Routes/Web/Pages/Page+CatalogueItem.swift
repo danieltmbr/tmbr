@@ -14,6 +14,9 @@ struct CatalogueItemViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// `nil` for tracks, which can't have comments, and in the editor's preview.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -53,7 +56,8 @@ struct CatalogueItemViewModel: Encodable, Sendable {
         preview: Preview,
         notes: [Note],
         allowsNewNote: Bool,
-        baseURL: String
+        baseURL: String,
+        comments: CommentSectionViewModel?
     ) throws {
         self.init(
             title: preview.primaryInfo,
@@ -67,6 +71,7 @@ struct CatalogueItemViewModel: Encodable, Sendable {
             },
             allowsNewNote: allowsNewNote
         )
+        self.comments = comments
         meta = try HeadMetadata(preview: preview)
     }
 }
@@ -114,7 +119,7 @@ extension Page {
     }
 
     static var catalogueItem: Self {
-        Page(template: .catalogueItem) { request in
+        Page { request in
             guard let previewID = request.parameters.get("previewID", as: UUID.self) else {
                 throw Abort(.badRequest)
             }
@@ -122,13 +127,22 @@ extension Page {
             async let notes = request.commands.notes.fetchByAttachment(previewID)
             let resolvedPreview = try await preview
             try await resolvedPreview.$catalogueCategory.load(on: request.commandDB)
+            // Comments, quotes and notifications only know the preview, so their links lead here first.
+            if let path = resolvedPreview.itemPath {
+                return request.redirect(to: request.url.query.map { "\(path)?\($0)" } ?? path)
+            }
             let allowsNewNote = (try? await request.permissions.previews.edit.grant(resolvedPreview)) != nil
-            return try CatalogueItemViewModel(
+            let comments = resolvedPreview.catalogueCategory?.kind.isShallow == true
+                ? nil
+                : try await CommentSectionViewModel(target: .catalogueItem(previewID), request: request)
+            let model = try CatalogueItemViewModel(
                 preview: resolvedPreview,
                 notes: try await notes,
                 allowsNewNote: allowsNewNote,
-                baseURL: request.baseURL
+                baseURL: request.baseURL,
+                comments: comments
             )
+            return try await Template.catalogueItem.render(model, with: request.view)
         }
     }
 }

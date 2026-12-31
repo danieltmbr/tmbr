@@ -14,6 +14,9 @@ struct PodcastViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// `nil` in the editor's preview, where the item doesn't exist yet.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -96,6 +99,7 @@ struct PodcastViewModel: Encodable, Sendable {
         notes: [Note],
         baseURL: String,
         allowsNewNote: Bool,
+        comments: CommentSectionViewModel,
         platform: Platform<PodcastMetadata> = .podcast
     ) throws {
         let podcastID = try podcast.requireID()
@@ -116,6 +120,7 @@ struct PodcastViewModel: Encodable, Sendable {
             seasonNumber: podcast.seasonNumber,
             title: podcast.title
         )
+        self.comments = comments
         meta = try HeadMetadata(item: podcast, title: podcast.episodeTitle, subtitle: podcast.title, route: "podcasts")
     }
 }
@@ -134,11 +139,13 @@ extension Page {
             async let notesTask = request.commands.notes.query(id: podcastID, of: Podcast.previewType, languages: request.languagePreference)
             let resolvedPodcast = try await podcastTask
             let allowsNewNote = (try? await request.permissions.podcasts.edit.grant(resolvedPodcast)) != nil
+            let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedPodcast.$preview.id), request: request)
             return try PodcastViewModel(
                 podcast: resolvedPodcast,
                 notes: await notesTask,
                 baseURL: request.baseURL,
-                allowsNewNote: allowsNewNote
+                allowsNewNote: allowsNewNote,
+                comments: comments
             )
         }
     }

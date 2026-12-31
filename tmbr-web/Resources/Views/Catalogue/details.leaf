@@ -53,6 +53,7 @@
             </section>
 
         </article>
+        #extend("Comments/section")
     #endexport
 
     #export("styles"):
@@ -62,6 +63,7 @@
     #export("scripts"):
     <script src="#asset("/Scripts/Shared/persistence.js")"></script>
     <script src="#asset("/Scripts/Notes/note-detail.js")"></script>
+    <script src="#asset("/Scripts/Comments/comments.js")"></script>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
@@ -70,6 +72,8 @@
             const persistence = new PersistenceController();
             new NoteDetailController({ section: notesSection }, { persistence }).init();
         }
+        const commentsSection = document.getElementById('comments');
+        if (commentsSection) new CommentsController({ section: commentsSection }).init();
     });
     </script>
     #import("detail-scripts")

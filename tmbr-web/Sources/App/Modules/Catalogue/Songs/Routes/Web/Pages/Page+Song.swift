@@ -16,6 +16,9 @@ struct SongViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// `nil` in the editor's preview, where the item doesn't exist yet.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -89,6 +92,7 @@ struct SongViewModel: Encodable, Sendable {
         notes: [Note],
         baseURL: String,
         allowsNewNote: Bool,
+        comments: CommentSectionViewModel,
         platform: Platform<SongMetadata> = .song
     ) throws {
         let songID = try song.requireID()
@@ -108,6 +112,7 @@ struct SongViewModel: Encodable, Sendable {
             resources: song.resourceURLs.compactMap(platform.hyperlink),
             title: song.title
         )
+        self.comments = comments
         meta = try HeadMetadata(item: song, title: song.title, subtitle: "by \(song.artist)", route: "songs")
     }
 }
@@ -126,11 +131,13 @@ extension Page {
             async let notes = request.commands.notes.query(id: songID, of: Song.previewType, languages: request.languagePreference)
             let resolvedSong = try await song
             let allowsNewNote = (try? await request.permissions.songs.edit.grant(resolvedSong)) != nil
+            let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedSong.$preview.id), request: request)
             return try SongViewModel(
                 song: resolvedSong,
                 notes: await notes,
                 baseURL: request.baseURL,
-                allowsNewNote: allowsNewNote
+                allowsNewNote: allowsNewNote,
+                comments: comments
             )
         }
     }

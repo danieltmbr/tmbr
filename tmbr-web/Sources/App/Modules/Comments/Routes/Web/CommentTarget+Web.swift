@@ -2,7 +2,7 @@ import TmbrCore
 
 extension CommentTarget {
 
-    /// Web page the comments are shown on.
+    /// Web page the comments are shown on. A song, book etc. redirects from here to its own page.
     var webPath: String {
         switch self {
         case .post(let postID):
