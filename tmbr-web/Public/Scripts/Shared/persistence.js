@@ -66,3 +66,43 @@ class PersistenceController {
         }
     }
 }
+
+// Keeps the unsaved changes to something that already exists. The draft remembers what the changes
+// started from, so it's only restored over the same version, and is dropped once that was edited.
+class EditDraftController {
+    constructor({ form, storageKey, getState, restore }, { persistence }) {
+        this.form = form;
+        this.storageKey = storageKey;
+        this.getState = getState;
+        this.restore = restore;
+        this.persistence = persistence;
+        this.original = null;
+        this.isRestoring = false;
+    }
+
+    load() {
+        const draft = this.persistence.load(this.storageKey);
+        this.original = this.getState();
+        if (!draft?.original || !draft.state) return;
+        // After a failed save the page shows what was submitted, not what is stored.
+        if (this.form.querySelector('.editor-error')) this.original = draft.original;
+        if (!this.isSame(draft.original, this.original)) {
+            this.persistence.clear(this.storageKey);
+            return;
+        }
+        this.isRestoring = true;
+        this.restore(draft.state);
+        this.isRestoring = false;
+    }
+
+    save() {
+        if (this.isRestoring) return;
+        const state = this.getState();
+        if (this.isSame(state, this.original)) this.persistence.clear(this.storageKey);
+        else this.persistence.save(this.storageKey, { original: this.original, state });
+    }
+
+    isSame(a, b) {
+        return JSON.stringify(a) === JSON.stringify(b);
+    }
+}

@@ -54,10 +54,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const draftKeyInput = document.getElementById('editor-draft-key');
     if (draftKeyInput) draftKeyInput.value = storageKey;
 
-    // An edit's draft remembers what it started from, so it's only restored over the same version.
-    let original = null;
-    let isRestoring = false;
-
     function getState() {
         return {
             url:        urlInput?.value || '',
@@ -71,26 +67,9 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    function isSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    const editDraft = new EditDraftController({ form, storageKey, getState, restore: restoreEdit }, { persistence });
 
-    function saveEdit() {
-        const state = getState();
-        if (isSame(state, original)) persistence.clear(storageKey);
-        else persistence.save(storageKey, { original, state });
-    }
-
-    function restoreEdit() {
-        const draft = persistence.load(storageKey);
-        original = getState();
-        if (!draft?.state) return;
-        // After a failed save the page shows what was submitted, not the stored item.
-        if (form.querySelector('.editor-error')) original = draft.original;
-        if (!isSame(draft.original, original)) {
-            persistence.clear(storageKey);
-            return;
-        }
-        const { state } = draft;
-        isRestoring = true;
+    function restoreEdit(state) {
         urlInput.value      = state.url;
         titleInput.value    = state.title;
         subtitleInput.value = state.subtitle;
@@ -98,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         notesController?.restoreNotes(state.notes);
         if (state.artworkID) artwork.setArtwork(state.artworkID, state.artworkThumbnailURL);
         else if (state.artworkURL !== (artwork.getExternalURL() || '')) artwork.setExternalURL(state.artworkURL);
-        isRestoring = false;
     }
 
     function setState(state) {
@@ -113,9 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function saveDraft() {
-        if (isRestoring) return;
         if (isNew) persistence.save(storageKey, getState());
-        else saveEdit();
+        else editDraft.save();
     }
 
     function loadDraft() {
@@ -127,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [urlInput, titleInput, subtitleInput, categoryInput].forEach(input => input?.addEventListener('input', saveDraft));
 
     if (!isNew) {
-        restoreEdit();
+        editDraft.load();
         return;
     }
 

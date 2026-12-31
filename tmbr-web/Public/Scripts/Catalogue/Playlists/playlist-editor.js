@@ -83,13 +83,17 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Fills in what is still empty on a new item, and replaces everything on an existing one.
     function setState(state) {
         if (!state || typeof state !== 'object') return;
         if (state.tracklistJson && tracklistJsonInput) tracklistJsonInput.value = state.tracklistJson;
-        if (typeof state.title === 'string' && !titleInput.value) titleInput.value = state.title;
-        if (typeof state.description === 'string' && !descriptionInput.value) descriptionInput.value = state.description;
-        if (Array.isArray(state.notes)) notes.setNotes(state.notes, true);
+        if (typeof state.title === 'string' && (itemID || !titleInput.value)) titleInput.value = state.title;
+        if (typeof state.description === 'string' && (itemID || !descriptionInput.value)) descriptionInput.value = state.description;
+        if (itemID) notes.restoreNotes(state.notes);
+        else if (Array.isArray(state.notes)) notes.setNotes(state.notes, true);
+        if (itemID) resourceInputs.clear();
         if (Array.isArray(state.resourceURLs)) resourceInputs.setValues(state.resourceURLs);
+        if (itemID) artwork.clear();
         if (artwork.isEmpty()) {
             if (state.artworkId) artwork.setArtwork(state.artworkId, state.artworkThumbnailUrl);
             else if (state.artworkExternalURL) artwork.setExternalURL(state.artworkExternalURL);
@@ -117,8 +121,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function saveDraft() { persistence.save(storageKey, getState()); }
+    const editDraft = new EditDraftController({ form, storageKey, getState, restore: setState }, { persistence });
+
+    function saveDraft() {
+        if (itemID) editDraft.save();
+        else persistence.save(storageKey, getState());
+    }
     function loadDraft() {
+        if (itemID) {
+            editDraft.load();
+            return;
+        }
         if (persistence.clearIfPending(storageKey)) return;
         const saved = persistence.load(storageKey);
         if (saved) setState(saved);
@@ -231,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         notes.reindex();
-        persistence.markPendingClear(storageKey);
+        if (!itemID) persistence.markPendingClear(storageKey);
         form.submit();
     });
 });
