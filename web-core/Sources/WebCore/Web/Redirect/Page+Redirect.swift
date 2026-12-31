@@ -23,8 +23,6 @@ extension Page {
             }
         }
         
-        static let sessionKey: String = "redirect.return"
-        
         fileprivate let destination: String
         
         fileprivate let kind: Vapor.Redirect

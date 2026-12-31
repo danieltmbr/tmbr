@@ -2,9 +2,9 @@ import Foundation
 import Vapor
 
 extension Request {
+    /// Where `/signin?redirectReturn=…` leads after signing in, when it is a path on this site.
     public var redirectReturnDestination: String? {
-        get { session.data[Page.Redirect.sessionKey] }
-        set { session.data[Page.Redirect.sessionKey] = newValue }
+        url.queryItems?.item(named: URLQueryItem.redirectReturnKey)?.value?.localPath
     }
 }
 
