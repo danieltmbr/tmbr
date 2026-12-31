@@ -72,6 +72,12 @@ actor NotificationService {
         content: PushNotification,
         priority: Priority = .low
     ) async {
+        guard subscription.hasKnownPushService else {
+            logger.warning("Skipped a push subscription with an unknown push service", metadata: [
+                "subscriptionID": "\(subscription.id?.uuidString ?? "none")"
+            ])
+            return
+        }
         do {
             try await manager.send(
                 json: content,

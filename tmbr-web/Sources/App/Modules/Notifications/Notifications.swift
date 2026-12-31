@@ -25,6 +25,7 @@ struct Notifications: Module {
     func configure(_ app: Vapor.Application) async throws {
         app.migrations.add(AddWebPushSubscriptionLanguages())
         app.migrations.add(AddWebPushSubscriptionContentTypes())
+        app.migrations.add(AddUniqueWebPushSubscriptionEndpoint())
         // Tests run without web push keys; everywhere else a missing VAPID_CONFIG is a startup error.
         if app.environment != .testing || Environment.webPush.vapidConfig != nil {
             await app.storage.setWithAsyncShutdown(
