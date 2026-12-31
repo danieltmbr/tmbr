@@ -4,6 +4,8 @@ Packages
 .DS_Store
 DerivedData/
 Package.resolved
+# The server is deployed from this repo: builds use the same dependency versions everywhere.
+!tmbr-web/Package.resolved
 .swiftpm
 Tests/LinuxMain.swift
 .vscode
