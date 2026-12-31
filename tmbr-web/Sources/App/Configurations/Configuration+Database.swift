@@ -10,6 +10,7 @@ extension Configuration where Self == CoreConfiguration {
                 DatabaseConfigurationFactory(environment: app.environment),
                 as: .psql
             )
+            app.migrations.add(EnableUnaccent())
         }
     }
 }

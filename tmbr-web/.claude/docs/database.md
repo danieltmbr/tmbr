@@ -153,3 +153,7 @@ The `.with()` is still needed if you want the relationship populated on the retu
 ### Raw SQL Filters
 
 Fluent joins filters with `AND` and doesn't add parentheses around `.sql(unsafeRaw:)`. Wrap raw SQL that contains `OR` in parentheses, or it cancels the query's other conditions (incident 013).
+
+### Text Search
+
+Use `query.filter(\.$field, contains: term)` (WebCore) for every text search. It ignores case and accents ("sziv" finds "szív") and sends the term as a value. It needs the `unaccent` Postgres extension, which the `EnableUnaccent` migration adds.
