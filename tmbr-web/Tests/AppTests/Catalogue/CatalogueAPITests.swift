@@ -41,6 +41,7 @@ struct CatalogueAPITests {
         let owner: UserResponse
         let preview: PreviewResponse
         let title: String
+        let tracks: [TrackItem]?
     }
 
     @Test("Creating and editing an item return it with its owner, cover and notes", arguments: ["albums", "books", "movies", "playlists", "podcasts", "songs"])
@@ -65,6 +66,26 @@ struct CatalogueAPITests {
             #expect(edited.owner.id == user.id)
             #expect((edited.cover ?? edited.artwork)?.id == cover)
             #expect(edited.notes.map(\.body) == ["A note"])
+        }
+    }
+
+    @Test("Editing an album or a playlist returns its tracks in order", arguments: ["album", "playlist"])
+    func editReturnsTracks(type: String) async throws {
+        try await withTestApp { app in
+            let (user, headers) = try await makeTestUser(role: .author, on: app)
+            let userID = try user.requireID()
+            let created = try await send(.POST, "/api/\(type)s", Payload(), headers: headers, on: app)
+            let category = try #require(try await CatalogueCategory.query(on: app.db).filter(\.$slug == "track").first())
+            for (position, title) in ["Second", "First"].enumerated() {
+                let track = Preview(id: UUID(), parentID: nil, parentAccess: .public, parentOwner: userID, categoryID: try category.requireID())
+                track.primaryInfo = title
+                track.externalLinks = []
+                try await track.create(on: app.db)
+                try await ContainerEntry(containerType: type, containerID: created.id, previewID: try track.requireID(), position: 2 - position).create(on: app.db)
+            }
+
+            let edited = try await send(.PUT, "/api/\(type)s/\(created.id)", Payload(title: "Edited"), headers: headers, on: app)
+            #expect(edited.tracks?.map(\.title) == ["First", "Second"])
         }
     }
 

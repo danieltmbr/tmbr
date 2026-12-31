@@ -95,7 +95,13 @@ struct PlaylistsAPIController: RouteCollection {
                 }
                 let playlist = try await commands.playlists.fetch(playlistID, for: .read)
                 let notes = try await commands.notes.query(id: playlistID, of: Playlist.previewType)
-                return try PlaylistResponse(playlist: playlist, notes: notes, baseURL: request.baseURL)
+                let trackPreviews = try await commands.previews.listContainerPreviews("playlist", playlistID)
+                return try PlaylistResponse(
+                    playlist: playlist,
+                    notes: notes,
+                    trackPreviews: trackPreviews,
+                    baseURL: request.baseURL
+                )
             }
         }
 
