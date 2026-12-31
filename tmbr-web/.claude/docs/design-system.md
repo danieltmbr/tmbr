@@ -69,7 +69,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 
 | Place | Reach | What lives there |
 |---|---|---|
-| Window corners | The whole site | Language filter on the left, compose on the right |
+| Window corners | The whole site | Language filter on the left; compose, then the profile icon on the right |
 | Masthead | Whose site this is and where you are | Logo, navigation |
 | Title line | Only this list or page | Search, then filter, then layout controls; the gallery button on the post editor |
 | Column | What you read | Everything else, on one left edge |
@@ -122,7 +122,7 @@ Dates in lists move to the second line based on the width of the *list*, not the
 - No signature at the end: it belongs to finished pieces of writing.
 
 ### Comments
-- A comment is a note written by someone else: "Name · date" in Detail, then the text in Body.
+- A comment is a note written by someone else: "Name · date" in Detail, then the text in Body. The site's author is marked: "Name, author · date".
 - Closed by default behind one quiet line: "1 comment". With none, the line says "Add a comment".
 - The section has no bold heading, so the signature remains the end of the post.
 
@@ -131,6 +131,7 @@ Dates in lists move to the second line based on the width of the *list*, not the
 - No border or background at rest. On hover and focus it gets `--input-background-hover`.
 - That background overhangs the column by 12 px (`--hang`) on both sides, so the text itself never moves. Its corners are 12 px round (`--radius`), like buttons, covers and the search field.
 - The backgrounds of two fields never touch.
+- When a field is the only one on a page, like on the profile, its background always shows.
 - Placeholders are grey but readable: at least 4.5:1 contrast.
 
 ### Edit pages
@@ -138,6 +139,11 @@ Dates in lists move to the second line based on the width of the *list*, not the
 - Sections are 60 px apart. Inside a section everything is 30 px apart: the heading, fields and controls.
 - A note's controls (Public, language) sit above its text on the left, where the finished note has its date.
 - Only one globe per page. The site-wide language filter is hidden here.
+
+### Profile and sign-in
+- The profile icon is an outline when signed out and filled when signed in.
+- A quiet label sits above each value. What can't be changed is plain text, not a disabled field.
+- Rare or permanent actions, like deleting the account, stay closed behind a quiet line with a chevron. They open in place, without a popup.
 
 ### Panels and icons
 - Panels are the only floating surfaces. They keep their translucent background, 14 px corners and shadow.
