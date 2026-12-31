@@ -52,6 +52,19 @@ struct PostAPITests {
         }
     }
 
+    @Test("An empty draft can be saved, an empty post can't be published")
+    func emptyBody() async throws {
+        try await withAuthenticatedApp(role: .author) { app, headers in
+            for (state, status) in [(PostState.draft, HTTPStatus.ok), (.published, .badRequest)] {
+                try await app.testing().test(.POST, "/api/posts", headers: headers, beforeRequest: { req in
+                    try req.content.encode(Payload(body: " ", state: state), as: .json)
+                }) { res async in
+                    #expect(res.status == status, "\(state)")
+                }
+            }
+        }
+    }
+
     @Test("A post's attachment is included")
     func includesAttachment() async throws {
         try await withTestApp { app in

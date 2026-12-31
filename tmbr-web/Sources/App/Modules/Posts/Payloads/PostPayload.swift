@@ -45,7 +45,7 @@ extension PostPayload {
         guard !title.trimmed.isEmpty else {
             throw Abort(.badRequest, reason: "Title is required")
         }
-        guard state == .published || !body.trimmed.isEmpty else {
+        guard state != .published || !body.trimmed.isEmpty else {
             throw Abort(.badRequest, reason: "Sorry, can't publish an empty post.")
         }
     }
