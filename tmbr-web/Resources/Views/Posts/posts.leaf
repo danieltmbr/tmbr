@@ -17,7 +17,7 @@
         </header>
         <section>
             <header>
-                <h1>Blog posts</h1>
+                <h1>Poems &amp; essays</h1>
                 <nav aria-label="List controls">
                     #extend("Shared/search")
                     #if(panels):#extend("Panels/filter")#endif

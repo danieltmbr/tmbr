@@ -2,6 +2,9 @@
 
     #export("main"):
         <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
             #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
         </header>
         <article>
@@ -49,7 +52,6 @@
                 #endfor
             </section>
 
-            <a href="/">#extend("Shared/signature")</a>
         </article>
     #endexport
 

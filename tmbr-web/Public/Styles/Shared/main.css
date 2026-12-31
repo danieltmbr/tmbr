@@ -311,6 +311,11 @@ main > article > .published-date {
     text-box: trim-both cap alphabetic;
 }
 
+/* A post ends like a letter: the date and signature belong to the text. */
+main > article > :is(.writing + .published-date, .published-date + a) {
+    margin-block-start: calc(var(--gap-between) - var(--gap-groups));
+}
+
 h1 {
     margin: 0;
     font-size: var(--text-title);
@@ -432,9 +437,16 @@ main article img {
     max-width: 100%;
 }
 
+/* Smaller than the logo at the top: this one is a signature. */
 main article > a > svg.signature {
     display: block;
-    transform: translateX(-16px);
+    width: 72px;
+    height: auto;
+    transform: translateX(-12px);
+}
+
+main article > a > svg.signature > path {
+    shape-rendering: geometricPrecision;
 }
 
 /* Catalogue items */
@@ -688,7 +700,6 @@ main section > ul > a > li span.primary-info {
     text-decoration-thickness: 1px;
 }
 
-/* Above 480px, pages without a signature keep its height (39px), so the navigation stays put between pages. */
 main > header {
     width: 100%;
     min-height: 39px;
@@ -837,6 +848,8 @@ nav.site-navigation a:hover {
  */
 
 main > section > header {
+    /* One line at any text size: the longest title has to fit beside its controls on a phone. */
+    --text-title: min(calc(1.5rem + var(--text)), 5.4rem, 9.2vw);
     position: relative;
     display: flex;
     justify-content: space-between;
@@ -845,6 +858,7 @@ main > section > header {
 }
 
 main > section > header > h1 {
+    white-space: nowrap;
     transform-origin: left bottom;
     transition: transform 0.28s cubic-bezier(0.3, 0, 0.1, 1);
 }
@@ -1184,7 +1198,10 @@ form#signout > p {
 
 @media screen and (max-width: 600px) {
     main article > a > svg.signature {
-        transform: translateX(-12px);
+        transform: translateX(-9px);
+    }
+    main > header svg.signature {
+        margin-inline-start: -12px;
     }
 }
 
