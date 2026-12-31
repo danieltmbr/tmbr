@@ -48,7 +48,7 @@ struct AuthWebController: RouteCollection {
         req.session.authenticate(user)
         
         defer { req.redirectReturnDestination = nil }
-        return req.redirect(to: req.redirectReturnDestination ?? "/")
+        return req.redirect(to: req.redirectReturnDestination?.localPath ?? "/")
     }
     
     @Sendable

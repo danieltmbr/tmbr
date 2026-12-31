@@ -40,6 +40,20 @@ extension [URLQueryItem] {
 }
 
 extension String {
+    /// The string when it is a path on this site, otherwise `nil`.
+    ///
+    /// Check every redirect target that comes from a request with this, so a link to this site
+    /// can't send people to another one. Browsers read `//host` and `/\host` as another site, and
+    /// drop tabs and line breaks before they look, so control characters are rejected too.
+    public var localPath: String? {
+        guard hasPrefix("/"),
+              !hasPrefix("//"),
+              !contains("\\"),
+              !unicodeScalars.contains(where: { $0.properties.generalCategory == .control })
+        else { return nil }
+        return self
+    }
+
     /// Appends a `clearDraft` query item pointing at the client's localStorage
     /// draft key, so the next page load can clear it once success is confirmed
     /// (see `Scripts/Shared/draft-clear.js`). No-op if `key` is nil or empty.

@@ -79,14 +79,14 @@ struct CommentsWebController: RouteCollection {
         _ = try await req.commands.comments.moderate(
             ModerateCommentInput(id: try commentID(req), status: status)
         )
-        return req.redirect(to: localPath(payload.returnPath) ?? "/comments/pending")
+        return req.redirect(to: payload.returnPath?.localPath ?? "/comments/pending")
     }
 
     @Sendable
     private func setDisplayName(_ req: Request) async throws -> Response {
         let payload = try req.content.decode(DisplayNameFormPayload.self)
         try verify(payload._csrf, on: req)
-        let destination = localPath(payload.returnPath) ?? "/"
+        let destination = payload.returnPath?.localPath ?? "/"
         do {
             _ = try await req.commands.auth.displayName(payload.displayName)
         } catch {
@@ -108,14 +108,6 @@ struct CommentsWebController: RouteCollection {
             throw Abort(.badRequest, reason: "Invalid comment ID")
         }
         return id
-    }
-
-    /// Only same-site paths, so the form can't be used as an open redirect.
-    private func localPath(_ path: String?) -> String? {
-        guard let path, path.hasPrefix("/"), !path.hasPrefix("//"), !path.contains("\\") else {
-            return nil
-        }
-        return path
     }
 
     private func message(for error: Error) -> String {

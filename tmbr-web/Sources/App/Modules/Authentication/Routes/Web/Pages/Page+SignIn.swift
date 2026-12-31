@@ -58,14 +58,16 @@ extension Page {
     
     static var signIn: Self {
         Page { request in
-            guard !request.auth.has(User.self) else {
-                return request.redirect(to: "/")
-            }
-            let model = try await SignInViewModel.withNonce(signedBy: request.jwt.signState)
-            request.redirectReturnDestination = request.url
+            let returnPath = request.url
                 .queryItems?
                 .item(named: URLQueryItem.redirectReturnKey)?
-                .value
+                .value?
+                .localPath
+            guard !request.auth.has(User.self) else {
+                return request.redirect(to: returnPath ?? "/")
+            }
+            let model = try await SignInViewModel.withNonce(signedBy: request.jwt.signState)
+            request.redirectReturnDestination = returnPath
             return try await Template.signIn.render(model, with: request.view)
         }
     }

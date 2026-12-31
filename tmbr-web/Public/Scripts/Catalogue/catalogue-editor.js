@@ -475,7 +475,7 @@ function handleAutofillError(err, url, statusEl) {
             statusEl.append(
                 'Session expired. ',
                 Object.assign(document.createElement('a'), {
-                    href: '/signin?redirectReturn=' + encodeURIComponent(window.location.href),
+                    href: '/signin?redirectReturn=' + encodeURIComponent(window.location.pathname + window.location.search),
                     textContent: 'Log in'
                 }),
                 ' to fetch metadata.'
