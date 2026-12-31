@@ -5,7 +5,7 @@ import Logging
 import Fluent
 import WebAuth
 
-/// Downloads an image from an external URL, validates its content type, stores the file
+/// Downloads an image from an external URL, stores the file
 /// (plus thumbnail), and saves an `Image` record with `sourceURL` set for deduplication.
 /// If the database save fails, stored files are deleted to prevent orphaned data.
 struct AddImageFromURLCommand: Command {
@@ -48,17 +48,14 @@ struct AddImageFromURLCommand: Command {
         let response = try await client.get(URI(string: url.absoluteString))
 
         guard response.status == .ok else {
-            throw Abort(.badGateway, reason: "Image fetch failed. Upstream returned \(response.status.code)")
+            throw Abort(.badGateway, reason: "The address couldn't be loaded.")
         }
 
-        guard let body = response.body,
-              let data = body.getData(at: 0, length: body.readableBytes) else {
+        guard let body = response.body else {
             throw Abort(.badGateway, reason: "Image fetch failed. Response body is empty")
         }
 
-        let contentType = try resolveContentType(from: response)
-
-        let meta = try await storage.store(data: data, contentType: contentType)
+        let meta = try await storage.store(Data(buffer: body))
 
         let image = Image(
             alt: payload.alt,
@@ -79,19 +76,6 @@ struct AddImageFromURLCommand: Command {
 
         return image
     }
-
-    private func resolveContentType(from response: ClientResponse) throws -> MediaContentType {
-        guard let httpMediaType = response.headers.contentType else {
-            throw Abort(.unsupportedMediaType, reason: "Missing content type in response")
-        }
-
-        let knownTypes: [MediaContentType] = [.png, .jpeg, .webp, .gif, .svg]
-        guard let mediaType = knownTypes.first(where: { $0.httpType == httpMediaType }) else {
-            throw Abort(.unsupportedMediaType, reason: "Unsupported image content type: \(httpMediaType.serialize())")
-        }
-
-        return mediaType
-    }
 }
 
 extension CommandFactory<ImageURLPayload, Image> {
@@ -99,7 +83,7 @@ extension CommandFactory<ImageURLPayload, Image> {
     static var addImageFromURL: Self {
         CommandFactory { request in
             AddImageFromURLCommand(
-                client: request.client,
+                client: request.publicWebClient,
                 database: request.commandDB,
                 logger: request.application.logger,
                 permission: request.permissions.gallery.create,

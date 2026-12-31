@@ -18,11 +18,6 @@ extension Command where Self == PlainCommand<String?, SongSearchResult> {
         noteSearch: CommandResolver<NoteQueryPayload, [Note]>
     ) -> Self {
         PlainCommand { term in
-            let safeTerm = term.flatMap { t -> String? in
-                let trimmed = t.trimmed
-                return trimmed.isEmpty ? nil : trimmed.replacingOccurrences(of: "'", with: "''")
-            }
-
             let query = Preview.query(on: database)
                 .with(\.$image)
                 .join(CatalogueCategory.self, on: \CatalogueCategory.$id == \Preview.$catalogueCategory.$id)
@@ -30,12 +25,12 @@ extension Command where Self == PlainCommand<String?, SongSearchResult> {
                 .join(Song.self, on: \Song.$preview.$id == \Preview.$id)
                 .sort(\.$createdAt, .descending)
 
-            if let safeTerm {
+            if let searchTerm = term?.nonBlank {
                 query.group(.or) { group in
-                    group.filter(.sql(unsafeRaw: "songs.title ILIKE '%\(safeTerm)%'"))
-                    group.filter(.sql(unsafeRaw: "songs.artist ILIKE '%\(safeTerm)%'"))
-                    group.filter(.sql(unsafeRaw: "songs.album ILIKE '%\(safeTerm)%'"))
-                    group.filter(.sql(unsafeRaw: "songs.genre ILIKE '%\(safeTerm)%'"))
+                    group.filter(Song.self, \.$title, contains: searchTerm)
+                    group.filter(Song.self, \.$artist, contains: searchTerm)
+                    group.filter(Song.self, \.$album, contains: searchTerm)
+                    group.filter(Song.self, \.$genre, contains: searchTerm)
                 }
             }
 

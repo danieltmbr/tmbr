@@ -35,10 +35,7 @@ extension Command where Self == PlainCommand<ListQuotesInput, [Quote]> {
                 .sort(\Quote.$createdAt, .descending)
 
             if let term = input.term?.trimmed, !term.isEmpty {
-                let safe = term.replacingOccurrences(of: "'", with: "''")
-                query.group(.or) { group in
-                    group.filter(.sql(unsafeRaw: "quotes.body ILIKE '%\(safe)%'"))
-                }
+                query.filter(\.$body, contains: term)
             }
 
             if let categoryIDs = input.categoryIDs {

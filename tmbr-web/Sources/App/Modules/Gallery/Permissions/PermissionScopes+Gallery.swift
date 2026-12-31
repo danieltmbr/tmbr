@@ -1,3 +1,4 @@
+import Fluent
 import WebAuth
 
 extension PermissionScopes {
@@ -15,7 +16,7 @@ extension PermissionScopes {
 
         let edit: AuthPermission<Image>
 
-        let list: AuthPermission<Void>
+        let list: AuthPermission<QueryBuilder<Image>>
 
         let lookup: AuthPermission<Void>
 
@@ -24,7 +25,7 @@ extension PermissionScopes {
             create: AuthPermission<Void> = .createImage,
             delete: AuthPermission<Image> = .deleteImage,
             edit: AuthPermission<Image> = .editImage,
-            list: AuthPermission<Void> = .listImages,
+            list: AuthPermission<QueryBuilder<Image>> = .listImages,
             lookup: AuthPermission<Void> = .lookupImage
         ){
             self.access = access

@@ -19,14 +19,10 @@ extension Command where Self == PlainCommand<ListPostsInput, [Post]> {
                 .published()
                 .languages(languages)
 
-            let safeTerm = input.query.term.flatMap { t -> String? in
-                let trimmed = t.trimmingCharacters(in: .whitespaces)
-                return trimmed.isEmpty ? nil : trimmed.replacingOccurrences(of: "'", with: "''")
-            }
-            if let safeTerm {
+            if let term = input.query.term?.nonBlank {
                 query = query.group(.or) { group in
-                    group.filter(.sql(unsafeRaw: "posts.title ILIKE '%\(safeTerm)%'"))
-                    group.filter(.sql(unsafeRaw: "posts.content ILIKE '%\(safeTerm)%'"))
+                    group.filter(\.$title, contains: term)
+                    group.filter(\.$content, contains: term)
                 }
             }
 

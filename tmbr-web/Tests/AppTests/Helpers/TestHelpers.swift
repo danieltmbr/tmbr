@@ -139,6 +139,8 @@ func sessionHeaders(for user: User, on app: Application) async throws -> HTTPHea
     var headers = HTTPHeaders()
     if !cookieHeader.isEmpty {
         headers.add(name: "Cookie", value: cookieHeader)
+        // Browsers add this to every request; writes are rejected without it.
+        headers.add(name: "Sec-Fetch-Site", value: "same-origin")
     }
     return headers
 }

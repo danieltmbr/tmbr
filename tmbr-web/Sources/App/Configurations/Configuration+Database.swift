@@ -54,6 +54,10 @@ private extension DatabaseConfigurationFactory {
                 throw ConfigurationError.missingEnvironmentVariable("DATABASE_URL")
             }
             
+            // Accepted risk: the connection is encrypted, but nothing proves that the server is Heroku's.
+            // Heroku Postgres uses self-signed certificates unless its Enhanced Certificates feature is on:
+            // https://devcenter.heroku.com/articles/heroku-postgres-enhanced-certificates
+            // Turn it on and test the new DATABASE_URL first: with a wrong setting here the app doesn't start.
             var tlsConfig: TLSConfiguration = .makeClientConfiguration()
             tlsConfig.certificateVerification = .none
             

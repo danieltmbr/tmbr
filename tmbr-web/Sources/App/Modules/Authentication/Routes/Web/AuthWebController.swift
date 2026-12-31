@@ -1,6 +1,5 @@
 import Vapor
 import WebAuth
-import Crypto
 import JWT
 import Foundation
 import WebCore
@@ -23,21 +22,21 @@ struct AuthWebController: RouteCollection {
     @Sendable
     private func signIn(_ req: Request) async throws -> Response {
         let callbackData = try req.content.decode(AppleWebCallbackData.self)
-        let appleIdentity = try await req.jwt.apple.verify(callbackData.id_token)
-        
-        guard let returnedState = callbackData.state else {
-            throw Abort(.unauthorized, reason: "Missing state")
+
+        // Without the cookie, someone could finish their own sign-in in another person's browser.
+        // 403, not 401: a 401 leads back to the sign-in page without saying what went wrong.
+        let rejection = Abort(.forbidden, reason: "This sign-in has expired. Please open the sign-in page and try again.")
+        guard let returnedState = callbackData.state,
+              let state = try? await req.jwt.verify(returnedState, as: StatePayload.self),
+              state.n == req.cookies.signInNonce else {
+            req.logger.warning("Sign-in callback doesn't match this browser")
+            throw rejection
         }
-        // Verify the JWT state using the application's configured signers.
-        let statePayload: StatePayload = try await req.jwt.verify(returnedState, as: StatePayload.self)
-        
-        // If Apple provided a nonce in the id_token, verify it matches the state payload's nonce.
-        if let tokenNonce = appleIdentity.nonce {
-            let provided = statePayload.n
-            let hashedProvided = sha256Hex(provided)
-            guard tokenNonce == hashedProvided || tokenNonce == provided else {
-                throw Abort(.unauthorized, reason: "Invalid nonce")
-            }
+
+        let appleIdentity = try await req.jwt.apple.verify(callbackData.id_token)
+        guard state.matches(nonce: appleIdentity.nonce) else {
+            req.logger.warning("Sign-in callback has a missing or wrong nonce")
+            throw rejection
         }
         
         let user = try await User.findOrCreate(
@@ -51,8 +50,9 @@ struct AuthWebController: RouteCollection {
         req.auth.login(user)
         req.session.authenticate(user)
         
-        defer { req.redirectReturnDestination = nil }
-        return req.redirect(to: req.redirectReturnDestination?.localPath ?? "/")
+        let response = req.redirect(to: state.r?.localPath ?? "/")
+        response.cookies[HTTPCookies.signInName] = .signedIn
+        return response
     }
     
     @Sendable
@@ -109,12 +109,6 @@ struct AuthWebController: RouteCollection {
             return "Something went wrong. Please try again."
         }
         return abort.reason
-    }
-
-    private func sha256Hex(_ string: String) -> String {
-        let data = Data(string.utf8)
-        let digest = SHA256.hash(data: data)
-        return digest.map { String(format: "%02x", $0) }.joined()
     }
 }
 

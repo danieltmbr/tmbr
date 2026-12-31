@@ -13,7 +13,7 @@ struct SignInViewModel: Encodable {
     
     private let state: String?
     
-    private let nonce: String?
+    let nonce: String?
     
     private let popup: Bool = false
     
@@ -31,13 +31,15 @@ struct SignInViewModel: Encodable {
     
     static func withNonce(
         date: Date = .now,
+        returnPath: String?,
         signedBy sign: @escaping (StatePayload) async throws -> String
     ) async rethrows -> SignInViewModel {
-        let nonce = [UInt8].random(count: 16).base64
+        let nonce = [UInt8].random(count: 16).hex
         let payload = StatePayload(
             n: nonce,
+            r: returnPath,
             iat: .init(value: date),
-            exp: .init(value: date.addingTimeInterval(5 * 60))
+            exp: .init(value: date.addingTimeInterval(StatePayload.lifetime))
         )
         let state = try await sign(payload)
         return SignInViewModel(
@@ -58,17 +60,17 @@ extension Page {
     
     static var signIn: Self {
         Page { request in
-            let returnPath = request.url
-                .queryItems?
-                .item(named: URLQueryItem.redirectReturnKey)?
-                .value?
-                .localPath
             guard !request.auth.has(User.self) else {
-                return request.redirect(to: returnPath ?? "/")
+                return request.redirect(to: request.redirectReturnDestination ?? "/")
             }
-            let model = try await SignInViewModel.withNonce(signedBy: request.jwt.signState)
-            request.redirectReturnDestination = returnPath
-            return try await Template.signIn.render(model, with: request.view)
+            let model = try await SignInViewModel.withNonce(
+                returnPath: request.redirectReturnDestination,
+                signedBy: request.jwt.signState
+            )
+            let view = try await Template.signIn.render(model, with: request.view)
+            let response = try await view.encodeResponse(for: request)
+            response.cookies[HTTPCookies.signInName] = model.nonce.map(HTTPCookies.Value.signIn)
+            return response
         }
     }
 }

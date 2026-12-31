@@ -29,7 +29,7 @@ struct Gallery: Module {
                 bucket: Environment.gallery.bucket,
                 region: Region(rawValue: Environment.gallery.region)
             )
-            app.storage[ServiceKey.self] = DefaultImageService(storage: storage)
+            app.imageService = DefaultImageService(storage: storage)
         }
         try await app.permissions.add(scope: permissions)
         try await app.commands.add(collection: commands)
@@ -54,6 +54,7 @@ extension Module where Self == Gallery {
 
 extension Application {
     var imageService: ImageService? {
-        storage[Gallery.ServiceKey.self]
+        get { storage[Gallery.ServiceKey.self] }
+        set { storage[Gallery.ServiceKey.self] = newValue }
     }
 }

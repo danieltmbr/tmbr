@@ -26,10 +26,7 @@ extension Command where Self == PlainCommand<NoteQueryPayload, [Note]> {
                 .with(\.$author)
                 .with(\.$quotes)
                 .filter(\.$language ~~? input.languages.map { $0.compactMap(Language.init(rawValue:)) })
-                .group(.or) { group in
-                    let sql = "body ILIKE '%\(term.replacingOccurrences(of: "'", with: "''"))%'"
-                    group.filter(.sql(unsafeRaw: sql))
-                }
+                .filter(\.$body, contains: term)
                 .sort(\Note.$createdAt, .descending)
             if let categoryIDs = input.categoryIDs {
                 query.filter(Preview.self, \.$catalogueCategory.$id ~~ categoryIDs)

@@ -10,9 +10,8 @@ extension Command where Self == PlainCommand<String, Podcast?> {
         permission: BasePermissionResolver<QueryBuilder<Podcast>>
     ) -> Self {
         PlainCommand { url in
-            let escaped = url.replacingOccurrences(of: "'", with: "''")
             let query = Podcast.query(on: database)
-                .filter(.sql(unsafeRaw: "'\(escaped)' = ANY(podcasts.resource_urls)"))
+                .filter(.sql(embed: "\(bind: url) = ANY(podcasts.resource_urls)"))
             try await permission.grant(query)
             return try await query.first()
         }

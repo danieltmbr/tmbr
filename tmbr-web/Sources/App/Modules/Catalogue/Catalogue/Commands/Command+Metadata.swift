@@ -48,15 +48,12 @@ struct FetchMetadataCommand: Command {
         let response = try await client.get(URI(string: url.absoluteString), headers: headers)
 
         guard (200..<300).contains(response.status.code) else {
-            throw Abort(.badGateway, reason: "Metadata fetch failed. Upstream returned \(response.status.code)")
+            throw Abort(.badGateway, reason: "The address couldn't be loaded.")
         }
         guard let body = response.body else {
             throw Abort(.badGateway, reason: "Metadata fetch failed. Response HTML is invalid or missing")
         }
-        guard let data = body.getData(at: 0, length: body.readableBytes) else {
-            throw Abort(.badGateway, reason: "Metadata fetch failed. Response HTML is invalid or missing")
-        }
-        guard let html = String(data: data, encoding: .utf8) else {
+        guard let html = String(data: Data(buffer: body), encoding: .utf8) else {
             throw Abort(.badGateway, reason: "Metadata fetch failed. Response HTML is invalid or missing")
         }
 
@@ -81,7 +78,7 @@ extension CommandFactory<URL, Metadata> {
     static var fetchMetadata: Self {
         CommandFactory { request in
             FetchMetadataCommand(
-                client: request.client,
+                client: request.publicWebClient,
                 permission: request.permissions.catalogue.metadata
             )
             .logged(logger: request.logger)

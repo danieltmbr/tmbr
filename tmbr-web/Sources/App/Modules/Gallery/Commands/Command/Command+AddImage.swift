@@ -33,7 +33,7 @@ struct AddImageCommand: Command {
 
     func execute(_ payload: ImageUploadPayload) async throws -> Image {
         let user = try await permission.grant()
-        let meta = try await storage.store(image: payload.image)
+        let meta = try await storage.store(Data(buffer: payload.image.data))
         let image = Image(
             alt: payload.alt,
             key: meta.key,
