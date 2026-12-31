@@ -48,15 +48,14 @@ struct AddImageFromURLCommand: Command {
         let response = try await client.get(URI(string: url.absoluteString))
 
         guard response.status == .ok else {
-            throw Abort(.badGateway, reason: "Image fetch failed. Upstream returned \(response.status.code)")
+            throw Abort(.badGateway, reason: "The address couldn't be loaded.")
         }
 
-        guard let body = response.body,
-              let data = body.getData(at: 0, length: body.readableBytes) else {
+        guard let body = response.body else {
             throw Abort(.badGateway, reason: "Image fetch failed. Response body is empty")
         }
 
-        let meta = try await storage.store(data)
+        let meta = try await storage.store(Data(buffer: body))
 
         let image = Image(
             alt: payload.alt,
@@ -84,7 +83,7 @@ extension CommandFactory<ImageURLPayload, Image> {
     static var addImageFromURL: Self {
         CommandFactory { request in
             AddImageFromURLCommand(
-                client: request.client,
+                client: request.publicWebClient,
                 database: request.commandDB,
                 logger: request.application.logger,
                 permission: request.permissions.gallery.create,

@@ -126,6 +126,12 @@ This pattern must be replicated in every catalogue editor that supports external
 2. Create `CommandFactory` statics for each command
 3. Add computed property on `Commands` in `Commands+ModuleName.swift`
 
+## Requests In and Out
+
+- **Writes come from this site.** `SameOriginMiddleware` rejects a signed-in `POST`, `PUT`, `PATCH` or `DELETE` that another site made. It covers every route, so new ones need nothing. Forms still carry their `_csrf` token.
+- **Addresses people enter are loaded with `request.publicWebClient`**, never `request.client`. It only reaches the public internet.
+- **Search terms and addresses are values.** Use `query.filter(\.$title, contains: term)` or `\(bind:)`, never `.sql(unsafeRaw:)` with input.
+
 ## Permission Pattern
 
 Permissions follow the same composable pattern as commands.

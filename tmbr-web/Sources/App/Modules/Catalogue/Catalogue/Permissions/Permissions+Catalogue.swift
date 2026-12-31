@@ -10,7 +10,7 @@ extension PermissionScopes {
         let metadata: AuthPermission<Void>
         
         init(
-            metadata: AuthPermission<Void> = AuthPermission<Void>()
+            metadata: AuthPermission<Void> = .create("Only authors can look up addresses.")
         ) {
             self.metadata = metadata
         }

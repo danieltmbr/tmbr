@@ -1,4 +1,5 @@
 import Fluent
+import Foundation
 
 public extension QueryBuilder {
 
