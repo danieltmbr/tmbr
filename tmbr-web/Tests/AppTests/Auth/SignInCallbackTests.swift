@@ -22,7 +22,8 @@ struct SignInCallbackTests {
     /// The sign-in page needs its settings, which tests run without.
     private func withSignInApp(_ test: (Application) async throws -> ()) async throws {
         for name in ["APP_ID", "NATIVE_APP_ID", "REDIRECT_URL", "TEAM_ID", "KEY_ID", "KEY", "STATE_SECRET"] {
-            setenv("SIWA_\(name)", "test", 0)
+            // The state secret has to be at least 32 bytes long.
+            setenv("SIWA_\(name)", String(repeating: "test", count: 8), 0)
         }
         try await withTestApp(test)
     }
@@ -76,6 +77,17 @@ struct SignInCallbackTests {
             #expect(try await status(state: "forged", cookie: cookie.string, app: app) == .forbidden)
             // Past the browser check: Apple's token is next.
             #expect(try await status(state: state, cookie: cookie.string, app: app) != .forbidden)
+        }
+    }
+
+    /// It is answered like any other invalid token.
+    @Test("A token with an oversized number in its header is rejected")
+    func oversizedHeaderNumberIsRejected() async throws {
+        // {"alg":"HS256","x":1e300}.{"sub":"123"}
+        let state = "eyJhbGciOiJIUzI1NiIsIngiOjFlMzAwfQ.eyJzdWIiOiIxMjMifQ.invalid"
+        try await withSignInApp { app in
+            let cookie = try await openSignIn(app: app).cookie
+            #expect(try await status(state: state, cookie: cookie.string, app: app) == .forbidden)
         }
     }
 

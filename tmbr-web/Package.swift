@@ -24,13 +24,13 @@ let package = Package(
         // 🚦 Non-blocking, event-driven networking for Swift. Used for custom executors
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.65.0"),
         // 🔑 JWT library for token verification.
-        .package(url: "https://github.com/vapor/jwt.git", from: "5.0.0"),
+        .package(url: "https://github.com/vapor/jwt.git", from: "5.2.0"),
         // 🔔 Push notifications
         .package(url: "https://github.com/mochidev/swift-webpush.git", from: "0.4.1"),
         // 🖼️ File storage for gallery
         .package(url: "https://github.com/soto-project/soto.git", from: "7.9.0"),
         // 🔏 CryptoKit substitution for Linux
-        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.7.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "4.1.0"),
         // 📏 Resize images
         .package(url: "https://github.com/danieltmbr/ImageResize.git", from: "1.0.1"),
     ],
