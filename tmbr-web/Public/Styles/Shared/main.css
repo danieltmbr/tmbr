@@ -286,8 +286,6 @@ main section a span.post-title {
 }
 
 #compose {
-    position: absolute;
-    right: 0;
     anchor-name: --compose-anchor;
 }
 
@@ -1083,16 +1081,6 @@ section.quote-page > header #search-form {
  ------------------------------------------------
  */
 
-form#signout {
-    align-items: flex-start;
-    gap: var(--gap-between);
-}
-
-form#signout > p {
-    margin: 0;
-    text-box: trim-both cap alphabetic;
-}
-
 /*
  ------------------------------------------------
  Classes
@@ -1240,7 +1228,7 @@ main > article:has(~ #comments) {
 }
 
 /* The padding makes the line easy to tap; the margin keeps it from taking up space. */
-#comments > summary {
+:is(#comments, #account details) > summary {
     --reach: calc((var(--control) - 1cap) / 2);
     display: flex;
     align-items: center;
@@ -1254,25 +1242,25 @@ main > article:has(~ #comments) {
     cursor: pointer;
 }
 
-#comments > summary:hover {
+:is(#comments, #account details) > summary:hover {
     color: LinkText;
 }
 
-#comments > summary::-webkit-details-marker {
+:is(#comments, #account details) > summary::-webkit-details-marker {
     display: none;
 }
 
-#comments > summary > span {
+:is(#comments, #account details) > summary > span {
     text-box: trim-both cap alphabetic;
 }
 
-#comments > summary > svg {
+:is(#comments, #account details) > summary > svg {
     width: 12px;
     transform: rotate(-90deg);
     transition: transform 0.15s;
 }
 
-#comments[open] > summary > svg {
+:is(#comments, #account details)[open] > summary > svg {
     transform: none;
 }
 
@@ -1517,4 +1505,71 @@ article.comment > form > a {
     width: 1px;
     height: 1px;
     overflow: hidden;
+}
+/*
+ ------------------------------------------------
+ Account
+ ------------------------------------------------
+ */
+
+#account,
+#signin {
+    gap: var(--gap-groups);
+}
+
+#account > dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-within);
+    margin: 0;
+}
+
+#profile-name,
+#account > div,
+#account details > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-between);
+}
+
+#account :is(h1, p, dt, dd, label, summary > span),
+#signin > :is(h1, p) {
+    margin: 0;
+    text-box: trim-both cap alphabetic;
+}
+
+#account dt,
+#profile-name > label {
+    font-size: var(--text-detail);
+    color: var(--quiet);
+}
+
+/* The button sits outside the field's background, which reaches past the text by `--hang`. */
+#profile-name > div {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hang) * 2);
+}
+
+/* The only field on the page, so its background always shows. */
+#profile-name input.text-input {
+    flex: 1;
+    min-inline-size: 0;
+    background: var(--input-background-hover);
+}
+
+#account button {
+    padding: 0.7rem 1.2rem;
+    border-radius: var(--radius);
+    line-height: 1.2;
+}
+
+/* Taller than the text beside it: the page doesn't move when it appears. */
+#profile-name button {
+    flex: none;
+    margin-block: -1rem;
+}
+
+#account details > div {
+    margin-block-start: var(--gap-between);
 }

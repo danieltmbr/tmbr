@@ -88,6 +88,16 @@ public final class User: Model, Authenticatable, @unchecked Sendable {
 
 extension User {
 
+    /// The name that came with the account. Apple lets people edit it before they share it, so it proves nothing.
+    /// `nil` when Apple gave none.
+    public var fullName: String? {
+        let fullName = [firstName, lastName]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return fullName.isEmpty ? nil : fullName
+    }
+
     /// The name to show publicly: the chosen display name, or the first/last name Apple shared.
     /// `nil` when neither is available — the user must pick a display name before commenting.
     public var publicName: String? {
@@ -95,11 +105,7 @@ extension User {
            !displayName.isEmpty {
             return displayName
         }
-        let fullName = [firstName, lastName]
-            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
-        return fullName.isEmpty ? nil : fullName
+        return fullName
     }
 }
 

@@ -154,3 +154,13 @@ private func registerTestOnlyRoutes(_ app: Application) {
         return Response(status: .ok)
     }
 }
+
+/// The token every form on the profile page carries. Opening the page puts it into the session.
+func profileToken(as headers: HTTPHeaders, app: Application) async throws -> String {
+    var body = ""
+    try await app.testing().test(.GET, "/profile", headers: headers) { res async in
+        body = res.body.string
+    }
+    let start = try #require(body.range(of: "name=\"_csrf\" value=\"")).upperBound
+    return String(body[start...].prefix { $0 != "\"" })
+}

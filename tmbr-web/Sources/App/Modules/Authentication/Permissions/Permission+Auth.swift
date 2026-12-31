@@ -4,7 +4,8 @@ import WebAuth
 import Vapor
 
 extension AuthPermission<Void> {
-    static var signOut: AuthPermission<Void> {
+    /// Any signed-in user has a profile, and only sees their own.
+    static var profile: AuthPermission<Void> {
         AuthPermission<Void>()
     }
 

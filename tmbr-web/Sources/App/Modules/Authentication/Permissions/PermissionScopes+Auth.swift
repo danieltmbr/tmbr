@@ -9,14 +9,14 @@ extension PermissionScopes {
 
         let displayName: AuthPermission<Void>
 
-        let signOut: AuthPermission<Void>
+        let profile: AuthPermission<Void>
 
         init(
             displayName: AuthPermission<Void> = .setDisplayName,
-            signOut: AuthPermission<Void> = .signOut
+            profile: AuthPermission<Void> = .profile
         ) {
             self.displayName = displayName
-            self.signOut = signOut
+            self.profile = profile
         }
     }
 }
