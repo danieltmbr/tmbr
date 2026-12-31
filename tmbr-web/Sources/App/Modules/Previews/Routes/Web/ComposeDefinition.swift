@@ -30,7 +30,7 @@ struct ComposeDefinition: Sendable {
             (.song,    .create("You don't have permission to add a song."))
         ]),
         Section(entries: [
-            (.clipboard, AuthPermission())
+            (.clipboard, .create("You don't have permission to add an item."))
         ])
     ])
 
