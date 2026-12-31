@@ -10,6 +10,15 @@
             </div>
             <div id="toolbar-trailing">
                 #import("toolbar")
+                #if(signInLink()):
+                <a class="icon" href="#signInLink()" aria-label="Sign in">
+                    #extend("Icons/person-crop-circle")
+                </a>
+                #else:
+                <a class="icon" href="/profile" aria-label="Your profile">
+                    #extend("Icons/person-crop-circle-fill")
+                </a>
+                #endif
             </div>
         </div>
         <aside id="language-panel" class="panel popup"
