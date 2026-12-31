@@ -18,11 +18,6 @@ extension Command where Self == PlainCommand<String?, AlbumSearchResult> {
         noteSearch: CommandResolver<NoteQueryPayload, [Note]>
     ) -> Self {
         PlainCommand { term in
-            let safeTerm = term.flatMap { t -> String? in
-                let trimmed = t.trimmed
-                return trimmed.isEmpty ? nil : trimmed.replacingOccurrences(of: "'", with: "''")
-            }
-
             let query = Preview.query(on: database)
                 .with(\.$image)
                 .join(CatalogueCategory.self, on: \CatalogueCategory.$id == \Preview.$catalogueCategory.$id)
@@ -30,11 +25,11 @@ extension Command where Self == PlainCommand<String?, AlbumSearchResult> {
                 .join(Album.self, on: \Album.$preview.$id == \Preview.$id)
                 .sort(\.$createdAt, .descending)
 
-            if let safeTerm {
+            if let searchTerm = term?.nonBlank {
                 query.group(.or) { group in
-                    group.filter(.sql(unsafeRaw: "albums.title ILIKE '%\(safeTerm)%'"))
-                    group.filter(.sql(unsafeRaw: "albums.artist ILIKE '%\(safeTerm)%'"))
-                    group.filter(.sql(unsafeRaw: "albums.genre ILIKE '%\(safeTerm)%'"))
+                    group.filter(Album.self, \.$title, contains: searchTerm)
+                    group.filter(Album.self, \.$artist, contains: searchTerm)
+                    group.filter(Album.self, \.$genre, contains: searchTerm)
                 }
             }
 

@@ -60,8 +60,8 @@ extension Command where Self == PlainCommand<PreviewQueryInput, [Preview]> {
             }
             if let term = input.term, !term.isEmpty {
                 query.group(.or) { group in
-                    group.filter(\.$primaryInfo, .custom("ILIKE"), "%\(term)%")
-                    group.filter(\.$secondaryInfo, .custom("ILIKE"), "%\(term)%")
+                    group.filter(\.$primaryInfo, contains: term)
+                    group.filter(\.$secondaryInfo, contains: term)
                 }
             }
             // Delta (`since`) matches items created OR whose notes changed since last sync — note
