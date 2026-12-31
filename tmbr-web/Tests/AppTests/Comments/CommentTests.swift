@@ -437,7 +437,7 @@ struct CommentTests {
     // MARK: - Helpers
 
     private func makePost(by author: User, state: PostState = .published, on app: Application) async throws -> PostID {
-        let post = Post(authorID: try author.requireID(), content: "Body", state: state, title: "A post")
+        let post = Post(authorID: try author.requireID(), content: "Body", state: state, title: "A post", type: .essay)
         try await post.save(on: app.db)
         return try post.requireID()
     }

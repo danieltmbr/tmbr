@@ -35,7 +35,8 @@ struct PostUpsertTests {
             publishedAt: nil,
             quotes: [],
             state: .published,
-            title: title
+            title: title,
+            type: .essay
         )
     }
 

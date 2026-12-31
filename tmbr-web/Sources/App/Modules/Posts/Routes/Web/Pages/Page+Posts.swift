@@ -61,6 +61,17 @@ struct PostsViewModel: Encodable, Sendable {
     }
 }
 
+extension FilterItemViewModel {
+    init(postType: PostType) {
+        switch postType {
+        case .poem:
+            self.init(icon: "append.page", label: "Poems", value: postType.rawValue)
+        case .essay:
+            self.init(icon: "text.page", label: "Essays", value: postType.rawValue)
+        }
+    }
+}
+
 extension Template where Model == PostsViewModel {
     static let posts = Template(name: "Posts/posts")
 }
@@ -69,9 +80,18 @@ extension Page {
     static var posts: Self {
         Page(template: .posts) { req in
             let query = try req.query.decode(PostQueryPayload.self)
-            let posts = try await req.commands.posts.list(ListPostsInput(query: query, page: nil))
+            let posts = try await req.commands.posts.list(ListPostsInput(term: query.term, types: query.selectedTypes, page: nil))
             let compose = ComposePopupViewModel(req.permissions.compose(.standard))
-            return PostsViewModel(meta: try .home(), panels: [], posts: posts, term: query.term, compose: compose)
+            let typeItems = PostType.allCases.map { type in
+                FilterItemViewModel(postType: type).check(query.selectedTypes?.contains(type) ?? true)
+            }
+            return PostsViewModel(
+                meta: try .home(),
+                panels: [.types(typeItems)],
+                posts: posts,
+                term: query.term,
+                compose: compose
+            )
         }
     }
 

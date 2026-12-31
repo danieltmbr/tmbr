@@ -15,6 +15,9 @@ struct PostPayload: Decodable, Sendable {
     /// Missing leaves the stored summary unchanged, an empty value clears it.
     let summary: String?
 
+    /// Required for a new post. Missing leaves the stored type of an existing one unchanged.
+    let type: PostType?
+
     let _csrf: String?
 
     /// Where the browser keeps the editor's draft, so it can be cleared once the post is saved.
@@ -26,6 +29,7 @@ struct PostPayload: Decodable, Sendable {
         language: Language = .en,
         state: Post.State = .draft,
         summary: String? = nil,
+        type: PostType? = nil,
         _csrf: String? = nil,
         draftKey: String? = nil
     ) {
@@ -34,6 +38,7 @@ struct PostPayload: Decodable, Sendable {
         self.language = language
         self.state = state
         self.summary = summary
+        self.type = type
         self._csrf = _csrf
         self.draftKey = draftKey
     }

@@ -13,7 +13,7 @@ struct PublicUserDataTests {
     func postsHideAccountIdentifiers() async throws {
         try await withTestApp { app in
             let (user, _) = try await makeTestUser(role: .author, on: app)
-            let post = Post(authorID: try user.requireID(), content: "Body", state: .published, title: "Public")
+            let post = Post(authorID: try user.requireID(), content: "Body", state: .published, title: "Public", type: .essay)
             try await post.save(on: app.db)
 
             try await app.testing().test(.GET, "/api/posts") { res async in
@@ -29,7 +29,7 @@ struct PublicUserDataTests {
     func singlePostHidesAccountIdentifiers() async throws {
         try await withTestApp { app in
             let (user, _) = try await makeTestUser(role: .author, on: app)
-            let post = Post(authorID: try user.requireID(), content: "Body", state: .published, title: "Public")
+            let post = Post(authorID: try user.requireID(), content: "Body", state: .published, title: "Public", type: .essay)
             try await post.save(on: app.db)
 
             try await app.testing().test(.GET, "/api/posts/\(try post.requireID())") { res async in

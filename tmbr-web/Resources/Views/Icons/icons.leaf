@@ -17,6 +17,7 @@
 #if(item.icon == "square.and.pencil"):#extend("Icons/square-and-pencil")#endif
 #if(item.icon == "music.note.list"):#extend("Icons/music-note-list")#endif
 #if(item.icon == "microphone"):#extend("Icons/microphone")#endif
+#if(item.icon == "append.page"):#extend("Icons/append-page")#endif
 #if(item.icon == "text.page"):#extend("Icons/text-page")#endif
 #if(item.icon == "arrow.3.trianglepath"):#extend("Icons/arrow-3-trianglepath")#endif
 #if(item.icon == "figure.run"):#extend("Icons/figure-run")#endif

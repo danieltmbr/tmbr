@@ -42,6 +42,9 @@ final class Post: Model, @unchecked Sendable {
     @Field(key: "title")
     var title: String
 
+    @Field(key: "type")
+    var type: PostType
+
     @Timestamp(key: "updated_at", on: .update)
     private(set) var updatedAt: Date?
 
@@ -59,7 +62,8 @@ final class Post: Model, @unchecked Sendable {
         language: Language = .en,
         state: State = .draft,
         summary: String? = nil,
-        title: String
+        title: String,
+        type: PostType
     ) {
         self.$attachment.id = attachmentID
         self.$author.id = authorID
@@ -70,6 +74,7 @@ final class Post: Model, @unchecked Sendable {
         self.state = state
         self.summary = summary
         self.title = title
+        self.type = type
     }
 }
 

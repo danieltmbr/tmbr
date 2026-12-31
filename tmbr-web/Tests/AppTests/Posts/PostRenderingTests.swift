@@ -30,7 +30,8 @@ struct PostRenderingTests {
                 next line
                 """,
                 state: .published,
-                title: "Rendering"
+                title: "Rendering",
+                type: .poem
             )
             try await post.save(on: app.db)
             let id = try post.requireID()

@@ -16,7 +16,8 @@ extension PostResponse {
             publishedAt: post.publishedAt,
             quotes: try post.quotes.map { try QuoteResponse(quote: $0, post: post, baseURL: baseURL) },
             state: post.state,
-            title: post.title
+            title: post.title,
+            type: post.type
         )
     }
 }

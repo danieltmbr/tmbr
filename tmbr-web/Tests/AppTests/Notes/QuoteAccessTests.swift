@@ -64,7 +64,7 @@ struct QuoteAccessTests {
     private func makeQuotes(_ bodies: [String], state: PostState, on app: Application) async throws -> [Quote] {
         let (author, _) = try await makeTestUser(role: .author, on: app)
         for body in bodies {
-            let post = Post(authorID: try author.requireID(), content: "> \(body)", state: state, title: "A post")
+            let post = Post(authorID: try author.requireID(), content: "> \(body)", state: state, title: "A post", type: .essay)
             try await post.save(on: app.db)
         }
         let quotes = try await Quote.query(on: app.db).all()

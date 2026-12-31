@@ -34,13 +34,17 @@ struct CreatePostCommand: Command {
     func execute(_ payload: PostPayload) async throws -> Post {
         let user = try await permission.grant()
         try payload.validate()
+        guard let type = payload.type else {
+            throw Abort(.badRequest, reason: "Choose a type: poem or essay.")
+        }
         let post = Post(
             authorID: user.userID,
             content: payload.body ?? "",
             language: payload.language,
             state: payload.state,
             summary: payload.summary?.nonBlank,
-            title: payload.title
+            title: payload.title,
+            type: type
         )
         if post.state == .published {
             post.publishedAt = .now

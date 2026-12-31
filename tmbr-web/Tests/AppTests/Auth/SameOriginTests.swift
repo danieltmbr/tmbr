@@ -15,6 +15,7 @@ struct SameOriginTests {
         var body = "Text"
         var language = Language.en
         var state = PostState.published
+        var type = PostType.essay
     }
 
     private func post(

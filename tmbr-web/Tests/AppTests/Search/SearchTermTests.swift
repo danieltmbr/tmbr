@@ -82,7 +82,7 @@ struct SearchTermTests {
             let texts = ["PlainTitle axb 100 cd its"] + Self.terms.enumerated().map { "Title\($0.offset)X \($0.element)" }
             for text in texts {
                 try await create(Item(title: text), in: "books", headers: headers, app: app)
-                let post = Post(authorID: try author.requireID(), content: "> \(text)", state: .published, title: "A post")
+                let post = Post(authorID: try author.requireID(), content: "> \(text)", state: .published, title: "A post", type: .essay)
                 try await post.save(on: app.db)
             }
             for (index, term) in Self.terms.enumerated() {
@@ -126,7 +126,7 @@ struct SearchTermTests {
             let texts = ["PlainTitle szov", "TitleX Szív tűrő", "SplitX " + "szív tűrő".decomposedStringWithCanonicalMapping]
             for text in texts {
                 try await create(Item(title: text), in: "books", headers: headers, app: app)
-                let post = Post(authorID: try author.requireID(), content: "> \(text)", state: .published, title: "A post")
+                let post = Post(authorID: try author.requireID(), content: "> \(text)", state: .published, title: "A post", type: .essay)
                 try await post.save(on: app.db)
             }
             for term in Self.accentedTerms {

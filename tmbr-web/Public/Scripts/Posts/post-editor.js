@@ -1,5 +1,5 @@
 class EditorController {
-    constructor({ form, idInput, draftKeyInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, languageSelect, previewButton }, { persistence }) {
+    constructor({ form, idInput, draftKeyInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, languageSelect, typeSelect, previewButton }, { persistence }) {
         this.form = form;
         this.idInput = idInput;
         this.titleInput = titleInput;
@@ -7,6 +7,7 @@ class EditorController {
         this.summaryInput = summaryInput;
         this.publishedCheckbox = publishedCheckbox;
         this.languageSelect = languageSelect;
+        this.typeSelect = typeSelect;
         this.previewButton = previewButton;
         this.postID = this.idInput ? this.idInput.value : '';
         this.storageKey = this.postID ? `editor:post:${this.postID}` : 'editor:post:new';
@@ -34,6 +35,7 @@ class EditorController {
         this.summaryInput.addEventListener('input', this._onSaveDraft);
         this.publishedCheckbox.addEventListener('change', this._onPublishedChange);
         this.languageSelect.addEventListener('change', this._onSaveDraft);
+        this.typeSelect.addEventListener('change', this._onSaveDraft);
         // Initial autosize pass
         this.autosize();
     }
@@ -47,6 +49,7 @@ class EditorController {
         this.summaryInput.removeEventListener('input', this._onSaveDraft);
         this.publishedCheckbox.removeEventListener('change', this._onPublishedChange);
         this.languageSelect.removeEventListener('change', this._onSaveDraft);
+        this.typeSelect.removeEventListener('change', this._onSaveDraft);
     }
 
     getStorageKey() {
@@ -120,6 +123,7 @@ class EditorController {
             summary: this.summaryInput.value || '',
             published: !!this.publishedCheckbox.checked,
             language: this.languageSelect.value,
+            type: this.typeSelect.value,
         };
     }
 
@@ -140,6 +144,9 @@ class EditorController {
         }
         if (typeof state.language === 'string') {
             this.languageSelect.value = state.language;
+        }
+        if (state.type) {
+            this.typeSelect.value = state.type;
         }
     }
 
@@ -408,6 +415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const summaryInput = document.getElementById('editor-post-summary');
     const publishedCheckbox = document.getElementById('editor-post-published');
     const languageSelect = document.getElementById('editor-post-language');
+    const typeSelect = document.getElementById('editor-post-type');
     const previewButton = document.getElementById('editor-post-preview');
     
     const gallery = document.getElementById('gallery');
@@ -428,6 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
         summaryInput,
         publishedCheckbox,
         languageSelect,
+        typeSelect,
         previewButton,
     }, { persistence });
     editor.init();
