@@ -14,9 +14,9 @@ Four distances. A gap says how closely two things belong together.
 
 | Token | At normal text size | Use between |
 |---|---|---|
-| `--gap-within` | 18 px | Parts of one thing: title and byline, a note and its date, a list title and its second line, two form fields |
-| `--gap-between` | 30 px | Neighbours of the same kind: list rows, paragraphs, a section heading and its first item |
-| `--gap-groups` | 60 px | A title and what it introduces, one note or comment and the next, the text, its date and the signature |
+| `--gap-within` | 18 px | Parts of one thing: title and byline, a note and its date, a list title and its second line, a label and its value |
+| `--gap-between` | 30 px | Neighbours of the same kind: list rows, paragraphs, a section heading and its first item, form fields, a post, its date and its signature |
+| `--gap-groups` | 60 px | A title and what it introduces, one note or comment and the next, the sections of a form |
 | `--gap-parts` | 90 px | The parts of a page: masthead, header, notes, comments, footer |
 
 Rules:
@@ -70,7 +70,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 | Place | Reach | What lives there |
 |---|---|---|
 | Window corners | The whole site | Language filter on the left, compose on the right |
-| Masthead | Whose site this is and where you are | Signature, navigation |
+| Masthead | Whose site this is and where you are | Logo, navigation |
 | Title line | Only this list or page | Search, then filter, then layout controls; the gallery button on the post editor |
 | Column | What you read | Everything else, on one left edge |
 | End of page | Staying in touch | Notifications, social links, email |
@@ -79,7 +79,7 @@ Four sizes for content, eight roles. Weight and italics do the rest.
 
 - 600 px wide at most, with one left edge. The footer icons start on that edge too.
 - A single quote on the Quotes page is the only centred content. Its source stays at the bottom of the screen, away from the quote.
-- Two things may hang outside the left edge: the signature's opening stroke and the post numbers.
+- Two things may hang outside the left edge: the opening stroke of the logo and signature, and the post numbers.
 
 | Window width | Side margin | Post numbers | Dates in lists |
 |---|---|---|---|
@@ -93,13 +93,13 @@ Dates in lists move to the second line based on the width of the *list*, not the
 ## 4. Components
 
 ### Masthead
-- The signature on the left and navigation on the right, on one line. The navigation never changes position between pages.
-- Lists open with the signature. Posts and catalogue items leave its place empty, because there the signature closes the page. It never appears twice.
-- At 480 px and below, the navigation moves under the signature, left-aligned, and wraps if it needs to.
-- Edit pages open with the signature and the navigation, like lists. The item they belong to is bold and underlined, because it leads back to the list.
+- The logo on the left and navigation on the right, on one line. The navigation never changes position between pages.
+- Every page opens with the logo. Only posts repeat it at the end, smaller, as a signature.
+- At 480 px and below, the navigation moves under the logo, left-aligned, and wraps if it needs to.
+- On edit pages, the item they belong to is bold and underlined, because it leads back to the list.
 
 ### Title line and search
-- The page title on the left, icon buttons on the right.
+- The page title on the left, icon buttons on the right. The title stays on one line at any text size.
 - Search is closed by default. **It is open while the field has focus or contains text, and closed otherwise.** There is no close button.
 - When it opens, the title scales down and moves up, and the grey bar fades in behind the icons. The icons and the list below must not move.
 - Opening and closing animate `transform` and `opacity` only, with one shared duration of 0.28 s. Never animate `font-size`, `height` or `margin`.
@@ -113,11 +113,13 @@ Dates in lists move to the second line based on the width of the *list*, not the
 - The whole row, including the space around it, is clickable.
 
 ### Post
-- Title, text, date and signature, each 60 px apart. Comments follow 90 px below.
+- The title, then the text 60 px below. The post ends like a letter: text, date and signature, each 30 px apart. Comments follow 90 px below.
+- The signature is 72 px wide, the logo at the top 92 px.
 
 ### Catalogue item
 - Header: title, byline, details and links, 18 px apart, with a 120 px cover on the right (88 px on phones, still beside the title).
 - Notes start 90 px below. Each note is its date, then the text 18 px below. Notes are 60 px apart.
+- No signature at the end: it belongs to finished pieces of writing.
 
 ### Comments
 - A comment is a note written by someone else: "Name · date" in Detail, then the text in Body.
@@ -127,13 +129,14 @@ Dates in lists move to the second line based on the width of the *list*, not the
 ### Text fields
 - A field looks like the text it will become: same font, size and position as on the finished page.
 - No border or background at rest. On hover and focus it gets `--input-background-hover`.
-- That background overhangs the column by 8 px (`--hang`) on both sides, so the text itself never moves.
+- That background overhangs the column by 12 px (`--hang`) on both sides, so the text itself never moves. Its corners are 12 px round (`--radius`), like buttons, covers and the search field.
+- The backgrounds of two fields never touch.
 - Placeholders are grey but readable: at least 4.5:1 contrast.
 
 ### Edit pages
 - They mimic the page being created. The exception is Resources, which comes right after the title because a link fills in the other fields.
-- Sections are 90 px apart, the title and first section 60, a heading and its first field 30, fields 18.
-- A note's controls (Public, language) sit on a line above its text, never on top of it.
+- Sections are 60 px apart. Inside a section everything is 30 px apart: the heading, fields and controls.
+- A note's controls (Public, language) sit above its text on the left, where the finished note has its date.
 - Only one globe per page. The site-wide language filter is hidden here.
 
 ### Panels and icons

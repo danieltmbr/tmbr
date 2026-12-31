@@ -10,6 +10,9 @@
 
     #export("main"):
         <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
             #extend("Shared/site-navigation")
         </header>
         <article>
@@ -96,7 +99,6 @@
             <p>Tap again on the crossed bell to disable notifications.</p>
             </div>
             </section>
-            <a href="/">#extend("Shared/signature")</a>
         </article>
     #endexport
     

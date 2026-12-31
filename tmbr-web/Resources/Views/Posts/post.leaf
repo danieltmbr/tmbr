@@ -2,6 +2,9 @@
     
     #export("main"):
         <header>
+            <a href="/" aria-label="Home page">
+                #extend("Shared/signature")
+            </a>
             #extend("Shared/site-navigation"):#export("blog-current"):aria-current="true"#endexport#endextend
         </header>
         <article>

@@ -118,7 +118,9 @@ body {
     --gap-parts: calc(4.5rem + var(--text) * 2.6471);
     --margin-page: 2.4rem;
     --icon: min(calc(var(--text) * 1.1765), 3.3rem);
-    --hang: 0.8rem;
+    /* How far a field's background reaches beyond its text, and its rounding. */
+    --hang: 1.2rem;
+    --radius: 1.2rem;
     --control: calc(var(--text) * 2.5882);
     /* Easy to tap at any size, so it stops growing: icons side by side have to fit on a phone. */
     --control-width: min(var(--control), 4.4rem);
@@ -309,6 +311,11 @@ main > article > .published-date {
     text-box: trim-both cap alphabetic;
 }
 
+/* A post ends like a letter: the date and signature belong to the text. */
+main > article > :is(.writing + .published-date, .published-date + a) {
+    margin-block-start: calc(var(--gap-between) - var(--gap-groups));
+}
+
 h1 {
     margin: 0;
     font-size: var(--text-title);
@@ -430,9 +437,16 @@ main article img {
     max-width: 100%;
 }
 
+/* Smaller than the logo at the top: this one is a signature. */
 main article > a > svg.signature {
     display: block;
-    transform: translateX(-16px);
+    width: 72px;
+    height: auto;
+    transform: translateX(-12px);
+}
+
+main article > a > svg.signature > path {
+    shape-rendering: geometricPrecision;
 }
 
 /* Catalogue items */
@@ -569,7 +583,7 @@ article.note:has(.note-edit-area) {
 article.note.editing .note-edit-area {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-within);
+    gap: var(--gap-between);
 }
 
 .note-edit-area {
@@ -610,7 +624,7 @@ article.note.editing textarea {
     padding: var(--hang);
     margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
     resize: none;
-    border-radius: 6px;
+    border-radius: var(--radius);
     overflow: hidden;
     display: block;
 }
@@ -654,7 +668,7 @@ article.note.note-unsaved > p.published-date::after,
 article.note.note-network-error textarea,
 .note-new.note-network-error textarea {
     outline: 1px solid var(--error-color);
-    border-radius: 6px;
+    border-radius: var(--radius);
 }
 
 /* Steps with a screenshot each, so they sit further apart than the lines of a list. */
@@ -686,7 +700,6 @@ main section > ul > a > li span.primary-info {
     text-decoration-thickness: 1px;
 }
 
-/* Above 480px, pages without a signature keep its height (39px), so the navigation stays put between pages. */
 main > header {
     width: 100%;
     min-height: 39px;
@@ -835,6 +848,8 @@ nav.site-navigation a:hover {
  */
 
 main > section > header {
+    /* One line at any text size: the longest title has to fit beside its controls on a phone. */
+    --text-title: min(calc(1.5rem + var(--text)), 5.4rem, 9.2vw);
     position: relative;
     display: flex;
     justify-content: space-between;
@@ -843,6 +858,7 @@ main > section > header {
 }
 
 main > section > header > h1 {
+    white-space: nowrap;
     transform-origin: left bottom;
     transition: transform 0.28s cubic-bezier(0.3, 0, 0.1, 1);
 }
@@ -886,7 +902,7 @@ main > section > header > nav > .icon > svg {
     block-size: var(--control);
     padding: 0 calc(var(--control-width) * var(--controls, 1) + var(--hang)) 0 var(--hang);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: none;
     background: var(--input-background-hover);
     color: inherit;
@@ -1182,7 +1198,10 @@ form#signout > p {
 
 @media screen and (max-width: 600px) {
     main article > a > svg.signature {
-        transform: translateX(-12px);
+        transform: translateX(-9px);
+    }
+    main > header svg.signature {
+        margin-inline-start: -12px;
     }
 }
 
@@ -1421,7 +1440,7 @@ article.comment > form > a {
     margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
     padding: var(--hang);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: none;
     background: transparent;
     font: inherit;
