@@ -45,7 +45,7 @@ struct ItemAccessTests {
             let (owner, headers) = try await makeTestUser(role: .author, on: app)
             let book = makeBook(ownerID: try owner.requireID())
             try await create(book, on: app)
-            let path = "/catalogue/item/\(book.$preview.id)"
+            let path = "/books/\(try book.requireID())"
             let api = "/api/catalogue/item/\(book.$preview.id)"
 
             #expect(try await status(of: path, on: app) == .ok)

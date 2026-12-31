@@ -14,6 +14,9 @@ struct MovieViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// `nil` in the editor's preview, where the item doesn't exist yet.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -83,6 +86,7 @@ struct MovieViewModel: Encodable, Sendable {
         notes: [Note],
         baseURL: String,
         allowsNewNote: Bool,
+        comments: CommentSectionViewModel,
         platform: Platform<MovieMetadata> = .movie
     ) throws {
         let movieID = try movie.requireID()
@@ -99,6 +103,7 @@ struct MovieViewModel: Encodable, Sendable {
             resources: movie.resourceURLs.compactMap(platform.hyperlink),
             title: movie.title
         )
+        self.comments = comments
         meta = try HeadMetadata(item: movie, title: movie.title, subtitle: movie.director, route: "movies")
     }
 }
@@ -117,11 +122,13 @@ extension Page {
             async let notesTask = request.commands.notes.query(id: movieID, of: Movie.previewType, languages: request.languagePreference)
             let resolvedMovie = try await movieTask
             let allowsNewNote = (try? await request.permissions.movies.edit.grant(resolvedMovie)) != nil
+            let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedMovie.$preview.id), request: request)
             return try MovieViewModel(
                 movie: resolvedMovie,
                 notes: await notesTask,
                 baseURL: request.baseURL,
-                allowsNewNote: allowsNewNote
+                allowsNewNote: allowsNewNote,
+                comments: comments
             )
         }
     }

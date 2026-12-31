@@ -16,6 +16,9 @@ struct AlbumViewModel: Encodable, Sendable {
 
     private let info: String?
 
+    /// `nil` in the editor's preview, where the item doesn't exist yet.
+    private var comments: CommentSectionViewModel?
+
     /// Set only for public items.
     private var meta: HeadMetadata?
 
@@ -95,6 +98,7 @@ struct AlbumViewModel: Encodable, Sendable {
         tracks: [TrackViewModel],
         baseURL: String,
         allowsNewNote: Bool,
+        comments: CommentSectionViewModel,
         platform: Platform<AlbumMetadata> = .album
     ) throws {
         let albumID = try album.requireID()
@@ -114,6 +118,7 @@ struct AlbumViewModel: Encodable, Sendable {
             title: album.title,
             tracks: tracks
         )
+        self.comments = comments
         meta = try HeadMetadata(item: album, title: album.title, subtitle: "by \(album.artist)", route: "albums")
     }
 }
@@ -137,12 +142,14 @@ extension Page {
             let tracks = resolvedTrackPreviews.enumerated().compactMap { index, preview -> TrackViewModel? in
                 TrackViewModel(preview: preview, position: index + 1)
             }
+            let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedAlbum.$preview.id), request: request)
             return try AlbumViewModel(
                 album: resolvedAlbum,
                 notes: await albumNotes,
                 tracks: tracks,
                 baseURL: request.baseURL,
-                allowsNewNote: allowsNewNote
+                allowsNewNote: allowsNewNote,
+                comments: comments
             )
         }
     }

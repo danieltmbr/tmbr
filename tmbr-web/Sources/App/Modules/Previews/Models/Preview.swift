@@ -47,6 +47,13 @@ final class Preview: Model, @unchecked Sendable {
 
     var ownerID: UserID { $parentOwner.id }
 
+    /// The page of the song, book etc. behind this preview, e.g. `/books/12`. `nil` for items that only exist as
+    /// a preview; those have their page at `/catalogue/item/:previewID`. Requires `catalogueCategory` to be loaded.
+    var itemPath: String? {
+        guard let parentID, let route = catalogueCategory?.route else { return nil }
+        return "/\(route)/\(parentID)"
+    }
+
     init() {}
 
     func adopt(parentID: Int, categoryID: CatalogueCategory.IDValue, parentAccess: Access, parentOwner: UserID) {
