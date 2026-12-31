@@ -301,7 +301,7 @@ struct CommentTests {
             }
 
             let created = try await comment("Hi", on: .post(post), as: nameless, app: app)
-            #expect(created.author.displayName == "Night Owl")
+            #expect(created.author?.displayName == "Night Owl")
         }
     }
 

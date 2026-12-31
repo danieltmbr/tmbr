@@ -143,7 +143,7 @@ Dates in lists move to the second line based on the width of the *list*, not the
 ### Profile and sign-in
 - The profile icon is an outline when signed out and filled when signed in.
 - A quiet label sits above each value. What can't be changed is plain text, not a disabled field.
-- Rare or permanent actions, like deleting the account, stay closed behind a quiet line with a chevron. They open in place, without a popup.
+- Rare or permanent actions, like deleting the account, stay closed behind a quiet line with a chevron. They open in place, without a popup. If there is a choice to make, none is selected in advance.
 
 ### Panels and icons
 - Panels are the only floating surfaces. They keep their translucent background, 14 px corners and shadow.

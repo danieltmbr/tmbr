@@ -16,7 +16,8 @@ public struct CommentResponse: Codable, Sendable {
 
     public let id: CommentID
 
-    public let author: Author
+    /// `nil` when the author deleted their account and kept their comments: show "Deleted user".
+    public let author: Author?
 
     public let body: String
 
@@ -31,7 +32,7 @@ public struct CommentResponse: Codable, Sendable {
 
     public init(
         id: CommentID,
-        author: Author,
+        author: Author?,
         body: String,
         created: Date,
         edited: Date?,

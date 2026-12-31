@@ -14,6 +14,7 @@ struct AuthWebController: RouteCollection {
 
         routes.get("profile", page: .profile)
         routes.post("profile", "display-name", use: setDisplayName)
+        routes.post("profile", "delete", use: deleteAccount)
 
         routes.get("signout") { $0.redirect(to: "/profile") }
         routes.post("signout", use: signOut)
@@ -81,6 +82,18 @@ struct AuthWebController: RouteCollection {
         req.auth.logout(User.self)
         req.session.unauthenticate(User.self)
         return redirect
+    }
+
+    @Sendable
+    private func deleteAccount(_ req: Request) async throws -> Page.Redirect {
+        struct DeleteAccountForm: Content { let comments: DeleteAccountInput.Comments }
+        try verify(try? req.content.get(at: "_csrf"), on: req)
+        // Both can't be undone, so there is no default: the form has to say what happens to the comments.
+        let form = try req.content.decode(DeleteAccountForm.self)
+        try await req.commands.auth.deleteAccount(DeleteAccountInput(comments: form.comments))
+        req.auth.logout(User.self)
+        req.session.destroy()
+        return Page.Redirect(destination: "/")
     }
 
     // MARK: - Helpers

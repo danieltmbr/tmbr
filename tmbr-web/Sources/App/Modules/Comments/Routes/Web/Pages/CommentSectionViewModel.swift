@@ -99,13 +99,13 @@ struct CommentSectionViewModel: Encodable {
             }
             items.append(Item(
                 anchor: "comment-\(id)",
-                author: comment.author.publicName ?? "Anonymous",
+                author: comment.authorName,
                 body: comment.body,
                 canDelete: canDelete,
                 date: comment.createdAt.formatted(.publishDate),
                 deleteAction: "/comments/\(id)/delete",
                 editAction: "/comments/\(id)/edit",
-                isAuthor: comment.author.isSiteAuthor,
+                isAuthor: comment.author?.isSiteAuthor ?? false,
                 isEdited: comment.editedAt != nil,
                 isOwn: isOwn,
                 isPending: isPending,

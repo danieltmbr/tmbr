@@ -59,6 +59,7 @@ extension Page {
     static var profile: Self {
         Page(template: .profile) { request in
             let user = try await request.permissions.auth.profile().user
+            let canDelete = (try? await request.permissions.auth.deleteAccount.grant()) != nil
             let session = request.session
             let csrf = session.data[ProfileViewModel.csrfKey] ?? UUID().uuidString
             let draft = session.data[ProfileViewModel.draftKey]
@@ -68,7 +69,7 @@ extension Page {
             session.data[ProfileViewModel.errorKey] = nil
             return ProfileViewModel(
                 user: user,
-                canDelete: false,
+                canDelete: canDelete,
                 csrf: csrf,
                 draft: draft,
                 error: error

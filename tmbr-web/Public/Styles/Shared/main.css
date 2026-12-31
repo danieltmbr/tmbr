@@ -1149,6 +1149,11 @@ section.quote-page > header #search-form {
     margin: 16px;
 }
 
+/* Inline, an icon stands on a line of text, which is taller in a link than in a button. */
+#toolbar .icon > svg {
+    display: block;
+}
+
 :is(button, a).icon {
     border: none;
     background: none;
@@ -1567,7 +1572,21 @@ article.comment > form > a {
 /* Taller than the text beside it: the page doesn't move when it appears. */
 #profile-name button {
     flex: none;
-    margin-block: -1rem;
+    margin-block: -1.5rem;
+}
+
+#delete-account {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-within);
+    font-size: var(--text-control);
+}
+
+#account details > div > p:last-child {
+    font-size: var(--text-detail);
+    line-height: 1.5;
+    color: var(--quiet);
 }
 
 #account details > div {

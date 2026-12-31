@@ -57,11 +57,20 @@
                     #extend("Icons/chevron-down")
                 </summary>
                 <div>
-                    <p>Your account and all your comments will be deleted. This can’t be undone.</p>
-                    <form action="/profile/delete" method="post">
+                    <p>This can’t be undone. What should happen to your comments?</p>
+                    <form id="delete-account" action="/profile/delete" method="post">
                         <input type="hidden" name="_csrf" value="#(csrf)">
+                        <label class="access">
+                            <input type="radio" name="comments" value="delete" required />
+                            Delete them too
+                        </label>
+                        <label class="access">
+                            <input type="radio" name="comments" value="keep" required />
+                            Keep them, shown as “Deleted user”
+                        </label>
                         <button class="destructive" type="submit">Delete my account</button>
                     </form>
+                    <p>To remove the site from your Apple Account as well, open its settings and choose Sign in with Apple.</p>
                 </div>
             </details>
             #endif
