@@ -4,7 +4,7 @@ Vapor 4 backend and Leaf web frontend.
 
 ## Stack
 
-Swift 6.0.3 (Swift 5 mode), Vapor 4, Fluent/PostgreSQL, Leaf, Swift Testing
+Swift 6.2 (Swift 5 mode), Vapor 4, Fluent/PostgreSQL, Leaf, Swift Testing
 
 ## Commands
 
