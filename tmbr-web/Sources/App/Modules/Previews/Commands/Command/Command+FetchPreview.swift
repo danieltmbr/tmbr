@@ -49,6 +49,7 @@ struct FetchPreviewCommand: Command {
         try await preview.$parentOwner.load(on: database)
         try await permission.grant((preview, params.reason))
         try await preview.$image.load(on: database)
+        try await preview.$catalogueCategory.load(on: database)
         return preview
     }
 }

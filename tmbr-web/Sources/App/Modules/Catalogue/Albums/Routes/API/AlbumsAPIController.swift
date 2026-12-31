@@ -113,7 +113,13 @@ struct AlbumsAPIController: RouteCollection {
                 }
                 let album = try await commands.albums.fetch(albumID, for: .read)
                 let notes = try await commands.notes.query(id: albumID, of: Album.previewType)
-                return try AlbumResponse(album: album, notes: notes, baseURL: request.baseURL)
+                let trackPreviews = try await commands.previews.listContainerPreviews("album", albumID)
+                return try AlbumResponse(
+                    album: album,
+                    notes: notes,
+                    trackPreviews: trackPreviews,
+                    baseURL: request.baseURL
+                )
             }
         }
 

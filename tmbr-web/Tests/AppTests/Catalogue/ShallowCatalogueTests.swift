@@ -81,6 +81,24 @@ struct ShallowCatalogueTests {
         }
     }
 
+    @Test("The edit page of an item is filled in with its type")
+    func editPage_showsCategory() async throws {
+        try await withAuthenticatedApp(role: .author) { app, headers in
+            var item = ""
+            try await app.testing().test(.POST, "/catalogue/new", headers: headers, beforeRequest: { req in
+                req.headers.contentType = .urlEncodedForm
+                req.body = .init(string: "title=Goulash&category=recipe&access=public&notes%5B0%5D%5Bbody%5D=&notes%5B0%5D%5Baccess%5D=private")
+            }) { res async in
+                item = res.headers.first(name: .location) ?? ""
+            }
+            try await app.testing().test(.GET, "\(item)/edit", headers: headers) { res async in
+                #expect(res.status == .ok)
+                let input = res.body.string.components(separatedBy: "id=\"editor-category\"").last?.prefix { $0 != ">" } ?? ""
+                #expect(input.contains("value=\"recipe\""), "\(input)")
+            }
+        }
+    }
+
     @Test("POST /catalogue/new with notes creates item and notes without crashing")
     func authenticated_createItemWithNotes_succeeds() async throws {
         // Regression test for the attachNote permission crash:

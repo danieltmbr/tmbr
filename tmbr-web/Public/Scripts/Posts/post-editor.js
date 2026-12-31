@@ -1,5 +1,5 @@
 class EditorController {
-    constructor({ form, idInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, previewButton }, { persistence }) {
+    constructor({ form, idInput, draftKeyInput, titleInput, bodyTextArea, summaryInput, publishedCheckbox, previewButton }, { persistence }) {
         this.form = form;
         this.idInput = idInput;
         this.titleInput = titleInput;
@@ -9,6 +9,7 @@ class EditorController {
         this.previewButton = previewButton;
         this.postID = this.idInput ? this.idInput.value : '';
         this.storageKey = this.postID ? `editor:post:${this.postID}` : 'editor:post:new';
+        if (draftKeyInput) draftKeyInput.value = this.storageKey;
         this._onAutosize = this.autosize.bind(this);
         this._onSaveDraft = this.saveDraft.bind(this);
         this._onPublishedChange = this.onPublishedChange.bind(this);
@@ -379,6 +380,7 @@ class GalleryController {
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('post-form');
     const idInput = document.getElementById('editor-post-id');
+    const draftKeyInput = document.getElementById('editor-draft-key');
     const titleInput = document.getElementById('editor-post-title');
     const bodyTextArea = document.getElementById('editor-post-body');
     const summaryInput = document.getElementById('editor-post-summary');
@@ -397,6 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const editor = new EditorController({
         form,
         idInput,
+        draftKeyInput,
         titleInput,
         bodyTextArea,
         summaryInput,

@@ -70,7 +70,8 @@ struct QuoteExtractorTests {
         let quotes = document.quotes
 
         #expect(quotes.count == 1)
-        #expect(quotes[0] == "> I know it's scary to bet on yourself, but if you don't, nobody else will.")
+        // The parser typesets straight apostrophes, so quotes read the same as in the rendered post.
+        #expect(quotes[0] == "> I know it’s scary to bet on yourself, but if you don’t, nobody else will.")
     }
 
     @Test("References (a.k.a. inline attributes) are preserved in quoted text.")
@@ -89,7 +90,7 @@ struct QuoteExtractorTests {
         let quotes = document.quotes
 
         #expect(quotes.count == 1)
-        #expect(quotes[0].hasPrefix("> I know it's scary to bet on yourself"))
+        #expect(quotes[0].hasPrefix("> I know it’s scary to bet on yourself"))
         #expect(quotes[0].contains("^["))
     }
 

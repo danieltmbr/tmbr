@@ -20,6 +20,7 @@ struct CatalogueNewPayload: Decodable, Sendable {
     private let artworkIDRaw: String?
     private let artworkSourceURLRaw: String?
     let notes: [NotePayload]
+    let draftKey: String?
 
     var artworkID: ImageID? {
         guard let raw = artworkIDRaw, !raw.isEmpty else { return nil }
@@ -40,5 +41,6 @@ struct CatalogueNewPayload: Decodable, Sendable {
         case artworkIDRaw = "artwork-id"
         case artworkSourceURLRaw = "artwork-source-url"
         case notes
+        case draftKey
     }
 }

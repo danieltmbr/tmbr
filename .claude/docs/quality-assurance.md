@@ -28,6 +28,8 @@ Use E2E tests for user-visible flows that cross multiple layers (JS ↔ server �
 
 **Required**: any component that has broken twice gets an E2E test before the fix is considered done.
 
+**Running them**: `tmbr-web/scripts/e2e.sh` starts the server on the test database, signs in an author and runs `tmbr-web/Tests/E2E` in Google Chrome.
+
 **Recommended**: flows that depend on client-side state (draft persistence, gallery picker, inline error display).
 
 ---
@@ -95,6 +97,12 @@ static var editSong: Self {
 This adds `Cache-Control: no-store` to the response. All editor pages already carry this. Apply it to any new page that reads or mutates client-side state on load.
 
 Note: `Cache-Control: no-store` on the *editor* page (the GET response the user navigates *away from*) is what matters — not on the destination redirect after form submission.
+
+---
+
+### Stored data outlives a deploy
+
+What a browser has in localStorage was written by any earlier version of the scripts. When the format of a stored value changes, treat a value that can't be read as missing and make sure the next write replaces it. Don't swallow the error around both the read and the write: one old value then breaks the feature in that browser for good. Test with the old value in storage, because a clean local browser never has it. See incident 021.
 
 ---
 

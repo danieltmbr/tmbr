@@ -56,7 +56,7 @@ struct PostsWebController: RouteCollection {
                 try await req.commands.posts.edit(payload.edit(id: postID))
             }
             req.session.data["csrf.editor"] = nil
-            return req.redirect(to: "/posts/\(post.id!)")
+            return req.redirect(to: "/posts/\(post.id!)".addingClearDraft(payload.draftKey))
         } catch {
             // TODO: Clean this up a bit
             let submitted = (try? req.content.decode(PostPayload.self)) ?? PostPayload()

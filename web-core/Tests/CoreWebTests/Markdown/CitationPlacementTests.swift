@@ -61,4 +61,34 @@ struct CitationPlacementTests {
         let html = MarkdownFormatter.html.format("one\\\ntwo  \nthree")
         #expect(html == "<p>one<br />two<br />three</p>\n")
     }
+
+    @Test("Accented letters, emoji and other multi-byte characters around the span don't break it", arguments: [
+        ("Már mióta ötösbe hajtok ^[Someone](cite: book) végre.", "Someone", "<p>Már mióta ötösbe hajtok <sup", "</sup> végre.</p>"),
+        ("> Hazafelé mikor érek én?\n> ^[Weöres Sándor, Őszi éj](cite: book)", "Weöres Sándor, Őszi éj", "én?<sup", "</sup></p>"),
+        ("Be brave 👩‍👩‍👧 — always ^[Someone](cite: book)", "Someone", "— always <sup", "</sup></p>"),
+    ])
+    func multiByteCharacters(markdown: String, reference: String, before: String, after: String) {
+        let html = MarkdownFormatter.html.format(markdown)
+
+        #expect(html.contains("<li id=\"reference-1\">\(reference)</li>"), "\(html)")
+        #expect(html.contains(before), "\(html)")
+        #expect(html.contains(after), "\(html)")
+        #expect(!html.contains("cite:"), "\(html)")
+    }
+
+    @Test("Two citations on one accented line keep their own text")
+    func twoCitationsOnAccentedLine() {
+        let html = MarkdownFormatter.html.format("Én ^[Első](cite: book) és ő ^[Második](cite: song) is.")
+
+        #expect(html.contains("<li id=\"reference-1\">Első</li><li id=\"reference-2\">Második</li>"), "\(html)")
+        #expect(html.contains("</sup> és ő <sup"), "\(html)")
+        #expect(html.contains("</sup> is.</p>"), "\(html)")
+    }
+
+    @Test("Inline placement keeps the citation text on an accented line")
+    func inlinePlacementOnAccentedLine() {
+        let html = MarkdownFormatter.html(citationPlacement: .inline).format("Én és ő ^[Őszi éj](cite: book)")
+
+        #expect(html.contains("<p>Én és ő <span  class=\"citation\">Őszi éj</span></p>"), "\(html)")
+    }
 }

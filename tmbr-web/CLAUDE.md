@@ -15,6 +15,7 @@ swift build
 swift run Backend serve
 scripts/test.sh                       # all tests (~15 s incremental)
 scripts/test.sh --filter SessionTests
+scripts/e2e.sh                        # browser tests (Tests/E2E), needs Node and Google Chrome
 scripts/test-database.sh reset        # first time / DB in a bad state
 ```
 
