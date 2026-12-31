@@ -35,13 +35,14 @@ struct Authentication: Module {
                     path: "/",
                     isSecure: true,
                     isHTTPOnly: true,
-                    sameSite: HTTPCookies.SameSitePolicy.none
+                    sameSite: .lax
                 )
         }
         
         app.middleware.use(app.sessions.middleware)
         app.middleware.use(User.sessionAuthenticator())
         app.middleware.use(UserIDLoggingMiddleware())
+        app.middleware.use(SameOriginMiddleware())
         app.middleware.use(LanguagePreferenceMiddleware())
         app.middleware.use(PrivatePagesMiddleware())
 

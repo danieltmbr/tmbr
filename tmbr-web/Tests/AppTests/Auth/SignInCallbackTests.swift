@@ -47,7 +47,7 @@ struct SignInCallbackTests {
             try req.content.encode(Callback(state: state), as: .urlEncodedForm)
         }) { res async in
             status = res.status
-            #expect(res.headers.setCookie?["vapor_session"] == nil)
+            #expect(res.headers.setCookie?["vapor-session"] == nil)
         }
         return status
     }
