@@ -17,13 +17,17 @@ struct PostPayload: Decodable, Sendable {
 
     let _csrf: String?
 
+    /// Where the browser keeps the editor's draft, so it can be cleared once the post is saved.
+    let draftKey: String?
+
     init(
         title: String = "",
         body: String? = nil,
         language: Language = .en,
         state: Post.State = .draft,
         summary: String? = nil,
-        _csrf: String? = nil
+        _csrf: String? = nil,
+        draftKey: String? = nil
     ) {
         self.title = title
         self.body = body
@@ -31,6 +35,7 @@ struct PostPayload: Decodable, Sendable {
         self.state = state
         self.summary = summary
         self._csrf = _csrf
+        self.draftKey = draftKey
     }
 }
 

@@ -2,7 +2,7 @@
 
 **Date**: 2026-07-01
 **Severity**: Low
-**Status**: Resolved
+**Status**: Not resolved by this fix. The root cause below is wrong, see 021
 
 ## What happened
 

@@ -73,7 +73,7 @@ struct CatalogueWebController: RouteCollection {
             )
             let syncEntries = payload.notes.map { SyncNoteEntry(id: $0.noteID, body: $0.body, access: $0.access, language: $0.language, deleted: $0.deleted ?? false) }
             _ = try await request.commands.notes.sync(SyncNotesInput(attachment: updatedPreview, parentAccess: preview.parentAccess, entries: syncEntries))
-            return request.redirect(to: "/catalogue/item/\(previewID)")
+            return request.redirect(to: "/catalogue/item/\(previewID)".addingClearDraft(payload.draftKey))
         } catch {
             let payload = try? request.content.decode(CatalogueNewPayload.self)
             return try await renderEditorWithError(request, previewID: previewID, payload: payload, error: errorMessage(for: error, on: request))
@@ -88,6 +88,9 @@ struct CatalogueWebController: RouteCollection {
         } else {
             artworkURL = nil
         }
+        let noteViewModels = (payload?.notes ?? []).map {
+            NoteEditorViewModel(id: $0.id, body: $0.body, access: $0.access, language: $0.language ?? .en)
+        }
         let vm = CatalogueEditorViewModel(
             previewID: previewID,
             url: payload?.url,
@@ -96,6 +99,7 @@ struct CatalogueWebController: RouteCollection {
             artworkURL: artworkURL,
             category: payload?.category ?? "",
             categories: categories,
+            notes: noteViewModels,
             error: error
         )
         let view = try await Template.catalogueEditor.render(vm, with: request.view)
@@ -163,7 +167,7 @@ struct CatalogueWebController: RouteCollection {
                     catch { logger.error("Preview notification failed: \(error)") }
                 }
             }
-            return request.redirect(to: "/catalogue/item/\(preview.id!)")
+            return request.redirect(to: "/catalogue/item/\(preview.id!)".addingClearDraft(payload.draftKey))
         } catch {
             let payload = (try? request.content.decode(CatalogueNewPayload.self))
             return try await renderNewWithError(request, payload: payload, error: errorMessage(for: error, on: request))

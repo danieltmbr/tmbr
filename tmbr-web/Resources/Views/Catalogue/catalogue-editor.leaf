@@ -12,6 +12,7 @@
         #extend("Shared/site-navigation"):#export("catalogue-current"):aria-current="true"#endexport#endextend
     </header>
     <form id="editor-form" method="POST" action="#if(previewID):/catalogue/item/#(previewID)#else:/catalogue/new#endif">
+        <input id="editor-draft-key" type="hidden" name="draftKey" value="" />
 
         <input type="hidden" name="artwork-id" id="editor-artwork-id" value="" />
         <input type="hidden" name="artwork-source-url" id="editor-artwork-source-url" value="#(artworkURL)" />

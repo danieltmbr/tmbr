@@ -28,11 +28,21 @@ class PersistenceController {
         }
     }
 
+    // Browsers can still hold a value in an older format: before May 2026 this was a plain string,
+    // not a JSON list. An unreadable value counts as empty, so the next mark replaces it.
+    pendingKeys() {
+        try {
+            const pending = JSON.parse(localStorage.getItem(this.pendingKeyName));
+            return Array.isArray(pending) ? pending : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
     clearIfPending(key) {
         try {
-            const raw = localStorage.getItem(this.pendingKeyName);
-            const pending = raw ? JSON.parse(raw) : [];
-            if (!Array.isArray(pending) || !pending.includes(key)) return false;
+            const pending = this.pendingKeys();
+            if (!pending.includes(key)) return false;
             localStorage.removeItem(key);
             const updated = pending.filter(k => k !== key);
             if (updated.length === 0) {
@@ -48,11 +58,9 @@ class PersistenceController {
 
     markPendingClear(key) {
         try {
-            const raw = localStorage.getItem(this.pendingKeyName);
-            const pending = raw ? JSON.parse(raw) : [];
-            const list = Array.isArray(pending) ? pending : [];
-            if (!list.includes(key)) list.push(key);
-            localStorage.setItem(this.pendingKeyName, JSON.stringify(list));
+            const pending = this.pendingKeys();
+            if (!pending.includes(key)) pending.push(key);
+            localStorage.setItem(this.pendingKeyName, JSON.stringify(pending));
         } catch (_) {
             // ignore
         }

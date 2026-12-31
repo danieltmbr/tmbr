@@ -7,6 +7,7 @@ class NotesController {
         this._onBlur = this.onBlur.bind(this);
         this._onFocus = this.onFocus.bind(this);
         this._onAccessChange = this.onAccessChange.bind(this);
+        this._onChange = () => { if (typeof this.onInputCallback === 'function') this.onInputCallback(); };
         this._onEditorActionsMousedown = this.onEditorActionsMousedown.bind(this);
         this.wrapperListeners = [];
         this.lastFocusedTextarea = null;
@@ -45,10 +46,12 @@ class NotesController {
             wrapper.appendChild(flag);
             wrapper.querySelector('.note-toggle')?.setAttribute('aria-label', 'Restore note');
         }
+        this._onChange();
     }
 
     destroy() {
-        this.wrapperListeners.forEach(({ textarea, accessCheckbox, toggleBtn, onToggle }) => {
+        this.wrapperListeners.forEach(({ textarea, accessCheckbox, languageSelect, toggleBtn, onToggle }) => {
+            languageSelect?.removeEventListener('change', this._onChange);
             if (textarea) {
                 textarea.removeEventListener('input', this._onInput);
                 textarea.removeEventListener('blur', this._onBlur);
@@ -86,13 +89,15 @@ class NotesController {
                 const body = textarea ? textarea.value.trim() : '';
                 const access = checkbox && checkbox.checked ? 'public' : 'private';
                 const language = langSelect?.value ?? 'en';
-                return { body, access, language };
+                const id = wrapper.dataset.noteId || undefined;
+                const deleted = wrapper.classList.contains('deleted') || undefined;
+                return { id, body, access, language, deleted };
             })
-            .filter(note => note.body.length > 0);
+            .filter(note => note.id || note.body.length > 0);
     }
 
     getValues() {
-        return this.getNotes().map(n => n.body);
+        return this.getNotes().map(n => n.body).filter(body => body.length > 0);
     }
 
     getAccessValues() {
@@ -136,6 +141,33 @@ class NotesController {
         this.autosizeAll();
     }
 
+    // Puts edited notes back over the ones on the page. Saved notes are matched by id; notes that
+    // were never saved fill the wrappers without an id, in order.
+    restoreNotes(notes) {
+        if (!Array.isArray(notes)) return;
+        const saved = this.getWrappers().filter(wrapper => wrapper.dataset.noteId);
+        const unsaved = this.getWrappers().filter(wrapper => !wrapper.dataset.noteId);
+        notes.forEach(note => {
+            let wrapper = note.id ? saved.find(w => w.dataset.noteId === note.id) : unsaved.shift();
+            if (!wrapper) {
+                if (note.id) return;
+                wrapper = this.createWrapper(true);
+                this.section.appendChild(wrapper);
+                this.attachListener(wrapper);
+            }
+            wrapper.querySelector('textarea.note-body').value = note.body;
+            wrapper.querySelector('.note-access input[type="checkbox"]').checked = note.access === 'public';
+            wrapper.querySelector('.language-picker select').value = note.language;
+            if (!!note.deleted !== wrapper.classList.contains('deleted')) this.toggleDeleted(wrapper);
+        });
+        if (!this.getTextareas().some(textarea => !textarea.value.trim())) {
+            const empty = this.createWrapper(true);
+            this.section.appendChild(empty);
+            this.attachListener(empty);
+        }
+        this.autosizeAll();
+    }
+
     setValues(notes) {
         this.setNotes(notes, true);
     }
@@ -169,6 +201,7 @@ class NotesController {
     attachListener(wrapper) {
         const textarea = wrapper.querySelector('textarea.note-body');
         const accessCheckbox = wrapper.querySelector('.note-access input[type="checkbox"]');
+        const languageSelect = wrapper.querySelector('.language-picker select');
         const toggleBtn = wrapper.querySelector('.note-toggle');
         const onToggle = toggleBtn ? () => this.toggleDeleted(wrapper) : null;
 
@@ -180,10 +213,11 @@ class NotesController {
         if (accessCheckbox) {
             accessCheckbox.addEventListener('change', this._onAccessChange);
         }
+        languageSelect?.addEventListener('change', this._onChange);
         if (toggleBtn && onToggle) {
             toggleBtn.addEventListener('click', onToggle);
         }
-        this.wrapperListeners.push({ wrapper, textarea, accessCheckbox, toggleBtn, onToggle });
+        this.wrapperListeners.push({ wrapper, textarea, accessCheckbox, languageSelect, toggleBtn, onToggle });
     }
 
     detachListener(wrapper) {
@@ -197,6 +231,7 @@ class NotesController {
             if (entry.accessCheckbox) {
                 entry.accessCheckbox.removeEventListener('change', this._onAccessChange);
             }
+            entry.languageSelect?.removeEventListener('change', this._onChange);
             if (entry.toggleBtn && entry.onToggle) {
                 entry.toggleBtn.removeEventListener('click', entry.onToggle);
             }

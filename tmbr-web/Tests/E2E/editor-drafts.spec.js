@@ -1,0 +1,162 @@
+const { test, expect } = require('@playwright/test');
+
+test.beforeEach(async ({ context, baseURL }) => {
+    const [name, ...value] = process.env.E2E_COOKIE.split('=');
+    await context.addCookies([{ name, value: value.join('='), url: baseURL }]);
+});
+
+const stored = (page, key) => page.evaluate(key => localStorage.getItem(key), key);
+
+const editors = [
+    { name: 'post', path: '/posts/new', key: 'editor:post:new', title: '#editor-post-title', saved: /\/posts\/\d+$/,
+      fill: page => page.fill('#editor-post-body', 'The body') },
+    { name: 'untyped item', path: '/catalogue/new', key: 'editor:catalogue:new', title: '#editor-title', saved: /\/catalogue\/item\/[\w-]+$/,
+      fill: page => page.fill('#editor-category', 'recipe') },
+    { name: 'song', path: '/songs/new', key: 'editor:song:new', title: '#editor-title', saved: /\/songs\/\d+$/,
+      fill: page => page.fill('#editor-artist', 'Someone') },
+    { name: 'music', path: '/music/new', key: 'editor:music:new', title: '#editor-title', saved: /\/songs\/\d+$/,
+      fill: page => page.fill('#editor-song-artist', 'Someone') },
+];
+
+// The last two are what browsers that used the site before May 2026 can have in storage.
+const markers = [null, 'editor:post:new', 'editor:song:new'];
+
+for (const editor of editors) {
+    for (const marker of markers) {
+        test(`${editor.name}: the editor is empty after saving (stored marker: ${marker})`, async ({ page }) => {
+            await page.goto(editor.path);
+            if (marker) await page.evaluate(marker => localStorage.setItem('editor:pendingClear', marker), marker);
+
+            for (const title of ['First', 'Second']) {
+                await page.goto(editor.path);
+                await expect(page.locator(editor.title)).toHaveValue('');
+                await page.fill(editor.title, title);
+                await editor.fill(page);
+                expect(await stored(page, editor.key)).toContain(title);
+
+                await page.click('button[type="submit"]');
+                await expect(page).toHaveURL(editor.saved);
+            }
+
+            await page.goto(editor.path);
+            await expect(page.locator(editor.title)).toHaveValue('');
+        });
+    }
+
+    test(`${editor.name}: the saved page clears the draft without waiting for the editor to open`, async ({ page }) => {
+        await page.goto(editor.path);
+        await page.fill(editor.title, 'Saved');
+        await editor.fill(page);
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(editor.saved);
+        expect(await stored(page, editor.key)).toBeNull();
+    });
+
+    test(`${editor.name}: an unsaved draft is kept`, async ({ page }) => {
+        await page.goto(editor.path);
+        await page.fill(editor.title, 'Unsaved');
+        await page.goto('/');
+        await page.goto(editor.path);
+        await expect(page.locator(editor.title)).toHaveValue('Unsaved');
+    });
+}
+
+test('a marker in the old format does not stop the next one from working', async ({ page }) => {
+    await page.goto('/posts/new');
+    const cleared = await page.evaluate(() => {
+        localStorage.setItem('editor:pendingClear', 'editor:song:new');
+        const persistence = new PersistenceController();
+        persistence.save('editor:post:new', { title: 'Saved' });
+        persistence.markPendingClear('editor:post:new');
+        return persistence.clearIfPending('editor:post:new') && persistence.load('editor:post:new') === null;
+    });
+    expect(cleared).toBe(true);
+});
+
+test.describe('editing an untyped item', () => {
+    const note = (page, index) => page.locator('.note-wrapper').nth(index);
+
+    /** Creates an item with two notes and opens its editor. */
+    async function openEditor(page) {
+        await page.goto('/catalogue/new');
+        await page.fill('#editor-title', 'Goulash');
+        await page.fill('#editor-category', 'recipe');
+        await note(page, 0).locator('textarea').fill('Note one');
+        await note(page, 0).locator('textarea').blur();
+        await note(page, 1).locator('textarea').fill('Note two');
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+        const url = `${page.url()}/edit`;
+        await page.goto(url);
+        return url;
+    }
+
+    test('changes survive leaving the page, and are gone from storage after saving', async ({ page }) => {
+        const url = await openEditor(page);
+        const deleted = await note(page, 0).locator('textarea').inputValue();
+        const kept = await note(page, 1).locator('textarea').inputValue();
+        await page.fill('#editor-title', 'Fish soup');
+        await page.fill('#editor-subtitle', 'From Szeged');
+        await note(page, 0).locator('.note-toggle').click();
+        await note(page, 1).locator('textarea').fill(`${kept}, edited`);
+        await note(page, 1).locator('select').selectOption('hu');
+        await note(page, 2).locator('textarea').fill('Note three');
+
+        await page.locator('form#editor-form').evaluate(() => document.querySelector('main nav a, main header a').click());
+        await page.waitForURL(target => !target.href.endsWith('/edit'));
+        await page.goto(url);
+
+        await expect(page.locator('#editor-title')).toHaveValue('Fish soup');
+        await expect(page.locator('#editor-subtitle')).toHaveValue('From Szeged');
+        await expect(note(page, 0)).toHaveClass(/deleted/);
+        await expect(note(page, 1).locator('textarea')).toHaveValue(`${kept}, edited`);
+        await expect(note(page, 1).locator('select')).toHaveValue('hu');
+        await expect(note(page, 2).locator('textarea')).toHaveValue('Note three');
+
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+        expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('editor:catalogue:')))).toEqual([]);
+
+        await page.goto(url);
+        await expect(page.locator('#editor-title')).toHaveValue('Fish soup');
+        const bodies = await page.locator('.note-wrapper textarea').evaluateAll(all => all.map(t => t.value).filter(Boolean));
+        expect(bodies.sort()).toEqual([`${kept}, edited`, 'Note three'].sort());
+        expect(bodies).not.toContain(deleted);
+    });
+
+    test('a draft of an older version is dropped', async ({ page, context }) => {
+        const url = await openEditor(page);
+        await page.fill('#editor-title', 'Draft title');
+
+        const other = await context.browser().newContext({ storageState: { cookies: await context.cookies(), origins: [] } });
+        const otherPage = await other.newPage();
+        await otherPage.goto(url);
+        await otherPage.fill('#editor-title', 'Newer title');
+        await otherPage.click('button[type="submit"]');
+        await expect(otherPage).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+        await other.close();
+
+        await page.goto(url);
+        await expect(page.locator('#editor-title')).toHaveValue('Newer title');
+    });
+
+    test('a failed save keeps the notes, without doubling new ones', async ({ page }) => {
+        const url = await openEditor(page);
+        await page.fill('#editor-title', ' ');
+        await note(page, 0).locator('.note-toggle').click();
+        await note(page, 2).locator('textarea').fill('Note three');
+        await page.click('button[type="submit"]');
+        await expect(page.locator('.editor-error')).toContainText('Title is required');
+
+        await expect(note(page, 0)).toHaveClass(/deleted/);
+        await page.fill('#editor-title', 'Goulash again');
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+
+        await page.goto(url);
+        await expect(page.locator('#editor-title')).toHaveValue('Goulash again');
+        const bodies = await page.locator('.note-wrapper textarea').evaluateAll(all => all.map(t => t.value).filter(Boolean));
+        expect(bodies).toHaveLength(2);
+        expect(bodies).toContain('Note three');
+    });
+});

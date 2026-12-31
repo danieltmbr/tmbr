@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
             imageEl:          document.getElementById('artwork-image'),
             clearButton:      document.getElementById('artwork-clear'),
         },
-        { onChange: () => isNew && saveDraft(), onOpenGallery: null }
+        { onChange: () => saveDraft(), onOpenGallery: null }
     );
     artwork.init();
 
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (notesSection) {
         notesController = new NotesController(
             { section: notesSection },
-            { onInput: () => isNew && saveDraft(), onAccessChange: () => isNew && saveDraft() }
+            { onInput: () => saveDraft(), onAccessChange: () => saveDraft() }
         );
         notesController.init();
     }
@@ -47,13 +47,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (idx !== -1 && idx < focusable.length - 1) focusable[idx + 1].focus();
     });
 
-    if (!isNew) return;
-
-    // ─── Create-only: draft persistence & URL autofill ────────────────────────
+    // ─── Draft persistence ────────────────────────────────────────────────────
 
     const persistence = new PersistenceController();
-    const storageKey  = 'editor:catalogue:new';
-    const metadata    = new MetadataController({ endpoint: '/catalogue/new/metadata' });
+    const storageKey  = isNew ? 'editor:catalogue:new' : `editor:catalogue:${form.action.split('/').pop()}`;
+    const draftKeyInput = document.getElementById('editor-draft-key');
+    if (draftKeyInput) draftKeyInput.value = storageKey;
+
+    // An edit's draft remembers what it started from, so it's only restored over the same version.
+    let original = null;
+    let isRestoring = false;
 
     function getState() {
         return {
@@ -63,7 +66,39 @@ document.addEventListener('DOMContentLoaded', () => {
             category:   categoryInput?.value || '',
             notes:      notesController?.getNotes() || [],
             artworkURL: artwork.getExternalURL() || '',
+            artworkID:  artwork.getArtworkId(),
+            artworkThumbnailURL: artwork.getArtworkId() ? artwork.getThumbnailUrl() : null,
         };
+    }
+
+    function isSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+    function saveEdit() {
+        const state = getState();
+        if (isSame(state, original)) persistence.clear(storageKey);
+        else persistence.save(storageKey, { original, state });
+    }
+
+    function restoreEdit() {
+        const draft = persistence.load(storageKey);
+        original = getState();
+        if (!draft?.state) return;
+        // After a failed save the page shows what was submitted, not the stored item.
+        if (form.querySelector('.editor-error')) original = draft.original;
+        if (!isSame(draft.original, original)) {
+            persistence.clear(storageKey);
+            return;
+        }
+        const { state } = draft;
+        isRestoring = true;
+        urlInput.value      = state.url;
+        titleInput.value    = state.title;
+        subtitleInput.value = state.subtitle;
+        categoryInput.value = state.category;
+        notesController?.restoreNotes(state.notes);
+        if (state.artworkID) artwork.setArtwork(state.artworkID, state.artworkThumbnailURL);
+        else if (state.artworkURL !== (artwork.getExternalURL() || '')) artwork.setExternalURL(state.artworkURL);
+        isRestoring = false;
     }
 
     function setState(state) {
@@ -73,16 +108,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.subtitle && !subtitleInput?.value)  subtitleInput.value = state.subtitle;
         if (state.category && !categoryInput?.value)  categoryInput.value = state.category;
         if (Array.isArray(state.notes)) notesController?.setNotes(state.notes, true);
+        if (state.artworkID && artwork.isEmpty()) artwork.setArtwork(state.artworkID, state.artworkThumbnailURL);
         if (state.artworkURL && artwork.isEmpty()) artwork.setExternalURL(state.artworkURL);
     }
 
-    function saveDraft() { persistence.save(storageKey, getState()); }
+    function saveDraft() {
+        if (isRestoring) return;
+        if (isNew) persistence.save(storageKey, getState());
+        else saveEdit();
+    }
 
     function loadDraft() {
         if (persistence.clearIfPending(storageKey)) return;
         const saved = persistence.load(storageKey);
         if (saved) setState(saved);
     }
+
+    [urlInput, titleInput, subtitleInput, categoryInput].forEach(input => input?.addEventListener('input', saveDraft));
+
+    if (!isNew) {
+        restoreEdit();
+        return;
+    }
+
+    // ─── Create-only: URL autofill & preview ──────────────────────────────────
+
+    const metadata = new MetadataController({ endpoint: '/catalogue/new/metadata' });
 
     const autofill = {
         async fetchAndApply(url) {
@@ -131,12 +182,8 @@ document.addEventListener('DOMContentLoaded', () => {
     retryPendingMetadata(autofill);
     loadDraft();
 
-    urlInput?.addEventListener('input', saveDraft);
     urlInput?.addEventListener('change', () => autofill.fetchAndApply(urlInput.value.trim()));
     urlInput?.addEventListener('blur',   () => autofill.fetchAndApply(urlInput.value.trim()));
-    titleInput?.addEventListener('input',    saveDraft);
-    subtitleInput?.addEventListener('input', saveDraft);
-    categoryInput?.addEventListener('input', saveDraft);
     categoryInput?.addEventListener('change', checkCategoryHint);
     categoryInput?.addEventListener('blur',   checkCategoryHint);
 

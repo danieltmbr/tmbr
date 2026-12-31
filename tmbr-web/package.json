@@ -1,0 +1,7 @@
+{
+  "name": "tmbr-web-e2e",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
+  }
+}
