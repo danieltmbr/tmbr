@@ -142,6 +142,7 @@ private extension CitationMarkdownFormatter {
 // MARK: - SourceRange → String.Index
 
 /// Converts a swift-markdown `SourceRange` (1-based line/column) to `Range<String.Index>`.
+/// Columns count UTF-8 bytes, not characters: `é` is two columns wide.
 /// Returns `nil` if either bound can't be found in the given source string.
 private func sourceRange(of range: SourceRange, in source: String) -> Range<String.Index>? {
     var line = 1, col = 1
@@ -161,7 +162,7 @@ private func sourceRange(of range: SourceRange, in source: String) -> Range<Stri
             upper = idx
             break
         }
-        if source[idx].isNewline { line += 1; col = 1 } else { col += 1 }
+        if source[idx].isNewline { line += 1; col = 1 } else { col += source[idx].utf8.count }
         source.formIndex(after: &idx)
     }
     // The upper bound may land exactly at endIndex, which the loop exits before checking.
