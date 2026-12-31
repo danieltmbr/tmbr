@@ -34,7 +34,7 @@
 main > form {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-parts);
+    gap: var(--gap-groups);
     
     flex: 1 1 auto;
     min-height: 0;
@@ -48,7 +48,8 @@ form section:not([hidden]),
 .music-type-fields:not([hidden]) {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-within);
+    /* Wide enough that the backgrounds of two fields never touch. */
+    gap: var(--gap-between);
 }
 
 form section :is(h3, h4) {
@@ -61,10 +62,6 @@ form section h4 {
     font-size: inherit;
 }
 
-form section > :is(h3, header) {
-    margin-bottom: calc(var(--gap-between) - var(--gap-within));
-}
-
 /* A field looks like the text it will become. Negative margins trim it to the text itself, so gaps
    are the same as on the finished page; only the background on hover and focus overhangs. */
 form :is(input.text-input, textarea) {
@@ -72,7 +69,7 @@ form :is(input.text-input, textarea) {
     inline-size: calc(100% + 2 * var(--hang));
     margin-inline: calc(var(--hang) * -1);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: none;
     background: transparent;
     color: inherit;
@@ -91,9 +88,11 @@ form :is(input, textarea)::placeholder {
     opacity: 1;
 }
 
+/* Large text grows faster than the gaps, so the height stops just short of the next field. */
 form input.text-input {
-    block-size: 2.1em;
-    margin-block: calc((1cap - 2.1em) / 2);
+    --field: min(2.1em, calc(var(--gap-between) + 1cap - 0.4rem));
+    block-size: var(--field);
+    margin-block: calc((1cap - var(--field)) / 2);
     padding: 0 var(--hang);
 }
 
@@ -114,13 +113,12 @@ form .editor-actions {
     align-items: center;
     justify-content: space-between;
     gap: var(--gap-within);
-    margin-block-start: calc(var(--gap-groups) - var(--gap-parts));
     flex: 0 0 auto;
     font-size: var(--text-control);
 }
 
 form :is(.editor-error, #autofill-status) {
-    margin: calc(var(--gap-groups) - var(--gap-parts)) 0 0;
+    margin: 0;
     font-size: var(--text-detail);
     flex: 0 0 auto;
 }
@@ -177,7 +175,7 @@ button.link {
 
 form .editor-actions .primary {
     padding: 0.7rem 1.2rem;
-    border-radius: 6px;
+    border-radius: var(--radius);
     line-height: 1.2;
 }
 
@@ -225,19 +223,22 @@ form section > header {
     width: 120px;
     aspect-ratio: 1;
     margin: 0;
-    border-radius: 5px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: var(--input-background-hover);
     cursor: pointer;
     flex-shrink: 0;
 }
 
+/* As tall as the heading and three fields beside it. */
 .image-picker.portrait {
+    width: 96px;
     aspect-ratio: 2 / 3;
 }
 
 @media (max-width: 480px) {
-    .image-picker {
+    .image-picker,
+    .image-picker.portrait {
         width: 88px;
     }
 }
@@ -406,23 +407,30 @@ form section > header {
 .note-wrapper {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-within);
+    gap: var(--gap-between);
 }
 
 .note-wrapper ~ .note-wrapper {
-    margin-block-start: calc(var(--gap-groups) - var(--gap-within));
+    margin-block-start: calc(var(--gap-groups) - var(--gap-between));
 }
 
 .note-wrapper textarea.note-body {
     min-block-size: calc(3lh + 2 * var(--hang));
 }
 
-/* On a line of their own above the text, never on top of it. */
+/* Where the finished note has its date: above the text, from the same left edge. */
 .note-controls {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
     gap: var(--gap-within);
+}
+
+.note-controls > .note-toggle {
+    margin-inline-start: auto;
+}
+
+:is(.note-access, label.access, .type-picker label) > input {
+    margin: 0;
 }
 
 .note-access,
@@ -518,16 +526,12 @@ main > form > header {
 
 main > form > :is(input.title, header) {
     flex: none;
-    margin-block-end: calc(var(--gap-groups) - var(--gap-parts));
 }
 
 main > form input.text-input.title {
+    --field: 2.1em;
     font-size: var(--text-title);
     font-weight: 700;
-}
-
-main > form > input.text-input.title {
-    margin-block-end: calc((1cap - 2.1em) / 2 + var(--gap-groups) - var(--gap-parts));
 }
 
 main > form > header > input.text-input.title {
@@ -544,7 +548,6 @@ main > form > textarea {
 /* The description belongs to the story like its date does on the finished page. */
 main > form > textarea + input.text-input {
     flex: none;
-    margin-block-start: calc((1cap - 2.1em) / 2 + var(--gap-groups) - var(--gap-parts));
 }
 
 main > form .editor-actions > div {
@@ -582,7 +585,7 @@ form > section {
 body.dragging-target-details #details-section::after,
 body.dragging-target-notes #notes-section::after {
     position: absolute;
-    inset: -8px;
+    inset: calc(var(--hang) * -1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -593,7 +596,7 @@ body.dragging-target-notes #notes-section::after {
     font-size: var(--text-control);
     letter-spacing: 0.2px;
     pointer-events: none;
-    border-radius: 10px;
+    border-radius: var(--radius);
     z-index: 10;
 }
 
@@ -661,7 +664,7 @@ dialog::backdrop {
     flex-wrap: wrap;
     gap: var(--gap-within);
     align-items: center;
-    margin-block: calc(var(--gap-between) - var(--gap-groups)) calc(var(--gap-groups) - var(--gap-parts));
+    margin-block-start: calc(var(--gap-between) - var(--gap-groups));
 }
 
 .type-picker label {

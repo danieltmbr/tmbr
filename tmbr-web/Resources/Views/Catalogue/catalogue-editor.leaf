@@ -42,9 +42,9 @@
         </section>
 
         <section id="details-section">
-            <h3>Details</h3>
             <div class="details-content">
                 <div class="details-inputs">
+                    <h3>Details</h3>
                     <input
                         id="editor-category"
                         class="text-input"

@@ -25,10 +25,9 @@
         #extend("Catalogue/resources-editor")
 
         <section id="details-section">
-            <h3>Details</h3>
-
             <div class="details-content">
                 <div class="details-inputs">
+                    <h3>Details</h3>
                     #import("editor-fields")
                 </div>
 

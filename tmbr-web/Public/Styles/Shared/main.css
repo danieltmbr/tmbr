@@ -118,7 +118,9 @@ body {
     --gap-parts: calc(4.5rem + var(--text) * 2.6471);
     --margin-page: 2.4rem;
     --icon: min(calc(var(--text) * 1.1765), 3.3rem);
-    --hang: 0.8rem;
+    /* How far a field's background reaches beyond its text, and its rounding. */
+    --hang: 1.2rem;
+    --radius: 1.2rem;
     --control: calc(var(--text) * 2.5882);
     /* Easy to tap at any size, so it stops growing: icons side by side have to fit on a phone. */
     --control-width: min(var(--control), 4.4rem);
@@ -569,7 +571,7 @@ article.note:has(.note-edit-area) {
 article.note.editing .note-edit-area {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-within);
+    gap: var(--gap-between);
 }
 
 .note-edit-area {
@@ -610,7 +612,7 @@ article.note.editing textarea {
     padding: var(--hang);
     margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
     resize: none;
-    border-radius: 6px;
+    border-radius: var(--radius);
     overflow: hidden;
     display: block;
 }
@@ -654,7 +656,7 @@ article.note.note-unsaved > p.published-date::after,
 article.note.note-network-error textarea,
 .note-new.note-network-error textarea {
     outline: 1px solid var(--error-color);
-    border-radius: 6px;
+    border-radius: var(--radius);
 }
 
 /* Steps with a screenshot each, so they sit further apart than the lines of a list. */
@@ -886,7 +888,7 @@ main > section > header > nav > .icon > svg {
     block-size: var(--control);
     padding: 0 calc(var(--control-width) * var(--controls, 1) + var(--hang)) 0 var(--hang);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: none;
     background: var(--input-background-hover);
     color: inherit;
@@ -1421,7 +1423,7 @@ article.comment > form > a {
     margin: calc((1cap - 1lh) / 2 - var(--hang)) calc(var(--hang) * -1);
     padding: var(--hang);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius);
     outline: none;
     background: transparent;
     font: inherit;
