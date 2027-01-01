@@ -9,6 +9,7 @@ struct UpdatePreviewItemInput: Sendable {
     let previewID: PreviewID
     let title: String
     let subtitle: String?
+    /// `nil` removes the image of the item.
     let artworkID: ImageID?
     let externalLink: String?
     let categoryName: String
@@ -51,9 +52,7 @@ struct UpdatePreviewItemCommand: Command {
         preview.secondaryInfo = input.subtitle
         preview.externalLinks = [input.externalLink].compactMap { $0 }
         preview.$catalogueCategory.id = category.id
-        if let artworkID = input.artworkID {
-            preview.$image.id = artworkID
-        }
+        preview.$image.id = input.artworkID
         try await preview.save(on: database)
         preview.$catalogueCategory.value = category
         return preview

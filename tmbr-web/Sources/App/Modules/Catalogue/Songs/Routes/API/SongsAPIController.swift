@@ -24,9 +24,8 @@ struct SongsAPIController: RouteCollection {
             let songs = try await request.commands.songs.list(input)
             let previewIDs = songs.map { $0.$preview.id }
             let notesByPreviewID = try await request.commands.notes.grouped(previewIDs)
-            let baseURL = request.baseURL
             return try PageResult(from: songs, limit: input.limit) { song in
-                try SongResponse(song: song, notes: notesByPreviewID[song.$preview.id] ?? [], baseURL: baseURL)
+                try SongResponse(song: song, notes: notesByPreviewID[song.$preview.id] ?? [])
             }
         }
 
@@ -50,8 +49,7 @@ struct SongsAPIController: RouteCollection {
             async let notes = request.commands.notes.query(id: songID, of: Song.previewType)
             return try SongResponse(
                 song: await song,
-                notes: await notes,
-                baseURL: request.baseURL
+                notes: await notes
             )
         }
         
@@ -72,8 +70,7 @@ struct SongsAPIController: RouteCollection {
                 let notes = try await commands.notes.query(id: created.requireID(), of: Song.previewType)
                 return try SongResponse(
                     song: song,
-                    notes: notes,
-                    baseURL: request.baseURL
+                    notes: notes
                 )
             }
         })
@@ -98,7 +95,7 @@ struct SongsAPIController: RouteCollection {
                 }
                 let song = try await commands.songs.fetch(songID, for: .read)
                 let notes = try await commands.notes.query(id: songID, of: Song.previewType)
-                return try SongResponse(song: song, notes: notes, baseURL: request.baseURL)
+                return try SongResponse(song: song, notes: notes)
             }
         }
 
@@ -120,7 +117,7 @@ struct SongsAPIController: RouteCollection {
             let songID = try await request.commands.songs.promote(payload.previewID).requireID()
             let song = try await request.commands.songs.fetch(songID, for: .read)
             let notes = try await request.commands.notes.query(id: songID, of: Song.previewType)
-            return try SongResponse(song: song, notes: notes, baseURL: request.baseURL)
+            return try SongResponse(song: song, notes: notes)
         }
 
         // POST /api/songs/:songID/notes
@@ -139,7 +136,7 @@ struct SongsAPIController: RouteCollection {
             let note = try await request.commands.notes.create(input)
             try await note.$attachment.load(on: request.commandDB)
             try await note.$author.load(on: request.commandDB)
-            return NoteResponse(note: note, baseURL: request.baseURL)
+            return NoteResponse(note: note)
         }
     }
 }

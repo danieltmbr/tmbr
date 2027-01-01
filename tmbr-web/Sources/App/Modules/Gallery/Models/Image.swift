@@ -53,6 +53,13 @@ final class Image: Model, @unchecked Sendable {
     @OptionalField(key: "source_url")
     var sourceURL: String?
 
+    /// Where the site serves the file. Relative to the origin of the site, so it is valid on any host:
+    /// whatever is read outside the site adds the address, such as the native app and the feeds.
+    var path: String { "/gallery/data/\(key)" }
+
+    /// Where the site serves the thumbnail. See `path`.
+    var thumbnailPath: String { "/gallery/data/\(thumbnailKey)" }
+
     init() {}
 
     convenience init(

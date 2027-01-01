@@ -9,19 +9,18 @@ extension AlbumResponse {
         album: Album,
         notes: [Note],
         trackPreviews: [Preview] = [],
-        baseURL: String,
         platform: Platform<AlbumMetadata> = .album
     ) throws {
         self.init(
             id: album.id!,
             access: album.access,
             artist: album.artist,
-            artwork: album.artwork.map { ImageResponse(image: $0, baseURL: baseURL) },
+            artwork: album.artwork.map { ImageResponse(image: $0) },
             genre: album.genre,
-            notes: notes.map { NoteResponse(note: $0, baseURL: baseURL) },
+            notes: notes.map { NoteResponse(note: $0) },
             owner: UserResponse(user: album.owner),
-            preview: PreviewResponse(preview: album.preview, baseURL: baseURL),
-            post: try album.post.map { try PostResponse(post: $0, baseURL: baseURL) },
+            preview: PreviewResponse(preview: album.preview),
+            post: try album.post.map { try PostResponse(post: $0) },
             releaseDate: album.releaseDate,
             resources: album.resourceURLs.compactMap(platform.hyperlink),
             title: album.title,

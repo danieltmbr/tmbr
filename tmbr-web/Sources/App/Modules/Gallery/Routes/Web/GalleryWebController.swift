@@ -117,7 +117,7 @@ struct GalleryWebController: RouteCollection {
         let payload = try req.content.decode(ImageUploadPayload.self)
         let image = try await req.commands.gallery.add(AddImageInput(payload: payload))
         let alt = image.alt ?? image.key
-        return Response(markdown: "![\(alt)](\(req.baseURL)/gallery/data/\(image.key))")
+        return Response(markdown: "![\(alt)](\(image.path))")
     }
 
     @Sendable
@@ -132,8 +132,7 @@ struct GalleryWebController: RouteCollection {
             error: error.localizedDescription,
             image: ImageViewModel(
                 imageID: imageID,
-                image: image,
-                baseURL: request.baseURL
+                image: image
             ),
             submit: Form.Submit(
                 action: "/gallery/\(imageID)/edit",
@@ -152,15 +151,5 @@ extension Response {
         self.init(status: .ok)
         headers.contentType = .plainText
         body = Body(string: markdown)
-    }
-}
-
-extension Request {
-    var baseURL: String {
-        let proto = headers["X-Forwarded-Proto"].first ?? "https"
-        guard let host = headers.first(name: .host) else {
-            return "\(proto)://localhost"
-        }
-        return "\(proto)://\(host)"
     }
 }

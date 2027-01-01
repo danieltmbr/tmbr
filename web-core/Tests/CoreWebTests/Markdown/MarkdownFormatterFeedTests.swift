@@ -6,7 +6,7 @@ struct MarkdownFormatterFeedTests {
 
     @Test("Lines become <br /> and stanzas stay separate paragraphs")
     func poem() {
-        let html = MarkdownFormatter.feed.format("""
+        let html = MarkdownFormatter.feed(siteURL: "https://tmbr.test").format("""
         Rabul ejtetted szívemet,\u{20}
         De nem tartottad fogva.
 
@@ -20,12 +20,12 @@ struct MarkdownFormatterFeedTests {
 
     @Test("Windows line endings, as submitted by the web editor, break lines too")
     func windowsLineEndings() {
-        #expect(MarkdownFormatter.feed.format("one\r\ntwo").contains("one<br />two"))
+        #expect(MarkdownFormatter.feed(siteURL: "https://tmbr.test").format("one\r\ntwo").contains("one<br />two"))
     }
 
     @Test("A citation on its own line leaves no backslash behind")
     func citation() {
-        let html = MarkdownFormatter.feed.format("""
+        let html = MarkdownFormatter.feed(siteURL: "https://tmbr.test").format("""
         > First line,
         > second line.
         > ^[Someone, A Book](cite: book)
@@ -77,5 +77,16 @@ struct MarkdownFormatterExcerptTests {
     @Test("Text without paragraphs has no excerpt")
     func empty() {
         #expect(MarkdownFormatter.excerpt().format("![alt](/image.png)") == "")
+    }
+
+    @Test("Images of this site get their full address, others keep theirs", arguments: [
+        ("/gallery/data/a.png", "https://tmbr.test/gallery/data/a.png"),
+        ("https://tmbr.me/gallery/data/a.png", "https://tmbr.me/gallery/data/a.png"),
+        ("//example.com/a.png", "//example.com/a.png"),
+    ])
+    func imageAddresses(source: String, address: String) {
+        let formatter = MarkdownFormatter.feed(siteURL: "https://tmbr.test")
+        #expect(formatter.format("![A photo](\(source))").contains("<img src=\"\(address)\""))
+        #expect(formatter.format("Text ^[![A photo](\(source))](cite: book)").contains("<img src=\"\(address)\""))
     }
 }

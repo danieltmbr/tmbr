@@ -29,9 +29,8 @@ struct QuotesAPIController: RouteCollection {
         let nextCursor: String? = quotes.count > page.limit
             ? trimmed.last?.createdAt.map { formatter.string(from: $0) } ?? nil
             : nil
-        let baseURL = request.baseURL
         return PageResult(
-            items: try trimmed.map { try QuoteResponse(quote: $0, baseURL: baseURL) },
+            items: try trimmed.map { try QuoteResponse(quote: $0) },
             nextCursor: nextCursor
         )
     }
@@ -40,6 +39,6 @@ struct QuotesAPIController: RouteCollection {
     private func random(request: Request) async throws -> QuoteResponse {
         let payload = try request.query.decode(QuoteQueryPayload.self)
         let quote = try await request.commands.quotes.random(RandomQuoteInput(categoryIDs: payload.categoryIDs))
-        return try QuoteResponse(quote: quote, baseURL: request.baseURL)
+        return try QuoteResponse(quote: quote)
     }
 }

@@ -82,17 +82,11 @@ struct AlbumEditorViewModel: Encodable, Sendable {
         album: Album,
         notes: [Note],
         tracks: [TrackViewModel] = [],
-        baseURL: String,
         csrf: String?
     ) throws {
         let id = try album.requireID()
         let artworkId = album.$artwork.id
-        let artworkThumbnailURL: String?
-        if let artwork = album.artwork {
-            artworkThumbnailURL = "\(baseURL)/gallery/data/\(artwork.thumbnailKey)"
-        } else {
-            artworkThumbnailURL = nil
-        }
+        let artworkThumbnailURL = album.artwork?.thumbnailPath
         self.init(
             id: id,
             pageTitle: "Edit '\(album.title)'",
@@ -152,7 +146,6 @@ extension Page {
                 album: album,
                 notes: notes,
                 tracks: tracks,
-                baseURL: request.baseURL,
                 csrf: csrf
             )
         }

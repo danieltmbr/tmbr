@@ -1,3 +1,4 @@
+@testable import Backend
 import Foundation
 import Testing
 import Vapor
@@ -9,6 +10,7 @@ struct EndToEndTests {
     @Test("Browser tests pass")
     func playwright() async throws {
         try await withTestApp { app in
+            app.imageService = DefaultImageService(storage: InMemoryFileStorage())
             let (_, headers) = try await makeTestUser(role: .author, on: app)
             try await app.server.start(address: .hostname("127.0.0.1", port: 0))
             let port = try #require(app.http.server.shared.localAddress?.port)

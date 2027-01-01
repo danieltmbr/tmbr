@@ -89,7 +89,6 @@ struct BookViewModel: Encodable, Sendable {
     init(
         book: Book,
         notes: [Note],
-        baseURL: String,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<BookMetadata> = .book
@@ -100,7 +99,7 @@ struct BookViewModel: Encodable, Sendable {
             author: book.author,
             allowsNewNote: allowsNewNote,
             cover: book.cover.flatMap {
-                ImageViewModel(image: $0, baseURL: baseURL)
+                ImageViewModel(image: $0)
             },
             info: {
                 let parts = [book.genre, book.releaseDate?.formatted(.releaseDate)].compactMap(\.self).filter { !$0.isEmpty }
@@ -135,7 +134,6 @@ extension Page {
             return try BookViewModel(
                 book: resolvedBook,
                 notes: await notesTask,
-                baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

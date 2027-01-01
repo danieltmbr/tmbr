@@ -75,17 +75,11 @@ struct BookEditorViewModel: Encodable, Sendable {
     init(
         book: Book,
         notes: [Note],
-        baseURL: String,
         csrf: String?
     ) throws {
         let id = try book.requireID()
         let coverId = book.$cover.id
-        let coverThumbnailURL: String?
-        if let cover = book.cover {
-            coverThumbnailURL = "\(baseURL)/gallery/data/\(cover.thumbnailKey)"
-        } else {
-            coverThumbnailURL = nil
-        }
+        let coverThumbnailURL = book.cover?.thumbnailPath
         self.init(
             id: id,
             pageTitle: "Edit '\(book.title)'",
@@ -139,7 +133,6 @@ extension Page {
             return try await BookEditorViewModel(
                 book: book,
                 notes: notes,
-                baseURL: request.baseURL,
                 csrf: csrf
             )
         }

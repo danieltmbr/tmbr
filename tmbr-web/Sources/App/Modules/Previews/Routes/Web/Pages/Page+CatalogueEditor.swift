@@ -10,7 +10,10 @@ struct CatalogueEditorViewModel: Encodable, Sendable {
     private let url: String?
     private let title: String
     private let subtitle: String?
+    private let artworkID: ImageID?
+    /// Address on another site, to be downloaded when the item is saved.
     private let artworkURL: String?
+    private let artworkThumbnailURL: String?
     private let category: String
     private let access: String
     private let categories: [String]
@@ -22,6 +25,8 @@ struct CatalogueEditorViewModel: Encodable, Sendable {
         url: String? = nil,
         title: String = "",
         subtitle: String? = nil,
+        artworkID: ImageID? = nil,
+        artworkThumbnailURL: String? = nil,
         artworkURL: String? = nil,
         category: String = "",
         access: Access = .public,
@@ -33,7 +38,9 @@ struct CatalogueEditorViewModel: Encodable, Sendable {
         self.url = url
         self.title = title
         self.subtitle = subtitle
+        self.artworkID = artworkID
         self.artworkURL = artworkURL
+        self.artworkThumbnailURL = artworkThumbnailURL ?? artworkURL
         self.category = category
         self.access = access.rawValue
         self.categories = categories
@@ -66,15 +73,14 @@ extension Page {
             let resolvedPreview = try await preview
             try await request.permissions.previews.edit.grant(resolvedPreview)
             let categoryNames = try await request.commands.catalogueCategories.list().map(\.name)
-            let baseURL = request.baseURL
-            let artworkURL: String? = resolvedPreview.image.map { "\(baseURL)/gallery/data/\($0.thumbnailKey)" }
             let notes = try await existingNotes
             return CatalogueEditorViewModel(
                 previewID: previewID,
                 url: resolvedPreview.externalLinks.first,
                 title: resolvedPreview.primaryInfo,
                 subtitle: resolvedPreview.secondaryInfo,
-                artworkURL: artworkURL,
+                artworkID: resolvedPreview.$image.id,
+                artworkThumbnailURL: resolvedPreview.image?.thumbnailPath,
                 category: resolvedPreview.catalogueCategory?.name ?? "",
                 access: resolvedPreview.parentAccess,
                 categories: categoryNames,

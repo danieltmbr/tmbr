@@ -16,9 +16,11 @@ public struct ImageResponse: Codable, Sendable {
 
     public let alt: String?
 
-    public let url: String
+    /// Relative to the origin of the site: resolve it against the address of the API.
+    public let path: String
 
-    public let thumbnailUrl: String
+    /// Relative to the origin of the site, like `path`.
+    public let thumbnailPath: String
 
     public let size: ImageSize
 
@@ -27,15 +29,15 @@ public struct ImageResponse: Codable, Sendable {
     public init(
         id: ImageID?,
         alt: String?,
-        url: String,
-        thumbnailUrl: String,
+        path: String,
+        thumbnailPath: String,
         size: ImageSize,
         uploadedAt: Date
     ) {
         self.id = id
         self.alt = alt
-        self.url = url
-        self.thumbnailUrl = thumbnailUrl
+        self.path = path
+        self.thumbnailPath = thumbnailPath
         self.size = size
         self.uploadedAt = uploadedAt
     }

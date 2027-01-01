@@ -122,7 +122,7 @@ struct GalleryAccessTests {
             ] {
                 try await upload(data, named: name, as: headers, app: app) { res async throws in
                     #expect(res.status == .ok, "\(name)")
-                    #expect(try res.content.decode(ImageResponse.self).url.hasSuffix(".\(stored)"), "\(name)")
+                    #expect(try res.content.decode(ImageResponse.self).path.hasSuffix(".\(stored)"), "\(name)")
                 }
             }
         }
@@ -146,7 +146,7 @@ struct GalleryAccessTests {
             let (_, headers) = try await makeTestUser(role: .author, on: app)
             var path = ""
             try await upload(Self.svg, named: "a.svg", as: headers, app: app) { res async throws in
-                path = try #require(URL(string: try res.content.decode(ImageResponse.self).url)).path
+                path = try res.content.decode(ImageResponse.self).path
             }
             var etag = ""
             try await app.testing().test(.GET, path) { res async in

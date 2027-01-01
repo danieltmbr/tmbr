@@ -25,8 +25,8 @@
                 spellcheck="true"
             />
             <p><strong>Size:</strong> #(image.width) x #(image.height)</p>
-            <p><strong>URL:</strong> #(image.url)</p>
-            <p><strong>Thumbnail:</strong> #(image.thumbnailURL)</p>
+            <p><strong>URL:</strong> <a href="#(image.url)">#(image.url)</a></p>
+            <p><strong>Thumbnail:</strong> <a href="#(image.thumbnailURL)">#(image.thumbnailURL)</a></p>
             <p><strong>Uploaded:</strong> #(image.uploadedAt)</p>
 
             #if(error):

@@ -31,8 +31,7 @@ extension Page {
             let mapper = CatalogueQueryMapper(categories: allCategories)
             let input = ListQuotesInput(term: payload.term, categoryIDs: mapper.quoteCategoryIDs(from: payload), page: nil)
             let quotes: [Quote] = try await req.commands.quotes.list(input)
-            let baseURL = req.baseURL
-            let responses = try quotes.map { try QuoteResponse(quote: $0, baseURL: baseURL) }
+            let responses = try quotes.map { try QuoteResponse(quote: $0) }
             let typeItems = allCategories
                 .filter { $0.parentSlug == nil }
                 .map { cat in

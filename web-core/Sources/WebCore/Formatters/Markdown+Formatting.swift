@@ -26,11 +26,15 @@ public struct MarkdownFormatter: Sendable {
         return MarkdownFormatter { markdown in formatter.format(markdown) }
     }
 
-    /// Renders markdown to HTML that keeps its line breaks without our stylesheet (RSS readers).
-    public static let feed: MarkdownFormatter = {
+    /// Renders markdown to HTML for RSS readers: it keeps its line breaks without our stylesheet, and
+    /// images of this site, which posts refer to by their path, get their full address.
+    /// - Parameter siteURL: Public origin of the site, without a slash at the end.
+    public static func feed(siteURL: String) -> MarkdownFormatter {
         let formatter = CitationMarkdownFormatter(hardLineBreaks: true)
-        return MarkdownFormatter { markdown in formatter.format(markdown) }
-    }()
+        return MarkdownFormatter { markdown in
+            formatter.format(markdown).replacing(#/<img src="(?=/[^/])/#, with: "<img src=\"\(siteURL)")
+        }
+    }
 
     /// The opening of the text as a single plain line: no formatting, images or citations.
     /// Longer texts are cut after `maxLines` lines, or between words, and end with an ellipsis.

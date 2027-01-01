@@ -394,7 +394,7 @@ class GalleryController {
             });
             
             btn.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/uri-list', url);
+                e.dataTransfer.setData('text/uri-list', new URL(url, location.href).href);
                 e.dataTransfer.setData('text/plain', url);
                 e.dataTransfer.setData('text/html', `<img src="${url}" alt="${alt}">`);
                 e.dataTransfer.setData('application/x-editor-markdown', markdown);

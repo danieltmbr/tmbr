@@ -40,15 +40,14 @@ struct CatalogueAPIController: RouteCollection {
             throw Abort(.badRequest, reason: "Invalid preview ID")
         }
         let preview = try await request.commands.previews.fetch(previewID, for: .read)
-        let baseURL = request.baseURL
         // ?notes=true embeds notes for native-app per-item refresh (mirrors listOrphans). Without
         // the flag the response is unchanged so existing web callers are unaffected.
         let includeNotes = (try? request.query.get(Bool.self, at: "notes")) ?? false
         let notes: [NoteResponse]? = includeNotes
             ? (try await request.commands.notes.grouped([previewID])[previewID] ?? [])
-                .map { NoteResponse(note: $0, baseURL: baseURL) }
+                .map { NoteResponse(note: $0) }
             : nil
-        return PreviewResponse(preview: preview, baseURL: baseURL, notes: notes)
+        return PreviewResponse(preview: preview, notes: notes)
     }
 
     @Sendable
@@ -62,7 +61,7 @@ struct CatalogueAPIController: RouteCollection {
         let note = try await request.commands.notes.create(input)
         try await note.$attachment.load(on: request.commandDB)
         try await note.$author.load(on: request.commandDB)
-        return NoteResponse(note: note, baseURL: request.baseURL)
+        return NoteResponse(note: note)
     }
 
     @Sendable
@@ -86,7 +85,7 @@ struct CatalogueAPIController: RouteCollection {
             ownerID: userID
         )
         let preview = try await request.commands.previews.create(input)
-        return PreviewResponse(preview: preview, baseURL: request.baseURL)
+        return PreviewResponse(preview: preview)
     }
 
     @Sendable
@@ -117,7 +116,6 @@ struct CatalogueAPIController: RouteCollection {
         let limit = pageQuery.limit
         let input = PreviewQueryInput(kind: .orphan, since: pageQuery.since, before: pageQuery.cursorDate, limit: limit + 1)
         let previews = try await request.commands.previews.list(input)
-        let baseURL = request.baseURL
 
         // ?notes=true embeds each orphan's notes (sync needs them; orphans have no per-type endpoint).
         let includeNotes = (try? request.query.get(Bool.self, at: "notes")) ?? false
@@ -127,9 +125,9 @@ struct CatalogueAPIController: RouteCollection {
 
         return PageResult(from: previews, limit: limit) { preview in
             let embedded: [NoteResponse]? = includeNotes
-                ? (preview.id.flatMap { notesByPreviewID[$0] } ?? []).map { NoteResponse(note: $0, baseURL: baseURL) }
+                ? (preview.id.flatMap { notesByPreviewID[$0] } ?? []).map { NoteResponse(note: $0) }
                 : nil
-            return PreviewResponse(preview: preview, baseURL: baseURL, notes: embedded)
+            return PreviewResponse(preview: preview, notes: embedded)
         }
     }
 
@@ -138,8 +136,7 @@ struct CatalogueAPIController: RouteCollection {
         let payload = try request.content.decode(CatalogueQueryPayload.self)
         let input = mapper.toPreviewQuery(from: payload)
         let previews = try await request.commands.previews.list(input)
-        let baseURL = request.baseURL
-        return previews.map { PreviewResponse(preview: $0, baseURL: baseURL) }
+        return previews.map { PreviewResponse(preview: $0) }
     }
     
     @Sendable
@@ -154,11 +151,10 @@ struct CatalogueAPIController: RouteCollection {
             limit: payload.limit ?? 20
         )
         let result = try await request.commands.catalogue.search(input)
-        let baseURL = request.baseURL
         let nextCursor = result.nextCursor.map { ISO8601DateFormatter().string(from: $0) }
         return CatalogueSearchResponse(
-            items: result.previews.map { PreviewResponse(preview: $0, baseURL: baseURL) },
-            notes: result.noteMatches.map { NoteResponse(note: $0, baseURL: baseURL) },
+            items: result.previews.map { PreviewResponse(preview: $0) },
+            notes: result.noteMatches.map { NoteResponse(note: $0) },
             nextCursor: nextCursor
         )
     }
@@ -168,7 +164,7 @@ struct CatalogueAPIController: RouteCollection {
         let payload = try request.query.decode(CatalogueQueryPayload.self)
         let input = ListQuotesInput(term: payload.term, categoryIDs: mapper.quoteCategoryIDs(from: payload), page: nil)
         let quotes = try await request.commands.quotes.list(input)
-        return try quotes.map { try QuoteResponse(quote: $0, baseURL: request.baseURL) }
+        return try quotes.map { try QuoteResponse(quote: $0) }
     }
 
     @Sendable
@@ -176,7 +172,7 @@ struct CatalogueAPIController: RouteCollection {
         let payload = try request.content.decode(CatalogueQueryPayload.self)
         let input = RandomQuoteInput(categoryIDs: mapper.quoteCategoryIDs(from: payload))
         let quote = try await request.commands.quotes.random(input)
-        return try QuoteResponse(quote: quote, baseURL: request.baseURL)
+        return try QuoteResponse(quote: quote)
     }
 }
 

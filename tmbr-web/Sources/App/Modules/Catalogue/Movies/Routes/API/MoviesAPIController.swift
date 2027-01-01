@@ -24,9 +24,8 @@ struct MoviesAPIController: RouteCollection {
             let movies = try await request.commands.movies.list(input)
             let previewIDs = movies.map { $0.$preview.id }
             let notesByPreviewID = try await request.commands.notes.grouped(previewIDs)
-            let baseURL = request.baseURL
             return try PageResult(from: movies, limit: input.limit) { movie in
-                try MovieResponse(movie: movie, baseURL: baseURL, notes: notesByPreviewID[movie.$preview.id] ?? [])
+                try MovieResponse(movie: movie, notes: notesByPreviewID[movie.$preview.id] ?? [])
             }
         }
 
@@ -50,7 +49,6 @@ struct MoviesAPIController: RouteCollection {
             async let notes = request.commands.notes.query(id: movieID, of: Movie.previewType)
             return try MovieResponse(
                 movie: try await movie,
-                baseURL: request.baseURL,
                 notes: try await notes
             )
         }
@@ -72,7 +70,6 @@ struct MoviesAPIController: RouteCollection {
                 let notes = try await commands.notes.query(id: created.requireID(), of: Movie.previewType)
                 return try MovieResponse(
                     movie: movie,
-                    baseURL: request.baseURL,
                     notes: notes
                 )
             }
@@ -98,7 +95,7 @@ struct MoviesAPIController: RouteCollection {
                 }
                 let movie = try await commands.movies.fetch(movieID, for: .read)
                 let notes = try await commands.notes.query(id: movieID, of: Movie.previewType)
-                return try MovieResponse(movie: movie, baseURL: request.baseURL, notes: notes)
+                return try MovieResponse(movie: movie, notes: notes)
             }
         }
 
@@ -127,7 +124,7 @@ struct MoviesAPIController: RouteCollection {
             let note = try await request.commands.notes.create(input)
             try await note.$attachment.load(on: request.commandDB)
             try await note.$author.load(on: request.commandDB)
-            return NoteResponse(note: note, baseURL: request.baseURL)
+            return NoteResponse(note: note)
         }
     }
 }

@@ -99,7 +99,6 @@ extension Page {
                 limit: nil
             )
             let result = try await search(input)
-            let baseURL = req.baseURL
             let compose = ComposePopupViewModel(req.permissions.compose(.standard))
 
             let typeItems = allCategories
@@ -119,8 +118,8 @@ extension Page {
                     path: "/catalogue"
                 ),
                 panels: [.types(typeItems)],
-                previews: result.previews.map { PreviewViewModel(preview: $0, baseURL: baseURL) }
-                    + result.noteMatches.map { PreviewViewModel(preview: $0.attachment, baseURL: baseURL, isNoteMatch: true) },
+                previews: result.previews.map { PreviewViewModel(preview: $0) }
+                    + result.noteMatches.map { PreviewViewModel(preview: $0.attachment, isNoteMatch: true) },
                 term: payload.term,
                 compose: compose
             )

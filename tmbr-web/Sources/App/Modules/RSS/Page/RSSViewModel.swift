@@ -21,7 +21,7 @@ struct RSSViewModel: Encodable {
         init(
             post: Post,
             siteURL: String,
-            markdownFormatter: MarkdownFormatter = .feed,
+            markdownFormatter: MarkdownFormatter,
             nameFormatter: NameFormatter = .author
         ) throws {
             self.author = nameFormatter.format(
@@ -59,7 +59,8 @@ struct RSSViewModel: Encodable {
         self.description = description
         self.feedURL = siteURL + path
         self.language = language?.rawValue
-        self.posts = try posts.map { try Item(post: $0, siteURL: siteURL) }
+        let markdownFormatter = MarkdownFormatter.feed(siteURL: siteURL)
+        self.posts = try posts.map { try Item(post: $0, siteURL: siteURL, markdownFormatter: markdownFormatter) }
         self.title = title
         self.url = siteURL
     }

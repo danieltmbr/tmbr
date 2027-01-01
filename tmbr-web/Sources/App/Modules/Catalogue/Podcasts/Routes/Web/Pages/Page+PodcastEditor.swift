@@ -85,17 +85,11 @@ struct PodcastEditorViewModel: Encodable, Sendable {
     init(
         podcast: Podcast,
         notes: [Note],
-        baseURL: String,
         csrf: String?
     ) throws {
         let id = try podcast.requireID()
         let artworkId = podcast.$artwork.id
-        let artworkThumbnailURL: String?
-        if let artwork = podcast.artwork {
-            artworkThumbnailURL = "\(baseURL)/gallery/data/\(artwork.thumbnailKey)"
-        } else {
-            artworkThumbnailURL = nil
-        }
+        let artworkThumbnailURL = podcast.artwork?.thumbnailPath
         self.init(
             id: id,
             pageTitle: "Edit '\(podcast.episodeTitle)'",
@@ -145,7 +139,6 @@ extension Page {
             return try await PodcastEditorViewModel(
                 podcast: podcast,
                 notes: notes,
-                baseURL: request.baseURL,
                 csrf: csrf
             )
         }

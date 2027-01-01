@@ -45,43 +45,19 @@ struct ImageViewModel: Encodable, Sendable {
     }
     
     init(
-        id: ImageID,
-        key: String,
-        thumbnailKey: String,
-        alt: String,
-        size: CGSize,
-        uploadedAt: String,
-        baseURL: String
-    ) {
-        self.init(
-            id: id,
-            key: key,
-            thumbnailKey: thumbnailKey,
-            alt: alt,
-            url: "\(baseURL)/gallery/data/\(key)",
-            thumbnailURL: "\(baseURL)/gallery/data/\(thumbnailKey)",
-            width: Int(size.width),
-            height: Int(size.height),
-            uploadedAt: uploadedAt
-        )
-    }
-    
-    init(
         imageID: ImageID,
-        image: Image,
-        baseURL: String
+        image: Image
     ) {
         self.init(
             id: imageID,
             key: image.key,
             thumbnailKey: image.thumbnailKey,
             alt: image.alt ?? image.key,
-            size: CGSize(
-                width: image.size.width,
-                height: image.size.height
-            ),
-            uploadedAt: (image.uploadedAt ?? .now).formatted(.publishDate),
-            baseURL: baseURL
+            url: image.path,
+            thumbnailURL: image.thumbnailPath,
+            width: image.size.width,
+            height: image.size.height,
+            uploadedAt: (image.uploadedAt ?? .now).formatted(.publishDate)
         )
     }
     
@@ -99,9 +75,9 @@ struct ImageViewModel: Encodable, Sendable {
         )
     }
 
-    init?(image: Image, baseURL: String) {
+    init?(image: Image) {
         guard let imageID = image.id else { return nil }
-        self.init(imageID: imageID, image: image, baseURL: baseURL)
+        self.init(imageID: imageID, image: image)
     }
 }
 
@@ -119,8 +95,7 @@ extension Page {
             let image = try await request.commands.gallery.fetch(imageID, for: .read)
             return ImageViewModel(
                 imageID: imageID,
-                image: image,
-                baseURL: request.baseURL
+                image: image
             )
         }
     }

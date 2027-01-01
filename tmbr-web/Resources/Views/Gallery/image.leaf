@@ -10,8 +10,8 @@
         <div>
             <p>#(alt)</p>
             <p><strong>Size:</strong> #(width) x #(height)</p>
-            <p><strong>URL:</strong> #(url)</p>
-            <p><strong>Thumbnail:</strong> #(thumbnailURL)</p>
+            <p><strong>URL:</strong> <a href="#(url)">#(url)</a></p>
+            <p><strong>Thumbnail:</strong> <a href="#(thumbnailURL)">#(thumbnailURL)</a></p>
             <p><strong>Uploaded:</strong> #(uploadedAt)</p>
         </div>
     </section>

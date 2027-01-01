@@ -19,7 +19,7 @@ struct QuoteItemViewModel: Encodable, Sendable {
         sourceTitle = src.title
         sourceSubtitle = src.subtitle
         sourceType = src.type
-        imageURL = src.preview?.image?.thumbnailUrl
+        imageURL = src.preview?.image?.thumbnailPath
         switch src.kind {
         case .note:
             sourceURL = src.preview?.id.map { "/catalogue/item/\($0)" } ?? "/catalogue"
@@ -61,7 +61,7 @@ extension Page {
     static var randomQuote: Self {
         Page(template: .quote) { req in
             let quote = try? await req.commands.quotes.random(RandomQuoteInput())
-            let quoteResponse = try quote.map { try QuoteResponse(quote: $0, baseURL: req.baseURL) }
+            let quoteResponse = try quote.map { try QuoteResponse(quote: $0) }
             return QuoteRandomViewModel(quote: quoteResponse)
         }
     }
@@ -72,7 +72,7 @@ extension Page {
                 throw Abort(.badRequest, reason: "Invalid quote ID")
             }
             let quote = try await req.commands.quotes.fetch(quoteID)
-            let quoteResponse = try QuoteResponse(quote: quote, baseURL: req.baseURL)
+            let quoteResponse = try QuoteResponse(quote: quote)
             // Permalink page: the URL is already the shareable link, no share button needed.
             return QuoteRandomViewModel(meta: try HeadMetadata(quote: quote), quote: quoteResponse, isShareable: false)
         }
