@@ -79,7 +79,7 @@ extension Page {
             let post = try await req.commands.posts.fetch(postID, for: .read)
             try await post.$author.load(on: req.commandDB)
             let attachment = post.attachment.map {
-                PreviewResponse(preview: $0, baseURL: req.baseURL)
+                PreviewResponse(preview: $0)
             }
             let comments = try await CommentSectionViewModel(target: .post(postID), request: req)
             return try PostViewModel(post: post, attachment: attachment, comments: comments)

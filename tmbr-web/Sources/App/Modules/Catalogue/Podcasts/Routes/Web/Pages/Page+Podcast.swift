@@ -97,7 +97,6 @@ struct PodcastViewModel: Encodable, Sendable {
     init(
         podcast: Podcast,
         notes: [Note],
-        baseURL: String,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<PodcastMetadata> = .podcast
@@ -107,7 +106,7 @@ struct PodcastViewModel: Encodable, Sendable {
             id: podcastID,
             allowsNewNote: allowsNewNote,
             artwork: podcast.artwork.flatMap {
-                ImageViewModel(image: $0, baseURL: baseURL)
+                ImageViewModel(image: $0)
             },
             episodeNumber: podcast.episodeNumber,
             genre: podcast.genre,
@@ -143,7 +142,6 @@ extension Page {
             return try PodcastViewModel(
                 podcast: resolvedPodcast,
                 notes: await notesTask,
-                baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

@@ -14,10 +14,10 @@ struct PreviewViewModel: Encodable, Sendable {
 
     let isNoteMatch: Bool
 
-    init(preview: Preview, baseURL: String, isNoteMatch: Bool = false) {
+    init(preview: Preview, isNoteMatch: Bool = false) {
         primaryInfo = preview.primaryInfo
         secondaryInfo = preview.secondaryInfo
-        thumbnailURL = preview.image.map { "\(baseURL)/gallery/data/\($0.thumbnailKey)" }
+        thumbnailURL = preview.image?.thumbnailPath
         if let parentID = preview.parentID, let route = preview.catalogueCategory?.route {
             href = "/\(route)/\(parentID)"
         } else {

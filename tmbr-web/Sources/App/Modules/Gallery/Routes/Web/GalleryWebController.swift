@@ -117,7 +117,7 @@ struct GalleryWebController: RouteCollection {
         let payload = try req.content.decode(ImageUploadPayload.self)
         let image = try await req.commands.gallery.add(AddImageInput(payload: payload))
         let alt = image.alt ?? image.key
-        return Response(markdown: "![\(alt)](\(req.baseURL)/gallery/data/\(image.key))")
+        return Response(markdown: "![\(alt)](\(req.origin)\(image.path))")
     }
 
     @Sendable
@@ -132,8 +132,7 @@ struct GalleryWebController: RouteCollection {
             error: error.localizedDescription,
             image: ImageViewModel(
                 imageID: imageID,
-                image: image,
-                baseURL: request.baseURL
+                image: image
             ),
             submit: Form.Submit(
                 action: "/gallery/\(imageID)/edit",
@@ -155,12 +154,13 @@ extension Response {
     }
 }
 
-extension Request {
-    var baseURL: String {
-        let proto = headers["X-Forwarded-Proto"].first ?? "https"
-        guard let host = headers.first(name: .host) else {
-            return "\(proto)://localhost"
-        }
-        return "\(proto)://\(host)"
+private extension Request {
+
+    /// The address the site was opened at. Only for links in Markdown: posts are also read in feeds,
+    /// where a relative link leads nowhere. Everything else uses `Image.path`.
+    var origin: String {
+        let isSecure = application.http.server.configuration.tlsConfiguration != nil
+        let scheme = headers.first(name: .xForwardedProto) ?? (isSecure ? "https" : "http")
+        return "\(scheme)://\(headers.first(name: .host) ?? "localhost")"
     }
 }

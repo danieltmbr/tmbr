@@ -16,8 +16,10 @@ public struct ImageResponse: Codable, Sendable {
 
     public let alt: String?
 
+    /// Relative to the origin of the site: resolve it against the address of the API.
     public let url: String
 
+    /// Relative to the origin of the site, like `url`.
     public let thumbnailUrl: String
 
     public let size: ImageSize

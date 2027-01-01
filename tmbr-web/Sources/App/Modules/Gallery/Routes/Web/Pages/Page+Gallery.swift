@@ -6,9 +6,9 @@ struct GalleryViewModel: Encodable, Sendable {
     
     private let images: [ImageViewModel]
     
-    init(images: [Image], baseURL: String) {
+    init(images: [Image]) {
         self.images = images.compactMap { image in
-            ImageViewModel(image: image, baseURL: baseURL)
+            ImageViewModel(image: image)
         }
     }
 }
@@ -28,7 +28,7 @@ extension Page {
     static var gallery: Page {
         Page { request in
             let images = try await request.commands.gallery.list()
-            let model = GalleryViewModel(images: images, baseURL: request.baseURL)
+            let model = GalleryViewModel(images: images)
             let template: Template = .gallery(embedded: request.query["embedded"] ?? false)
             return try await template.render(model, with: request.view)
         }

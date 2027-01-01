@@ -17,14 +17,13 @@ struct PostsAPIController: RouteCollection {
         // ?types=poem&types=essay keeps only posts of those types.
         // All can be combined; language filtering uses the request's Accept-Language preference.
         postsRoute.get { req async throws -> PageResult<PostResponse> in
-            let baseURL = req.baseURL
             let pageQuery = try req.query.decode(PageQuery.self)
             let query = try req.query.decode(PostQueryPayload.self)
             let page = PageInput(since: pageQuery.since, before: pageQuery.cursorDate, limit: pageQuery.limit)
             let posts = try await req.commands.posts.list(
                 ListPostsInput(term: query.term, types: query.selectedTypes, page: page)
             )
-            return try PageResult(from: posts, limit: page.limit) { try PostResponse(post: $0, baseURL: baseURL) }
+            return try PageResult(from: posts, limit: page.limit) { try PostResponse(post: $0) }
         }
         
         // GET /api/posts/:postID
@@ -73,6 +72,6 @@ struct PostsAPIController: RouteCollection {
             try await attachment.$image.load(on: request.commandDB)
             try await attachment.$catalogueCategory.load(on: request.commandDB)
         }
-        return try PostResponse(post: post, baseURL: request.baseURL)
+        return try PostResponse(post: post)
     }
 }

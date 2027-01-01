@@ -76,7 +76,8 @@ document.addEventListener('DOMContentLoaded', () => {
         categoryInput.value = state.category;
         notesController?.restoreNotes(state.notes);
         if (state.artworkID) artwork.setArtwork(state.artworkID, state.artworkThumbnailURL);
-        else if (state.artworkURL !== (artwork.getExternalURL() || '')) artwork.setExternalURL(state.artworkURL);
+        else if (state.artworkURL) artwork.setExternalURL(state.artworkURL);
+        else artwork.clear();
     }
 
     function setState(state) {

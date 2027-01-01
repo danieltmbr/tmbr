@@ -12,15 +12,14 @@ extension Page {
             let term = try? req.query.get(String.self, at: "term")
             async let result = req.commands.movies.search(term)
             let compose = ComposePopupViewModel(req.permissions.compose(.movie))
-            let baseURL = req.baseURL
             let resolved = try await result
             return try CatalogueListViewModel(
                 path: "/movies",
                 pageTitle: "Movies",
                 compose: compose,
                 term: term,
-                previews: resolved.previews.map { PreviewViewModel(preview: $0, baseURL: baseURL) }
-                    + resolved.noteMatches.map { PreviewViewModel(preview: $0, baseURL: baseURL, isNoteMatch: true) }
+                previews: resolved.previews.map { PreviewViewModel(preview: $0) }
+                    + resolved.noteMatches.map { PreviewViewModel(preview: $0, isNoteMatch: true) }
             )
         }
     }

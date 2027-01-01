@@ -32,13 +32,11 @@ struct AlbumsAPIController: RouteCollection {
                 return try await group.reduce(into: [:]) { $0[$1.0] = $1.1 }
             }
             let resolvedNotes = try await notesByPreviewID
-            let baseURL = request.baseURL
             return try PageResult(from: albums, limit: input.limit) { album in
                 try AlbumResponse(
                     album: album,
                     notes: resolvedNotes[album.$preview.id] ?? [],
-                    trackPreviews: album.id.flatMap { tracksByAlbumID[$0] } ?? [],
-                    baseURL: baseURL
+                    trackPreviews: album.id.flatMap { tracksByAlbumID[$0] } ?? []
                 )
             }
         }
@@ -65,8 +63,7 @@ struct AlbumsAPIController: RouteCollection {
             return try AlbumResponse(
                 album: await album,
                 notes: await notes,
-                trackPreviews: await trackPreviews,
-                baseURL: request.baseURL
+                trackPreviews: await trackPreviews
             )
         }
 
@@ -87,8 +84,7 @@ struct AlbumsAPIController: RouteCollection {
                 let notes = try await commands.notes.query(id: created.requireID(), of: Album.previewType)
                 return try AlbumResponse(
                     album: album,
-                    notes: notes,
-                    baseURL: request.baseURL
+                    notes: notes
                 )
             }
         }
@@ -117,8 +113,7 @@ struct AlbumsAPIController: RouteCollection {
                 return try AlbumResponse(
                     album: album,
                     notes: notes,
-                    trackPreviews: trackPreviews,
-                    baseURL: request.baseURL
+                    trackPreviews: trackPreviews
                 )
             }
         }
@@ -153,7 +148,7 @@ struct AlbumsAPIController: RouteCollection {
             let note = try await request.commands.notes.create(input)
             try await note.$attachment.load(on: request.commandDB)
             try await note.$author.load(on: request.commandDB)
-            return NoteResponse(note: note, baseURL: request.baseURL)
+            return NoteResponse(note: note)
         }
     }
 }

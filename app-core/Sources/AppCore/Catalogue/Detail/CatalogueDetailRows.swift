@@ -13,6 +13,7 @@ struct CatalogueItemHeader<InfoContent: View>: View {
     let info: InfoContent
     var resourceURLs: [String] = []
 
+    @Environment(\.apiBaseURL) private var apiBaseURL
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     init(
@@ -59,7 +60,7 @@ struct CatalogueItemHeader<InfoContent: View>: View {
 
     @ViewBuilder
     private var artworkImage: some View {
-        if let artworkURL, let url = URL(string: artworkURL) {
+        if let artworkURL, let url = URL(string: artworkURL, relativeTo: apiBaseURL) {
             AsyncImage(url: url) { image in
                 image.resizable().scaledToFit()
             } placeholder: {

@@ -14,7 +14,7 @@
     <form id="editor-form" method="POST" action="#if(previewID):/catalogue/item/#(previewID)#else:/catalogue/new#endif">
         <input id="editor-draft-key" type="hidden" name="draftKey" value="" />
 
-        <input type="hidden" name="artwork-id" id="editor-artwork-id" value="" />
+        <input type="hidden" name="artwork-id" id="editor-artwork-id" value="#(artworkID)" />
         <input type="hidden" name="artwork-source-url" id="editor-artwork-source-url" value="#(artworkURL)" />
 
         <input
@@ -74,8 +74,8 @@
                     />
                 </div>
 
-                <figure id="artwork-placeholder" class="image-picker #if(!artworkURL):empty#endif">
-                    <img id="artwork-image" src="#(artworkURL)" alt="Artwork" />
+                <figure id="artwork-placeholder" class="image-picker #if(!artworkThumbnailURL):empty#endif">
+                    <img id="artwork-image" src="#(artworkThumbnailURL)" alt="Artwork" />
                     <span>#extend("Icons/photo-on-rectangle-angled")</span>
                     <button id="artwork-clear" type="button" class="icon">#extend("Icons/trash")</button>
                 </figure>

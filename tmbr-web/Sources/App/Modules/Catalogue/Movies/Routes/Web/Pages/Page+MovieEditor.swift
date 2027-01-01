@@ -75,17 +75,11 @@ struct MovieEditorViewModel: Encodable, Sendable {
     init(
         movie: Movie,
         notes: [Note],
-        baseURL: String,
         csrf: String?
     ) throws {
         let id = try movie.requireID()
         let coverId = movie.$cover.id
-        let coverThumbnailURL: String?
-        if let cover = movie.cover {
-            coverThumbnailURL = "\(baseURL)/gallery/data/\(cover.thumbnailKey)"
-        } else {
-            coverThumbnailURL = nil
-        }
+        let coverThumbnailURL = movie.cover?.thumbnailPath
         self.init(
             id: id,
             pageTitle: "Edit '\(movie.title)'",
@@ -139,7 +133,6 @@ extension Page {
             return try await MovieEditorViewModel(
                 movie: movie,
                 notes: notes,
-                baseURL: request.baseURL,
                 csrf: csrf
             )
         }

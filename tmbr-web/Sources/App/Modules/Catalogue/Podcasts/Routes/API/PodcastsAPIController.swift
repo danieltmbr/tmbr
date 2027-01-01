@@ -24,9 +24,8 @@ struct PodcastsAPIController: RouteCollection {
             let podcasts = try await request.commands.podcasts.list(input)
             let previewIDs = podcasts.map { $0.$preview.id }
             let notesByPreviewID = try await request.commands.notes.grouped(previewIDs)
-            let baseURL = request.baseURL
             return try PageResult(from: podcasts, limit: input.limit) { podcast in
-                try PodcastResponse(podcast: podcast, baseURL: baseURL, notes: notesByPreviewID[podcast.$preview.id] ?? [])
+                try PodcastResponse(podcast: podcast, notes: notesByPreviewID[podcast.$preview.id] ?? [])
             }
         }
 
@@ -55,7 +54,6 @@ struct PodcastsAPIController: RouteCollection {
             async let notes = request.commands.notes.query(id: podcastID, of: Podcast.previewType)
             return try PodcastResponse(
                 podcast: try await podcast,
-                baseURL: request.baseURL,
                 notes: try await notes
             )
         }
@@ -77,7 +75,6 @@ struct PodcastsAPIController: RouteCollection {
                 let notes = try await commands.notes.query(id: created.requireID(), of: Podcast.previewType)
                 return try PodcastResponse(
                     podcast: podcast,
-                    baseURL: request.baseURL,
                     notes: notes
                 )
             }
@@ -103,7 +100,7 @@ struct PodcastsAPIController: RouteCollection {
                 }
                 let podcast = try await commands.podcasts.fetch(podcastID, for: .read)
                 let notes = try await commands.notes.query(id: podcastID, of: Podcast.previewType)
-                return try PodcastResponse(podcast: podcast, baseURL: request.baseURL, notes: notes)
+                return try PodcastResponse(podcast: podcast, notes: notes)
             }
         }
 
@@ -132,7 +129,7 @@ struct PodcastsAPIController: RouteCollection {
             let note = try await request.commands.notes.create(input)
             try await note.$attachment.load(on: request.commandDB)
             try await note.$author.load(on: request.commandDB)
-            return NoteResponse(note: note, baseURL: request.baseURL)
+            return NoteResponse(note: note)
         }
     }
 }

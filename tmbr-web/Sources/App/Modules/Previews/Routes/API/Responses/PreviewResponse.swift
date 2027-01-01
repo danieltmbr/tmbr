@@ -3,14 +3,14 @@ import TmbrCore
 
 extension PreviewResponse {
 
-    init(preview: Preview, baseURL: String, isNoteMatch: Bool = false, notes: [NoteResponse]? = nil) {
+    init(preview: Preview, isNoteMatch: Bool = false, notes: [NoteResponse]? = nil) {
         let category = preview.catalogueCategory
         self.init(
             id: preview.id,
             primaryInfo: preview.primaryInfo,
             secondaryInfo: preview.secondaryInfo,
             image: preview.image.map { image in
-                ImageResponse(image: image, baseURL: baseURL)
+                ImageResponse(image: image)
             },
             resources: preview.externalLinks,
             source: Source(

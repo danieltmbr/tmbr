@@ -96,6 +96,8 @@ struct CatalogueWebController: RouteCollection {
             url: payload?.url,
             title: payload?.title ?? "",
             subtitle: payload?.subtitle,
+            artworkID: payload?.artworkID,
+            artworkThumbnailURL: await submittedThumbnail(payload, on: request),
             artworkURL: artworkURL,
             category: payload?.category ?? "",
             categories: categories,
@@ -205,6 +207,12 @@ struct CatalogueWebController: RouteCollection {
         return try image.requireID()
     }
 
+    /// Shows the gallery image of a form that couldn't be saved again.
+    private func submittedThumbnail(_ payload: CatalogueNewPayload?, on request: Request) async -> String? {
+        guard let artworkID = payload?.artworkID else { return nil }
+        return try? await request.commands.gallery.fetch(artworkID, for: .read).thumbnailPath
+    }
+
     private func renderNewWithError(_ request: Request, payload: CatalogueNewPayload?, error: String) async throws -> Response {
         let categories = try await request.commands.catalogueCategories.list().map(\.name)
         let noteViewModels = (payload?.notes ?? []).map {
@@ -220,6 +228,8 @@ struct CatalogueWebController: RouteCollection {
             url: payload?.url,
             title: payload?.title ?? "",
             subtitle: payload?.subtitle,
+            artworkID: payload?.artworkID,
+            artworkThumbnailURL: await submittedThumbnail(payload, on: request),
             artworkURL: artworkURL,
             category: payload?.category ?? "",
             access: payload?.access ?? .public,

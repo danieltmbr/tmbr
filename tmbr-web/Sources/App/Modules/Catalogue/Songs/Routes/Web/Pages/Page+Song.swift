@@ -90,7 +90,6 @@ struct SongViewModel: Encodable, Sendable {
     init(
         song: Song,
         notes: [Note],
-        baseURL: String,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<SongMetadata> = .song
@@ -101,7 +100,7 @@ struct SongViewModel: Encodable, Sendable {
             album: song.album,
             artist: song.artist,
             artwork: song.artwork.flatMap {
-                ImageViewModel(image: $0, baseURL: baseURL)
+                ImageViewModel(image: $0)
             },
             allowsNewNote: allowsNewNote,
             genre: song.genre,
@@ -135,7 +134,6 @@ extension Page {
             return try SongViewModel(
                 song: resolvedSong,
                 notes: await notes,
-                baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

@@ -13,7 +13,6 @@ extension Page {
             let input = MusicSearchInput(term: payload.term, types: payload.types, languages: req.languagePreference)
             async let result = req.commands.music.search(input)
             let compose = ComposePopupViewModel(req.permissions.compose(.music))
-            let baseURL = req.baseURL
             let resolved = try await result
             let typeItems = [FilterItemViewModel].music.map { $0.check(payload.types?.contains($0.value) ?? true) }
             return try CatalogueListViewModel(
@@ -22,8 +21,8 @@ extension Page {
                 compose: compose,
                 panels: [.types(typeItems)],
                 term: payload.term,
-                previews: resolved.previews.map { PreviewViewModel(preview: $0, baseURL: baseURL) }
-                    + resolved.noteMatches.map { PreviewViewModel(preview: $0, baseURL: baseURL, isNoteMatch: true) }
+                previews: resolved.previews.map { PreviewViewModel(preview: $0) }
+                    + resolved.noteMatches.map { PreviewViewModel(preview: $0, isNoteMatch: true) }
             )
         }
     }

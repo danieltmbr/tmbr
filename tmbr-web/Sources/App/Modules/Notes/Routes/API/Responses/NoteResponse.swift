@@ -4,9 +4,9 @@ import WebAuth
 
 extension NoteResponse {
 
-    init(note: Note, baseURL: String) {
+    init(note: Note) {
         let attachment = note.attachment
-        let preview = PreviewResponse(preview: attachment, baseURL: baseURL)
+        let preview = PreviewResponse(preview: attachment)
         self.init(
             id: note.id!,
             access: note.access,

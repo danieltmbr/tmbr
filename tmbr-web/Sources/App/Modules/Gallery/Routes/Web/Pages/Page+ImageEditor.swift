@@ -41,8 +41,7 @@ extension Page {
                 _csrf: UUID().uuidString,
                 image: ImageViewModel(
                     imageID: imageID,
-                    image: image,
-                    baseURL: request.baseURL
+                    image: image
                 ),
                 submit: Form.Submit(
                     action: "/gallery/\(imageID)/edit",

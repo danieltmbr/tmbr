@@ -81,18 +81,12 @@ struct SongEditorViewModel: Encodable, Sendable {
     init(
         song: Song,
         notes: [Note],
-        baseURL: String,
         csrf: String?
     ) throws {
         let id = try song.requireID()
         let artworkId = song.$artwork.id
         // artworkSourceURL is only for external URLs that need resolution - existing songs already have resolved artwork
-        let artworkThumbnailURL: String?
-        if let artwork = song.artwork {
-            artworkThumbnailURL = "\(baseURL)/gallery/data/\(artwork.thumbnailKey)"
-        } else {
-            artworkThumbnailURL = nil
-        }
+        let artworkThumbnailURL = song.artwork?.thumbnailPath
         self.init(
             id: id,
             pageTitle: "Edit '\(song.title)'",
@@ -147,7 +141,6 @@ extension Page {
             return try await SongEditorViewModel(
                 song: song,
                 notes: notes,
-                baseURL: request.baseURL,
                 csrf: csrf
             )
         }

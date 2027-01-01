@@ -76,7 +76,6 @@ struct PlaylistViewModel: Encodable, Sendable {
         playlist: Playlist,
         notes: [Note],
         tracks: [TrackViewModel],
-        baseURL: String,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         csrf: String? = nil,
@@ -95,7 +94,7 @@ struct PlaylistViewModel: Encodable, Sendable {
         self.init(
             id: playlistID,
             artwork: playlist.artwork.flatMap {
-                ImageViewModel(image: $0, baseURL: baseURL)
+                ImageViewModel(image: $0)
             },
             allowsNewNote: allowsNewNote,
             platformCreatedAt: playlist.platformCreatedAt.map { $0.formatted(.releaseDate) },
@@ -147,7 +146,6 @@ extension Page {
                 playlist: resolvedPlaylist,
                 notes: await playlistNotes,
                 tracks: tracks,
-                baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
                 comments: comments,
                 csrf: csrf

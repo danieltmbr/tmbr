@@ -24,9 +24,8 @@ struct BooksAPIController: RouteCollection {
             let books = try await request.commands.books.list(input)
             let previewIDs = books.map { $0.$preview.id }
             let notesByPreviewID = try await request.commands.notes.grouped(previewIDs)
-            let baseURL = request.baseURL
             return try PageResult(from: books, limit: input.limit) { book in
-                try BookResponse(book: book, baseURL: baseURL, notes: notesByPreviewID[book.$preview.id] ?? [])
+                try BookResponse(book: book, notes: notesByPreviewID[book.$preview.id] ?? [])
             }
         }
 
@@ -50,7 +49,6 @@ struct BooksAPIController: RouteCollection {
             async let notes = request.commands.notes.query(id: bookID, of: Book.previewType)
             return try BookResponse(
                 book: try await book,
-                baseURL: request.baseURL,
                 notes: try await notes
             )
         }
@@ -72,7 +70,6 @@ struct BooksAPIController: RouteCollection {
                 let notes = try await commands.notes.query(id: created.requireID(), of: Book.previewType)
                 return try BookResponse(
                     book: book,
-                    baseURL: request.baseURL,
                     notes: notes
                 )
             }
@@ -98,7 +95,7 @@ struct BooksAPIController: RouteCollection {
                 }
                 let book = try await commands.books.fetch(bookID, for: .read)
                 let notes = try await commands.notes.query(id: bookID, of: Book.previewType)
-                return try BookResponse(book: book, baseURL: request.baseURL, notes: notes)
+                return try BookResponse(book: book, notes: notes)
             }
         }
 
@@ -127,7 +124,7 @@ struct BooksAPIController: RouteCollection {
             let note = try await request.commands.notes.create(input)
             try await note.$attachment.load(on: request.commandDB)
             try await note.$author.load(on: request.commandDB)
-            return NoteResponse(note: note, baseURL: request.baseURL)
+            return NoteResponse(note: note)
         }
     }
 }

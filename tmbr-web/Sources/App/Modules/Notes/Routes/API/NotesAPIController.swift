@@ -31,6 +31,6 @@ struct NotesAPIController: RouteCollection {
         let note = try await request.commands.notes.edit(noteID, with: payload)
         // attachment is loaded by EditNoteCommand; load author for the full response
         try await note.$author.load(on: request.commandDB)
-        return NoteResponse(note: note, baseURL: request.baseURL)
+        return NoteResponse(note: note)
     }
 }

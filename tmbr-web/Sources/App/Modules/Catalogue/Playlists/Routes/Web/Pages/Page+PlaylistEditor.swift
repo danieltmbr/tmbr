@@ -78,17 +78,11 @@ struct PlaylistEditorViewModel: Encodable, Sendable {
         playlist: Playlist,
         notes: [Note],
         tracks: [TrackViewModel] = [],
-        baseURL: String,
         csrf: String?
     ) throws {
         let id = try playlist.requireID()
         let artworkId = playlist.$artwork.id
-        let artworkThumbnailURL: String?
-        if let artwork = playlist.artwork {
-            artworkThumbnailURL = "\(baseURL)/gallery/data/\(artwork.thumbnailKey)"
-        } else {
-            artworkThumbnailURL = nil
-        }
+        let artworkThumbnailURL = playlist.artwork?.thumbnailPath
         self.init(
             id: id,
             pageTitle: "Edit '\(playlist.title)'",
@@ -146,7 +140,6 @@ extension Page {
                 playlist: playlist,
                 notes: notes,
                 tracks: tracks,
-                baseURL: request.baseURL,
                 csrf: csrf
             )
         }

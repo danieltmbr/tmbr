@@ -84,7 +84,6 @@ struct MovieViewModel: Encodable, Sendable {
     init(
         movie: Movie,
         notes: [Note],
-        baseURL: String,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<MovieMetadata> = .movie
@@ -93,7 +92,7 @@ struct MovieViewModel: Encodable, Sendable {
         self.init(
             id: movieID,
             allowsNewNote: allowsNewNote,
-            cover: movie.cover.flatMap { ImageViewModel(image: $0, baseURL: baseURL) },
+            cover: movie.cover.flatMap { ImageViewModel(image: $0) },
             director: movie.director,
             genre: movie.genre,
             notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
@@ -126,7 +125,6 @@ extension Page {
             return try MovieViewModel(
                 movie: resolvedMovie,
                 notes: await notesTask,
-                baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

@@ -333,3 +333,59 @@ test('editing a song: new artwork survives leaving the page', async ({ page }) =
     await page.goto(url);
     await expect(page.locator('#editor-artwork-source-url')).toHaveValue(artwork);
 });
+
+test.describe('images', () => {
+    const png = { name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'
+    ) };
+
+    const drop = (page, selector) => page.evaluate(({ selector, base64 }) => {
+        const bytes = Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File([bytes], 'photo.png', { type: 'image/png' }));
+        document.querySelector(selector).dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    }, { selector, base64: png.buffer.toString('base64') });
+
+    test('an image picked from the gallery has its full address in the text', async ({ page, baseURL }) => {
+        const upload = await page.request.post('/gallery', { headers: { Origin: baseURL }, multipart: { image: png, alt: 'A photo' } });
+        expect(upload.status()).toBe(200);
+        await page.goto('/posts/new');
+        await page.click('#gallery-open');
+        await page.locator('.gallery-item').first().click();
+        await expect(page.locator('#editor-post-body')).toHaveValue(new RegExp(`!\\[.*\\]\\(${baseURL}/gallery/data/[^)]+\\)`));
+    });
+
+    test('an untyped item keeps its image when it is saved again, and can lose it', async ({ page }) => {
+        const image = page.locator('#artwork-image');
+        const imageID = page.locator('#editor-artwork-id');
+        await page.goto('/catalogue/new');
+        await page.fill('#editor-title', 'Goulash');
+        await page.fill('#editor-category', 'recipe');
+        await drop(page, '#artwork-placeholder');
+        await expect(imageID).toHaveValue(/\d+/);
+        const id = await imageID.inputValue();
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+        const url = `${page.url()}/edit`;
+
+        await page.goto(url);
+        await expect(imageID).toHaveValue(id);
+        await page.fill('#editor-title', 'Fish soup');
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+        await page.goto(url);
+        await expect(imageID).toHaveValue(id);
+        await expect(image).toHaveAttribute('src', /^\/gallery\/data\//);
+
+        // Removing the image survives leaving the page.
+        await page.locator('#artwork-clear').dispatchEvent('click');
+        await page.goto('/');
+        await page.goto(url);
+        await expect(imageID).toHaveValue('');
+        await expect(page.locator('#artwork-placeholder')).toHaveClass(/empty/);
+        await page.click('button[type="submit"]');
+        await expect(page).toHaveURL(/\/catalogue\/item\/[\w-]+$/);
+        await page.goto(url);
+        await expect(imageID).toHaveValue('');
+    });
+});

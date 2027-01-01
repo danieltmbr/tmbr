@@ -56,13 +56,12 @@ struct CatalogueItemViewModel: Encodable, Sendable {
         preview: Preview,
         notes: [Note],
         allowsNewNote: Bool,
-        baseURL: String,
         comments: CommentSectionViewModel?
     ) throws {
         self.init(
             title: preview.primaryInfo,
             subtitle: preview.secondaryInfo,
-            artwork: preview.image.flatMap { ImageViewModel(image: $0, baseURL: baseURL) },
+            artwork: preview.image.flatMap { ImageViewModel(image: $0) },
             notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
             notesEndpoint: "/catalogue/item/\(preview.id!)/notes",
             resources: preview.externalLinks.compactMap { urlString in
@@ -139,7 +138,6 @@ extension Page {
                 preview: resolvedPreview,
                 notes: try await notes,
                 allowsNewNote: allowsNewNote,
-                baseURL: request.baseURL,
                 comments: comments
             )
             return try await Template.catalogueItem.render(model, with: request.view)

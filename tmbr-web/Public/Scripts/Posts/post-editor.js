@@ -383,7 +383,8 @@ class GalleryController {
 
         galleryItems.forEach((btn) => {
             const alt = btn.dataset.alt || '';
-            const url = btn.dataset.url;
+            // Absolute, because it goes into Markdown, which is also read in feeds.
+            const url = btn.dataset.url && new URL(btn.dataset.url, location.href).href;
             if (!url) return;
             
             const markdown = `![${alt}](${url})`;

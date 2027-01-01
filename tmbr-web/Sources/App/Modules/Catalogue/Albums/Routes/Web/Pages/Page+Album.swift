@@ -96,7 +96,6 @@ struct AlbumViewModel: Encodable, Sendable {
         album: Album,
         notes: [Note],
         tracks: [TrackViewModel],
-        baseURL: String,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<AlbumMetadata> = .album
@@ -106,7 +105,7 @@ struct AlbumViewModel: Encodable, Sendable {
             id: albumID,
             artist: album.artist,
             artwork: album.artwork.flatMap {
-                ImageViewModel(image: $0, baseURL: baseURL)
+                ImageViewModel(image: $0)
             },
             allowsNewNote: allowsNewNote,
             genre: album.genre,
@@ -147,7 +146,6 @@ extension Page {
                 album: resolvedAlbum,
                 notes: await albumNotes,
                 tracks: tracks,
-                baseURL: request.baseURL,
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

@@ -141,7 +141,8 @@ class ImagePickerController {
         galleryItems.forEach((btn) => {
             const id = btn.dataset.id;
             const alt = btn.dataset.alt || '';
-            const url = btn.dataset.url;
+            // Absolute, because it goes into Markdown, which is also read in feeds.
+            const url = btn.dataset.url && new URL(btn.dataset.url, location.href).href;
             const thumbnailUrl = btn.querySelector('img')?.src || url;
             if (!url) return;
 
@@ -308,7 +309,7 @@ class DragAndDropController {
                 const markdown = await this.uploads.uploadImageFile(file);
                 const match = markdown.match(/!\[([^\]]*)\]\(([^)]+)\)/);
                 if (match) {
-                    const url = match[2];
+                    const url = new URL(match[2], location.href).pathname;
                     const response = await fetch('/gallery?embedded=true', { headers: { 'Accept': 'text/html' }});
                     const html = await response.text();
                     const parser = new DOMParser();

@@ -120,6 +120,14 @@ PlainCommand.fetch(
 
 Write a dedicated command when there is more to it: the permission filters a query (`fetchNote`, `fetchQuote`), needs a relation loaded first (`fetchPreview`), or other data has to go too (`deleteImage`).
 
+### Gallery: Image Addresses
+
+Use `image.path` and `image.thumbnailPath` in view models and responses. They are relative to the origin of the site, so never build image addresses from the request's host. The native app resolves them against its `apiBaseURL`.
+
+Markdown is the exception: links inserted in posts and notes have the full address, because feeds show them too.
+
+An editor submits the ID of an image that is already in the gallery. `artwork-source-url` is only for addresses on other sites, which are downloaded on save.
+
 ### Gallery: Resolving External Artwork
 
 When an editor receives an external image URL (e.g. from metadata autofill), always
