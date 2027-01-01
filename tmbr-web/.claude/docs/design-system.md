@@ -116,6 +116,17 @@ Dates in lists move to the second line based on the width of the *list*, not the
 - The title, then the text 60 px below. The post ends like a letter: text, date and signature, each 30 px apart. Comments follow 90 px below.
 - The signature is 72 px wide, the logo at the top 92 px.
 
+- A quote is set apart by 60 px above and below. In a note it keeps 30 px, so it stays closer than the next note.
+
+### Photos
+- A single photo is at most 480 px tall: a landscape one fills the column, a portrait one doesn't fill the screen. 12 px corners, on the left edge like everything else.
+- Several photos that belong together are a gallery, a grid or a row. No blank lines inside the brackets.
+  - **Grid:** `^[![…](…) ![…](…)](gallery: 3)`. The number, 1 to 6, is how many share a line. On a phone four become two, five and six become three. Photos are cropped to one shape so the lines match: portrait 3:4, or `shape: landscape` or `shape: square`.
+  - **Row:** `(gallery: row)`. One line that scrolls sideways, all 360 px tall (280 on a phone), nothing cropped. It starts where the text starts and ends where the text ends; in between, only the window cuts the photos.
+  - **Something else on a phone:** `(gallery: 4, phone: 3)` or `(gallery: 4, phone: row)`.
+- Photos in a gallery sit 6 px apart with 8 px corners, like table cells. No frame around them: the photos are the content.
+- A tap opens the whole photo on the page's own background, with the other photos of the post beside it. The close button is where the profile icon was.
+
 ### Catalogue item
 - Header: title, byline, details and links, 18 px apart, with a 120 px cover on the right (88 px on phones, still beside the title).
 - Notes start 90 px below. Each note is its date, then the text 18 px below. Notes are 60 px apart.

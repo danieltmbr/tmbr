@@ -14,14 +14,20 @@
             <a href="/">#extend("Shared/signature")</a>
         </article>
         #extend("Comments/section")
+        #extend("Shared/photo-viewer")
     #endexport
     
     #export("scripts"):
     <script src="#asset("/Scripts/Comments/comments.js")"></script>
+    <script src="#asset("/Scripts/Shared/photo-viewer.js")"></script>
     <script>document.addEventListener('DOMContentLoaded', () => {
         new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
         const section = document.getElementById('comments');
         if (section) new CommentsController({ section }).init();
+        new PhotoViewer({
+            root: document.querySelector('main > article'),
+            dialog: document.getElementById('photo-viewer'),
+        }).init();
     });</script>
     #endexport
 #endextend

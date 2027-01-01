@@ -435,6 +435,231 @@ main article img {
     max-width: 100%;
 }
 
+/* In a post a quote is set apart. In a note it stays closer than the next note does. */
+main > article > .writing > :is(* + blockquote, blockquote + *) {
+    margin-block-start: calc(var(--gap-groups) - var(--gap-between));
+}
+
+/*
+ ------------------------------------------------
+ Photos
+ ------------------------------------------------
+ */
+
+/* A landscape photo fills the column, a portrait one doesn't fill the screen. */
+.writing p > img {
+    max-block-size: 48rem;
+    border-radius: var(--radius);
+}
+
+/* `^[![…](…) ![…](…)](gallery: 3)`: a grid, and the number is how many photos share a row.
+   `(gallery: row)`: one line of photos that scrolls sideways.
+   `(gallery: 4, phone: 2)` or `(gallery: 4, phone: row)`: something else on a phone. */
+.writing span[gallery] {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* One shape for all, so the rows line up. A tap shows the whole photo. */
+.writing span[gallery] > img {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: var(--shape, 3 / 4);
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.writing span[shape="landscape"] { --shape: 4 / 3; }
+.writing span[shape="square"] { --shape: 1; }
+
+.writing span[gallery="1"] { --columns: 1; }
+.writing span[gallery="3"] { --columns: 3; }
+.writing span[gallery="4"] { --columns: 4; }
+.writing span[gallery="5"] { --columns: 5; }
+.writing span[gallery="6"] { --columns: 6; }
+
+/* Without `phone`, more than three in a row become two or three. */
+@media (max-width: 480px) {
+    .writing span[gallery="4"] { --columns: 2; }
+    .writing span:is([gallery="5"], [gallery="6"]) { --columns: 3; }
+
+    .writing span[phone="1"] { --columns: 1; }
+    .writing span[phone="2"] { --columns: 2; }
+    .writing span[phone="3"] { --columns: 3; }
+    .writing span[phone="4"] { --columns: 4; }
+}
+
+/* The row is as wide as the window, so the window's edges cut the photos. The first one starts
+   at the text and the last one ends at it. No scroll snapping: while photos load, browsers snap to
+   a later one and the row no longer starts at the text. */
+@media (min-width: 481px) {
+    .writing > p > span[gallery="row"] {
+        display: flex;
+        margin: -4px calc(50% - 50vw);
+        padding: 4px calc(50vw - 50%);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    /* All the same height, each in its own shape: nothing is cropped.
+       3:4 only keeps the place of a photo until it loads. */
+    .writing > p > span[gallery="row"] > img {
+        flex: none;
+        inline-size: auto;
+        max-inline-size: none;
+        block-size: 36rem;
+        aspect-ratio: auto 3 / 4;
+    }
+}
+
+@media (max-width: 480px) {
+    .writing > p > span:is([gallery="row"]:not([phone]), [phone="row"]) {
+        display: flex;
+        margin: -4px calc(50% - 50vw);
+        padding: 4px calc(50vw - 50%);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    /* All the same height, each in its own shape: nothing is cropped.
+       3:4 only keeps the place of a photo until it loads. */
+    .writing > p > span:is([gallery="row"]:not([phone]), [phone="row"]) > img {
+        flex: none;
+        inline-size: auto;
+        max-inline-size: none;
+        block-size: 28rem;
+        aspect-ratio: auto 3 / 4;
+    }
+}
+
+/* The window includes the scroll bar, so a full-width row is a little too wide for the page. */
+main:has(.writing span:is([gallery="row"], [phone="row"])) {
+    overflow-x: clip;
+}
+
+.writing img[role="button"] {
+    cursor: zoom-in;
+}
+
+#photo-viewer {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--background-color);
+    color: CanvasText;
+    overflow: hidden;
+}
+
+html:has(#photo-viewer[open]) {
+    overflow: hidden;
+}
+
+/* Some pages also load the editor's dialog styles, which centre the content. */
+#photo-viewer > #photo-viewer-strip {
+    display: flex;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0;
+    block-size: 100%;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+#photo-viewer-strip > div {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    padding: calc(var(--control-width) + 8px) 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+
+#photo-viewer-strip img {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+}
+
+#photo-viewer > .icon {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: var(--control-width);
+    block-size: var(--control-width);
+    padding: 0;
+    color: var(--quiet);
+}
+
+#photo-viewer > .icon > svg {
+    display: block;
+}
+
+#photo-viewer > .icon:disabled {
+    visibility: hidden;
+}
+
+#photo-viewer-close {
+    inset-block-start: 4px;
+    inset-inline-end: 8px;
+}
+
+#photo-viewer-previous { inset-inline-start: 8px; }
+#photo-viewer-next { inset-inline-end: 8px; }
+
+#photo-viewer > :is(#photo-viewer-previous, #photo-viewer-next) {
+    inset-block-start: calc(50% - var(--control-width) / 2);
+}
+
+#photo-viewer-count {
+    position: absolute;
+    inset: 4px 0 auto;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    font-size: var(--text-control);
+    line-height: var(--control-width);
+    text-align: center;
+    color: var(--quiet);
+    pointer-events: none;
+}
+
+#photo-viewer[data-single] > :is(#photo-viewer-previous, #photo-viewer-next, #photo-viewer-count) {
+    display: none;
+}
+
+/* On a phone the photo gets the full width, and a swipe does what the arrows do. */
+@media (max-width: 640px) and (pointer: coarse) {
+    #photo-viewer > :is(#photo-viewer-previous, #photo-viewer-next) {
+        display: none;
+    }
+}
+
+@media (min-width: 641px), (pointer: fine) {
+    #photo-viewer-strip > div {
+        padding-inline: calc(var(--control-width) + 16px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #photo-viewer-strip {
+        scroll-behavior: auto;
+    }
+}
+
 /* Smaller than the logo at the top: this one is a signature. */
 main article > a > svg.signature {
     display: block;
