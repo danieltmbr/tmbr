@@ -9,9 +9,9 @@ extension Commands {
 extension Commands {
     struct Gallery: CommandCollection, Sendable {
 
-        let add: CommandFactory<ImageUploadPayload, Image>
+        let add: CommandFactory<AddImageInput, Image>
 
-        let addFromURL: CommandFactory<ImageURLPayload, Image>
+        let addFromURL: CommandFactory<AddImageFromURLInput, Image>
 
         let delete: CommandFactory<ImageID, Void>
 
@@ -26,8 +26,8 @@ extension Commands {
         let resource: CommandFactory<String, ImageResource>
 
         init(
-            add: CommandFactory<ImageUploadPayload, Image> = .addImage,
-            addFromURL: CommandFactory<ImageURLPayload, Image> = .addImageFromURL,
+            add: CommandFactory<AddImageInput, Image> = .addImage,
+            addFromURL: CommandFactory<AddImageFromURLInput, Image> = .addImageFromURL,
             delete: CommandFactory<ImageID, Void> = .deleteImage,
             edit: CommandFactory<EditImageInput, Image> = .editImage,
             fetch: CommandFactory<FetchParameters<ImageID>, Image> = .fetchImage,

@@ -15,7 +15,7 @@ extension Command where Self == PlainCommand<String?, SongSearchResult> {
     static func searchSongs(
         database: Database,
         permission: BasePermissionResolver<QueryBuilder<Preview>>,
-        noteSearch: CommandResolver<NoteQueryPayload, [Note]>
+        noteSearch: CommandResolver<SearchNotesInput, [Note]>
     ) -> Self {
         PlainCommand { term in
             let query = Preview.query(on: database)
@@ -37,7 +37,7 @@ extension Command where Self == PlainCommand<String?, SongSearchResult> {
             try await permission.grant(query)
 
             async let previewsTask = query.all()
-            async let notesTask = noteSearch(NoteQueryPayload(term: term, categorySlug: Song.previewType))
+            async let notesTask = noteSearch(SearchNotesInput(term: term, categorySlug: Song.previewType))
             let (previews, notes) = try await (previewsTask, notesTask)
 
             let previewIDs = Set(previews.compactMap(\.id))

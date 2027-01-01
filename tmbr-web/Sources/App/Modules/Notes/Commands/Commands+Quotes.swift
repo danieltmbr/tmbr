@@ -11,13 +11,13 @@ extension Commands {
 
         let list: CommandFactory<ListQuotesInput, [Quote]>
 
-        let random: CommandFactory<QuoteQueryPayload, Quote>
+        let random: CommandFactory<RandomQuoteInput, Quote>
 
         let fetch: CommandFactory<QuoteID, Quote>
 
         init(
             list: CommandFactory<ListQuotesInput, [Quote]> = .listQuotes,
-            random: CommandFactory<QuoteQueryPayload, Quote> = .randomQuote,
+            random: CommandFactory<RandomQuoteInput, Quote> = .randomQuote,
             fetch: CommandFactory<QuoteID, Quote> = .fetchQuote
         ) {
             self.list = list

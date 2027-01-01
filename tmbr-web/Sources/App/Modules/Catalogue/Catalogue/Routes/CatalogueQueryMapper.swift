@@ -15,21 +15,10 @@ struct CatalogueQueryMapper: Sendable {
         )
     }
 
-    func toNotesQuery(from payload: CatalogueQueryPayload) -> NoteQueryPayload {
-        NoteQueryPayload(
-            term: payload.term,
-            categoryIDs: selectedCategoryIDs(from: payload.types),
-            languages: payload.languages
-        )
-    }
-
-    func toQuoteQuery(from payload: CatalogueQueryPayload) -> QuoteQueryPayload {
-        QuoteQueryPayload(
-            term: payload.term,
-            // Only filter by category when the user has selected specific types.
-            // Passing nil means "no filter" and keeps post-sourced quotes visible.
-            categoryIDs: payload.types == nil ? nil : selectedCategoryIDs(from: payload.types)
-        )
+    /// Only filters by category when specific types are selected: `nil` means "no filter"
+    /// and keeps post-sourced quotes visible.
+    func quoteCategoryIDs(from payload: CatalogueQueryPayload) -> Set<Int>? {
+        payload.types == nil ? nil : selectedCategoryIDs(from: payload.types)
     }
 
     private func selectedCategoryIDs(from slugs: Set<String>?) -> Set<Int>? {

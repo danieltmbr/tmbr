@@ -21,7 +21,7 @@ public struct DeleteCommand<Item: Model>: Command, Sendable {
     
     public func execute(_ itemID: Item.IDValue) async throws {
         guard let item = try await Item.find(itemID, on: database) else {
-            throw Abort(.notFound, reason: "Item not found")
+            throw Abort(.notFound, reason: "\(Item.self) not found")
         }
         try await permission.grant(item)
         try await item.delete(on: database)

@@ -10,8 +10,8 @@ extension Page {
     static var music: Self {
         Page(template: .music) { req in
             let payload = try req.query.decode(CatalogueQueryPayload.self)
-            let effectivePayload = CatalogueQueryPayload(term: payload.term, types: payload.types, languages: req.languagePreference)
-            async let result = req.commands.music.search(effectivePayload)
+            let input = MusicSearchInput(term: payload.term, types: payload.types, languages: req.languagePreference)
+            async let result = req.commands.music.search(input)
             let compose = ComposePopupViewModel(req.permissions.compose(.music))
             let baseURL = req.baseURL
             let resolved = try await result

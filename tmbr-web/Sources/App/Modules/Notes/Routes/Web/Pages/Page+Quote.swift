@@ -60,7 +60,7 @@ extension Template where Model == QuoteRandomViewModel {
 extension Page {
     static var randomQuote: Self {
         Page(template: .quote) { req in
-            let quote = try? await req.commands.quotes.random(QuoteQueryPayload())
+            let quote = try? await req.commands.quotes.random(RandomQuoteInput())
             let quoteResponse = try quote.map { try QuoteResponse(quote: $0, baseURL: req.baseURL) }
             return QuoteRandomViewModel(quote: quoteResponse)
         }

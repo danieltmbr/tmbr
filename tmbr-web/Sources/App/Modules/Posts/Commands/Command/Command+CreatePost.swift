@@ -7,7 +7,7 @@ import WebAuth
 
 struct CreatePostCommand: Command {
     
-    typealias Input = PostPayload
+    typealias Input = PostInput
     
     typealias Output = Post
 
@@ -19,31 +19,35 @@ struct CreatePostCommand: Command {
     
     private let permission: AuthPermissionResolver<Void>
 
+    private let validate: Validator<PostInput>
+
     init(
         database: Database,
         logger: Logger,
         notify: CommandResolver<Post, Void>,
-        permission: AuthPermissionResolver<Void>
+        permission: AuthPermissionResolver<Void>,
+        validate: Validator<PostInput>
     ) {
         self.database = database
         self.logger = logger
         self.notify = notify
         self.permission = permission
+        self.validate = validate
     }
 
-    func execute(_ payload: PostPayload) async throws -> Post {
+    func execute(_ input: PostInput) async throws -> Post {
         let user = try await permission.grant()
-        try payload.validate()
-        guard let type = payload.type else {
+        try validate(input)
+        guard let type = input.type else {
             throw Abort(.badRequest, reason: "Choose a type: poem or essay.")
         }
         let post = Post(
             authorID: user.userID,
-            content: payload.body ?? "",
-            language: payload.language,
-            state: payload.state,
-            summary: payload.summary?.nonBlank,
-            title: payload.title,
+            content: input.body,
+            language: input.language,
+            state: input.state,
+            summary: input.summary?.nonBlank,
+            title: input.title,
             type: type
         )
         if post.state == .published {
@@ -62,7 +66,7 @@ struct CreatePostCommand: Command {
     }
 }
 
-extension CommandFactory<PostPayload, Post> {
+extension CommandFactory<PostInput, Post> {
 
     static var createPost: Self {
         CommandFactory { request in
@@ -70,7 +74,8 @@ extension CommandFactory<PostPayload, Post> {
                 database: request.commandDB,
                 logger: request.application.logger,
                 notify: request.commands.notifications.post,
-                permission: request.permissions.posts.create
+                permission: request.permissions.posts.create,
+                validate: .post
             )
             .logged(logger: request.logger)
         }

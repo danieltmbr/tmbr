@@ -26,9 +26,10 @@ extension PlainCommand where Output: Model, Input == FetchParameters<Output.IDVa
         }
     }
 
-    static func fetch(
+    /// `Viewer` is what the read permission returns: an optional user for public items, a user for private ones.
+    static func fetch<Viewer>(
         database: Database,
-        readPermission: BasePermissionResolver<Output>,
+        readPermission: PermissionResolver<Output, Viewer>,
         writePermission: AuthPermissionResolver<Output>
     ) -> Self {
         self.fetch(

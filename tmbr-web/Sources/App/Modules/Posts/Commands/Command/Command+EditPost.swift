@@ -15,33 +15,38 @@ struct EditPostCommand: Command {
     private let notify: CommandResolver<Post, Void>
 
     private let permission: AuthPermissionResolver<Post>
+
+    private let validate: Validator<PostInput>
     
     init(
         database: Database,
         logger: Logger,
         notify: CommandResolver<Post, Void>,
-        permission: AuthPermissionResolver<Post>
+        permission: AuthPermissionResolver<Post>,
+        validate: Validator<PostInput>
     ) {
         self.database = database
         self.logger = logger
         self.notify = notify
         self.permission = permission
+        self.validate = validate
     }
     
-    func execute(_ payload: EditPostPayload) async throws -> Post {
-        guard let post = try await Post.find(payload.id, on: database) else {
+    func execute(_ edit: EditPostInput) async throws -> Post {
+        guard let post = try await Post.find(edit.id, on: database) else {
             throw Abort(.notFound)
         }
         try await permission.grant(post)
-        try payload.validate()
-        post.title = payload.title
-        post.content = payload.body ?? ""
-        post.language = payload.language
-        post.state = payload.state
-        if let summary = payload.summary {
+        let input = edit.parameters
+        try validate(input)
+        post.title = input.title
+        post.content = input.body
+        post.language = input.language
+        post.state = input.state
+        if let summary = input.summary {
             post.summary = summary.nonBlank
         }
-        if let type = payload.type {
+        if let type = input.type {
             post.type = type
         }
         if post.state == .published && post.publishedAt == nil {
@@ -60,7 +65,7 @@ struct EditPostCommand: Command {
     }
 }
 
-extension CommandFactory<EditPostPayload, Post> {
+extension CommandFactory<EditPostInput, Post> {
     
     static var editPost: Self {
         CommandFactory { request in
@@ -68,7 +73,8 @@ extension CommandFactory<EditPostPayload, Post> {
                 database: request.commandDB,
                 logger: request.application.logger,
                 notify: request.commands.notifications.post,
-                permission: request.permissions.posts.edit
+                permission: request.permissions.posts.edit,
+                validate: .post
             )
             .logged(logger: request.logger)
         }

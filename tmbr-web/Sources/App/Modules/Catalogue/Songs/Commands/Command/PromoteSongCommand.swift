@@ -17,7 +17,7 @@ struct PromoteSongCommand: Command {
 
     private let galleryLookup: CommandResolver<String, Image?>
 
-    private let galleryAddFromURL: CommandResolver<ImageURLPayload, Image>
+    private let galleryAddFromURL: CommandResolver<AddImageFromURLInput, Image>
 
     private let configure: ModelConfiguration<Song, SongInput>
 
@@ -33,7 +33,7 @@ struct PromoteSongCommand: Command {
         fetchAlbum: CommandResolver<FetchParameters<AlbumID>, Album>,
         fetchSongMetadata: CommandResolver<URL, SongMetadata>,
         galleryLookup: CommandResolver<String, Image?>,
-        galleryAddFromURL: CommandResolver<ImageURLPayload, Image>,
+        galleryAddFromURL: CommandResolver<AddImageFromURLInput, Image>,
         configure: ModelConfiguration<Song, SongInput>,
         database: Database,
         permission: AuthPermissionResolver<Void>,
@@ -104,7 +104,7 @@ struct PromoteSongCommand: Command {
         if let existing = try? await galleryLookup(urlString) {
             return try? existing.requireID()
         }
-        return try? await galleryAddFromURL(ImageURLPayload(url: urlString, alt: title)).requireID()
+        return try? await galleryAddFromURL(AddImageFromURLInput(url: urlString, alt: title)).requireID()
     }
 
     private static func parseDate(from string: String) -> Date? {

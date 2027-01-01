@@ -2,21 +2,37 @@ import Foundation
 import WebCore
 import Fluent
 
+struct MusicSearchInput: Sendable {
+
+    let languages: Set<String>?
+
+    let term: String?
+
+    /// Slugs of the music types to search. `nil` searches all of them.
+    let types: Set<String>?
+
+    init(term: String?, types: Set<String>?, languages: Set<String>?) {
+        self.languages = languages
+        self.term = term
+        self.types = types
+    }
+}
+
 struct MusicSearchResult: Sendable {
     let previews: [Preview]
     let noteMatches: [Preview]
 }
 
-extension Command where Self == PlainCommand<CatalogueQueryPayload, MusicSearchResult> {
+extension Command where Self == PlainCommand<MusicSearchInput, MusicSearchResult> {
 
     static func searchMusic(
         database: Database,
-        noteSearch: CommandResolver<NoteQueryPayload, [Note]>,
+        noteSearch: CommandResolver<SearchNotesInput, [Note]>,
         previewSearch: CommandResolver<PreviewQueryInput, [Preview]>
     ) -> Self {
-        PlainCommand { payload in
+        PlainCommand { input in
             let allMusicSlugs: Set<String> = [Album.previewType, Playlist.previewType, Song.previewType]
-            let requestedSlugs = payload.types.map { allMusicSlugs.intersection($0) } ?? allMusicSlugs
+            let requestedSlugs = input.types.map { allMusicSlugs.intersection($0) } ?? allMusicSlugs
 
             let categoryIDs = Set(
                 try await CatalogueCategory.query(on: database)
@@ -25,8 +41,8 @@ extension Command where Self == PlainCommand<CatalogueQueryPayload, MusicSearchR
                     .compactMap(\.id)
             )
 
-            let previewInput = PreviewQueryInput(term: payload.term, categoryIDs: categoryIDs)
-            let noteInput = NoteQueryPayload(term: payload.term, categoryIDs: categoryIDs, languages: payload.languages)
+            let previewInput = PreviewQueryInput(term: input.term, categoryIDs: categoryIDs)
+            let noteInput = SearchNotesInput(term: input.term, categoryIDs: categoryIDs, languages: input.languages)
 
             async let previewsTask = previewSearch(previewInput)
             async let notesTask = noteSearch(noteInput)
@@ -45,7 +61,7 @@ extension Command where Self == PlainCommand<CatalogueQueryPayload, MusicSearchR
     }
 }
 
-extension CommandFactory<CatalogueQueryPayload, MusicSearchResult> {
+extension CommandFactory<MusicSearchInput, MusicSearchResult> {
 
     static var searchMusic: Self {
         CommandFactory { request in

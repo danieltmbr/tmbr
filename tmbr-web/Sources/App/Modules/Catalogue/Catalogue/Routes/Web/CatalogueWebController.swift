@@ -200,7 +200,7 @@ struct CatalogueWebController: RouteCollection {
             return try existing.requireID()
         }
         let image = try await request.commands.gallery.addFromURL(
-            ImageURLPayload(url: urlString, alt: title)
+            AddImageFromURLInput(url: urlString, alt: title)
         )
         return try image.requireID()
     }

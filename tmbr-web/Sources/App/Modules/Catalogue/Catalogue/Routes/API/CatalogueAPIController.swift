@@ -166,8 +166,7 @@ struct CatalogueAPIController: RouteCollection {
     @Sendable
     private func quoteList(request: Request) async throws -> [QuoteResponse] {
         let payload = try request.query.decode(CatalogueQueryPayload.self)
-        let quotePayload = mapper.toQuoteQuery(from: payload)
-        let input = ListQuotesInput(term: quotePayload.term, categoryIDs: quotePayload.categoryIDs, page: nil)
+        let input = ListQuotesInput(term: payload.term, categoryIDs: mapper.quoteCategoryIDs(from: payload), page: nil)
         let quotes = try await request.commands.quotes.list(input)
         return try quotes.map { try QuoteResponse(quote: $0, baseURL: request.baseURL) }
     }
@@ -175,7 +174,7 @@ struct CatalogueAPIController: RouteCollection {
     @Sendable
     private func randomQuote(request: Request) async throws -> QuoteResponse {
         let payload = try request.content.decode(CatalogueQueryPayload.self)
-        let input = mapper.toQuoteQuery(from: payload)
+        let input = RandomQuoteInput(categoryIDs: mapper.quoteCategoryIDs(from: payload))
         let quote = try await request.commands.quotes.random(input)
         return try QuoteResponse(quote: quote, baseURL: request.baseURL)
     }

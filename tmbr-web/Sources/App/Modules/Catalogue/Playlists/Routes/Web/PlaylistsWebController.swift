@@ -145,7 +145,7 @@ struct PlaylistsWebController: RouteCollection {
         let alt = payload.title.isEmpty ? "Playlist artwork" : payload.title
         do {
             let newImage = try await req.commands.gallery.addFromURL(
-                ImageURLPayload(url: artworkURL, alt: alt)
+                AddImageFromURLInput(url: artworkURL, alt: alt)
             )
             return try newImage.requireID()
         } catch {
@@ -154,7 +154,7 @@ struct PlaylistsWebController: RouteCollection {
                 return try existingImage.requireID()
             }
             let fallbackImage = try await req.commands.gallery.addFromURL(
-                ImageURLPayload(url: fallbackURL, alt: alt)
+                AddImageFromURLInput(url: fallbackURL, alt: alt)
             )
             return try fallbackImage.requireID()
         }
