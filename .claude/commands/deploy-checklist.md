@@ -40,6 +40,11 @@ swift build --package-path tmbr-core
 
 Report any non-Foundation/Swift imports or build failures as blocking.
 
+The whole server has to compile on Linux too, packages included (see `.claude/incidents/031-package-update-failed-on-linux.md`). GitHub checks that; the latest run has to be a success:
+```bash
+gh run list --workflow "Linux build" --limit 3
+```
+
 ## Check 4 — Heroku PACKAGE_DIR config var
 
 The Heroku buildpack uses `PACKAGE_DIR` to find the Swift package. It must match the current directory name.
