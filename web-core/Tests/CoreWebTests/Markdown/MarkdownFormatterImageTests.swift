@@ -1,4 +1,5 @@
 import Testing
+import TmbrCore
 import WebCore
 
 @Suite("MarkdownFormatter renders images")
@@ -27,6 +28,24 @@ struct MarkdownFormatterImageTests {
     @Test("Short descriptions with numbers are kept", arguments: ["1984", "Budapest 2026", "Route 66", "Room101 door"])
     func numbers(description: String) {
         #expect(MarkdownFormatter.html.format("![\(description)](/a.jpg)").contains(" alt=\"\(description)\" />"))
+    }
+
+    @Test("Images with a known size keep their place and load when needed")
+    func sizes() {
+        let formatter = MarkdownFormatter.html(imageSizes: [
+            "/a.jpg": ImageSize(width: 3024, height: 4032),
+            "/empty.svg": ImageSize(width: 0, height: 0),
+        ])
+        let html = formatter.format("^[![](/a.jpg)\n![](/b.jpg)\n![](/empty.svg)](gallery: 3)")
+        #expect(html.contains("<img src=\"/a.jpg\" alt=\"\" width=\"3024\" height=\"4032\" style=\"--ratio: 3024 / 4032\" loading=\"lazy\" />"))
+        #expect(html.contains("<img src=\"/b.jpg\" alt=\"\" />"))
+        #expect(html.contains("<img src=\"/empty.svg\" alt=\"\" />"))
+    }
+
+    @Test("Finds the addresses of images wherever they are")
+    func sources() {
+        let sources = MarkdownFormatter.imageSources(in: "![](/a.jpg)\n\n^[![](/b.jpg)](gallery: row)\n\n> [![](/c.jpg)](/link)\n\n`![](/d.jpg)`")
+        #expect(sources == ["/a.jpg", "/b.jpg", "/c.jpg"])
     }
 
     @Test("Images in links, galleries, quotes and the feed have their description too")

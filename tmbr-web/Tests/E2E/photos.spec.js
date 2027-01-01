@@ -196,3 +196,53 @@ test('a photo in a note opens too, also with the keyboard after the note was edi
     await expect(viewer).toBeVisible();
     await expect(page.locator('#photo-viewer-strip img')).toHaveAttribute('src', /b\.svg$/);
 });
+
+for (const width of [1200, 390]) {
+    test(`uploaded photos keep their place until they load, ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 1200 });
+        await page.goto('/posts/new');
+        // A portrait photo on its own, then a portrait and a landscape one in a row.
+        const drop = sizes => page.evaluate(async sizes => {
+            const dataTransfer = new DataTransfer();
+            for (const [index, [width, height]] of sizes.entries()) {
+                const canvas = Object.assign(document.createElement('canvas'), { width, height });
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                dataTransfer.items.add(new File([blob], `${index}.png`, { type: 'image/png' }));
+            }
+            window.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+        }, sizes);
+        const body = page.locator('#editor-post-body');
+        await drop([[900, 1200]]);
+        await expect(body).toHaveValue(/^!\[\]\(.*\/gallery\/data\/.*\)\n$/);
+        const single = await body.inputValue();
+        await body.fill('');
+        await drop([[900, 1200], [1200, 900]]);
+        await expect(body).toHaveValue(/^\^\[!\[\]\(.*data.*\)\n!\[\]\(.*data.*\)\]\(gallery: 2\)\n$/);
+        const row = (await body.inputValue()).replace('gallery: 2', 'gallery: row');
+        await body.fill(`${single}\nBetween\n\n${row}\nEnd`);
+        await page.fill('#editor-post-title', 'Uploaded');
+
+        let load;
+        const loading = new Promise(resolve => load = resolve);
+        await page.route('**/gallery/data/*', async route => {
+            await loading;
+            const response = await route.fetch({ url: new URL(new URL(route.request().url()).pathname, page.url()).href });
+            await route.fulfill({ response });
+        });
+        await page.click('#editor-post-save', { noWaitAfter: true });
+        await expect(page.locator('.writing img')).toHaveCount(3);
+        const layout = () => page.locator('.writing :is(p, img)').evaluateAll(all => all.map(element => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return [x, y, width, height].map(Math.round);
+        }));
+        await page.evaluate(() => document.fonts.ready.then(() => {}));
+        const before = await layout();
+        expect(before[1].slice(2)).toEqual(width === 1200 ? [360, 480] : [350, 467]);
+
+        load();
+        await page.locator('.writing img').last().scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => [...document.querySelectorAll('.writing img')].every(image => image.naturalWidth));
+        await page.evaluate(() => { scrollTo(0, 0); document.querySelector('.writing span[gallery]').scrollLeft = 0; });
+        expect(await layout()).toEqual(before);
+    });
+}

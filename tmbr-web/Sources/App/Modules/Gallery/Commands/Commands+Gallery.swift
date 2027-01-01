@@ -25,6 +25,8 @@ extension Commands {
 
         let resource: CommandFactory<String, ImageResource>
 
+        let sizes: CommandFactory<[String], [String: ImageSize]>
+
         init(
             add: CommandFactory<AddImageInput, Image> = .addImage,
             addFromURL: CommandFactory<AddImageFromURLInput, Image> = .addImageFromURL,
@@ -33,7 +35,8 @@ extension Commands {
             fetch: CommandFactory<FetchParameters<ImageID>, Image> = .fetchImage,
             list: CommandFactory<Void, [Image]> = .listImages,
             lookup: CommandFactory<String, Image?> = .lookupImage,
-            resource: CommandFactory<String, ImageResource> = .fetchResource
+            resource: CommandFactory<String, ImageResource> = .fetchResource,
+            sizes: CommandFactory<[String], [String: ImageSize]> = .imageSizes
         ) {
             self.add = add
             self.addFromURL = addFromURL
@@ -43,6 +46,7 @@ extension Commands {
             self.list = list
             self.lookup = lookup
             self.resource = resource
+            self.sizes = sizes
         }
     }
 }

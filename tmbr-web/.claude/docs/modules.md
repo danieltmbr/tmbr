@@ -145,6 +145,10 @@ private func resolveArtwork(url: String, on req: Request) async throws -> ImageI
 
 This pattern must be replicated in every catalogue editor that supports external artwork.
 
+### Gallery: Photos in Text
+
+Pages render posts and notes with `request.markdownFormatter(for: texts)`, not `MarkdownFormatter.html`. It looks up the sizes of all their photos in one query, so the text doesn't move when they load.
+
 ### Adding Commands to a Module
 
 1. Define command structs with `Input` types

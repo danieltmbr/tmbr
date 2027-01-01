@@ -446,9 +446,18 @@ main > article > .writing > :is(* + blockquote, blockquote + *) {
  ------------------------------------------------
  */
 
-/* A landscape photo fills the column, a portrait one doesn't fill the screen. */
+/* A landscape photo fills the column, a portrait one doesn't fill the screen. The width follows from
+   the height limit and `--ratio`, the photo's width / height, so its place is right before it loads.
+   If the stored ratio is wrong, the photo is still whole and on the left. */
+.writing img {
+    block-size: auto;
+}
+
 .writing p > img {
+    max-inline-size: min(100%, 48rem * (var(--ratio, 100)));
     max-block-size: 48rem;
+    object-fit: contain;
+    object-position: left;
     border-radius: var(--radius);
 }
 
@@ -504,13 +513,13 @@ main > article > .writing > :is(* + blockquote, blockquote + *) {
     }
 
     /* All the same height, each in its own shape: nothing is cropped.
-       3:4 only keeps the place of a photo until it loads. */
+       The ratio only keeps the place of a photo until it loads. */
     .writing > p > span[gallery="row"] > img {
         flex: none;
         inline-size: auto;
         max-inline-size: none;
         block-size: 36rem;
-        aspect-ratio: auto 3 / 4;
+        aspect-ratio: auto var(--ratio, 3 / 4);
     }
 }
 
@@ -525,13 +534,13 @@ main > article > .writing > :is(* + blockquote, blockquote + *) {
     }
 
     /* All the same height, each in its own shape: nothing is cropped.
-       3:4 only keeps the place of a photo until it loads. */
+       The ratio only keeps the place of a photo until it loads. */
     .writing > p > span:is([gallery="row"]:not([phone]), [phone="row"]) > img {
         flex: none;
         inline-size: auto;
         max-inline-size: none;
         block-size: 28rem;
-        aspect-ratio: auto 3 / 4;
+        aspect-ratio: auto var(--ratio, 3 / 4);
     }
 }
 

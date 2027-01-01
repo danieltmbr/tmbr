@@ -21,9 +21,21 @@ public struct MarkdownFormatter: Sendable {
     }()
 
     /// Renders markdown to HTML with the given citation placement.
-    public static func html(citationPlacement: CitationPlacement) -> MarkdownFormatter {
-        let formatter = CitationMarkdownFormatter(placement: citationPlacement)
+    /// - Parameter imageSizes: The sizes of images by their address, see `imageSources(in:)`.
+    public static func html(
+        citationPlacement: CitationPlacement = .endOfDocument,
+        imageSizes: [String: ImageSize] = [:]
+    ) -> MarkdownFormatter {
+        let formatter = CitationMarkdownFormatter(placement: citationPlacement, imageSizes: imageSizes)
         return MarkdownFormatter { markdown in formatter.format(markdown) }
+    }
+
+    /// The addresses of the images in the text.
+    public static func imageSources(in markdown: String) -> [String] {
+        guard markdown.contains("![") else { return [] }
+        var collector = ImageSourceCollector()
+        collector.visit(Document(parsing: markdown))
+        return collector.sources
     }
 
     /// Renders markdown to HTML for RSS readers: it keeps its line breaks without our stylesheet, and
@@ -58,6 +70,15 @@ public struct MarkdownFormatter: Sendable {
             while let last = opening.last, !last.isLetter, !last.isNumber { opening.removeLast() }
             return opening + "…"
         }
+    }
+}
+
+private struct ImageSourceCollector: MarkupWalker {
+
+    private(set) var sources: [String] = []
+
+    mutating func visitImage(_ node: Image) {
+        if let source = node.source { sources.append(source) }
     }
 }
 
