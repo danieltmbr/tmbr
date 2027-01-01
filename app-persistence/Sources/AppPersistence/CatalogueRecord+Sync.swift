@@ -13,7 +13,7 @@ public extension PreviewRecord {
         sourceID = preview.source.id
         primaryInfo = preview.primaryInfo
         secondaryInfo = preview.secondaryInfo ?? ""
-        imageURL = preview.image?.url
+        imageURL = preview.image?.path
         externalLinks = preview.resources
         self.access = access
         syncState = .synced
@@ -45,7 +45,7 @@ public extension SongRecord {
         album = response.album
         genre = response.genre
         releaseDate = response.releaseDate
-        artworkURL = response.artwork?.url
+        artworkURL = response.artwork?.path
         resourceURLs = response.resources.map(\.urlString)
         access = response.access
         syncState = .synced
@@ -59,7 +59,7 @@ public extension AlbumRecord {
         artist = response.artist
         genre = response.genre
         releaseDate = response.releaseDate
-        artworkURL = response.artwork?.url
+        artworkURL = response.artwork?.path
         resourceURLs = response.resources.map(\.urlString)
         access = response.access
         syncState = .synced
@@ -73,7 +73,7 @@ public extension BookRecord {
         author = response.author
         genre = response.genre
         releaseDate = response.releaseDate
-        coverURL = response.cover?.url
+        coverURL = response.cover?.path
         resourceURLs = response.resources.map(\.urlString)
         access = response.access
         syncState = .synced
@@ -87,7 +87,7 @@ public extension MovieRecord {
         director = response.director
         genre = response.genre
         releaseDate = response.releaseDate
-        coverURL = response.cover?.url
+        coverURL = response.cover?.path
         resourceURLs = response.resources.map(\.urlString)
         access = response.access
         syncState = .synced
@@ -103,7 +103,7 @@ public extension PodcastRecord {
         seasonNumber = response.seasonNumber
         genre = response.genre
         releaseDate = response.releaseDate
-        artworkURL = response.artwork?.url
+        artworkURL = response.artwork?.path
         resourceURLs = response.resources.map(\.urlString)
         access = response.access
         syncState = .synced
@@ -115,7 +115,7 @@ public extension PlaylistRecord {
         sourceID = response.id
         title = response.title
         playlistDescription = response.description
-        artworkURL = response.artwork?.url
+        artworkURL = response.artwork?.path
         resourceURLs = response.resources.map(\.urlString)
         access = response.access
         syncState = .synced

@@ -19,7 +19,7 @@ struct QuoteItemViewModel: Encodable, Sendable {
         sourceTitle = src.title
         sourceSubtitle = src.subtitle
         sourceType = src.type
-        imageURL = src.preview?.image?.thumbnailUrl
+        imageURL = src.preview?.image?.thumbnailPath
         switch src.kind {
         case .note:
             sourceURL = src.preview?.id.map { "/catalogue/item/\($0)" } ?? "/catalogue"

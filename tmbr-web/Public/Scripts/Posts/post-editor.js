@@ -383,8 +383,7 @@ class GalleryController {
 
         galleryItems.forEach((btn) => {
             const alt = btn.dataset.alt || '';
-            // Absolute, because it goes into Markdown, which is also read in feeds.
-            const url = btn.dataset.url && new URL(btn.dataset.url, location.href).href;
+            const url = btn.dataset.url;
             if (!url) return;
             
             const markdown = `![${alt}](${url})`;
@@ -395,7 +394,7 @@ class GalleryController {
             });
             
             btn.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/uri-list', url);
+                e.dataTransfer.setData('text/uri-list', new URL(url, location.href).href);
                 e.dataTransfer.setData('text/plain', url);
                 e.dataTransfer.setData('text/html', `<img src="${url}" alt="${alt}">`);
                 e.dataTransfer.setData('application/x-editor-markdown', markdown);

@@ -141,8 +141,7 @@ class ImagePickerController {
         galleryItems.forEach((btn) => {
             const id = btn.dataset.id;
             const alt = btn.dataset.alt || '';
-            // Absolute, because it goes into Markdown, which is also read in feeds.
-            const url = btn.dataset.url && new URL(btn.dataset.url, location.href).href;
+            const url = btn.dataset.url;
             const thumbnailUrl = btn.querySelector('img')?.src || url;
             if (!url) return;
 
@@ -162,7 +161,7 @@ class ImagePickerController {
             });
 
             btn.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/uri-list', url);
+                e.dataTransfer.setData('text/uri-list', new URL(url, location.href).href);
                 e.dataTransfer.setData('text/plain', url);
                 e.dataTransfer.setData('text/html', `<img src="${url}" alt="${alt}">`);
                 e.dataTransfer.setData('application/x-editor-markdown', markdown);
@@ -309,7 +308,7 @@ class DragAndDropController {
                 const markdown = await this.uploads.uploadImageFile(file);
                 const match = markdown.match(/!\[([^\]]*)\]\(([^)]+)\)/);
                 if (match) {
-                    const url = new URL(match[2], location.href).pathname;
+                    const url = match[2];
                     const response = await fetch('/gallery?embedded=true', { headers: { 'Accept': 'text/html' }});
                     const html = await response.text();
                     const parser = new DOMParser();

@@ -54,7 +54,7 @@ final class Image: Model, @unchecked Sendable {
     var sourceURL: String?
 
     /// Where the site serves the file. Relative to the origin of the site, so it is valid on any host:
-    /// clients outside a web page resolve it against the address they use for the API.
+    /// whatever is read outside the site adds the address, such as the native app and the feeds.
     var path: String { "/gallery/data/\(key)" }
 
     /// Where the site serves the thumbnail. See `path`.

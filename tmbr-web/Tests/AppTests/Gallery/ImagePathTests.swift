@@ -42,11 +42,11 @@ struct ImagePathTests {
 
             try await app.testing().test(.GET, "/api/gallery/images/\(imageID)", headers: headers) { res async throws in
                 let response = try res.content.decode(ImageResponse.self)
-                #expect(response.url == "/gallery/data/a.png")
-                #expect(response.thumbnailUrl == "/gallery/data/a-thumbnail.png")
+                #expect(response.path == "/gallery/data/a.png")
+                #expect(response.thumbnailPath == "/gallery/data/a-thumbnail.png")
             }
             try await app.testing().test(.GET, "/api/catalogue/item/\(previewID)", headers: headers) { res async throws in
-                #expect(try res.content.decode(PreviewResponse.self).image?.url == "/gallery/data/a.png")
+                #expect(try res.content.decode(PreviewResponse.self).image?.path == "/gallery/data/a.png")
             }
             for path in ["/catalogue/item/\(previewID)", "/gallery", "/gallery?embedded=true", "/gallery/\(imageID)"] {
                 try await app.testing().test(.GET, path, headers: headers) { res async in
@@ -58,20 +58,29 @@ struct ImagePathTests {
         }
     }
 
-    @Test("The Markdown of an upload has the full address, because feeds show it too", arguments: [
-        (nil, "http://tmbr.test/gallery/data/"), ("https", "https://tmbr.test/gallery/data/")
-    ] as [(String?, String)])
-    func markdownIsAbsolute(scheme: String?, address: String) async throws {
-        try await withItem { app, _, _, headers in
+    @Test("The Markdown of an upload has the path, and the feed adds the address of the site")
+    func markdownHasPath() async throws {
+        try await withItem { app, _, image, headers in
             var headers = headers
-            headers.replaceOrAdd(name: .host, value: "tmbr.test")
-            if let scheme { headers.replaceOrAdd(name: .xForwardedProto, value: scheme) }
+            headers.replaceOrAdd(name: .host, value: "somewhere.example")
+            var markdown = ""
             try await app.testing().test(.POST, "/gallery", headers: headers, beforeRequest: { req in
                 let file = File(data: ByteBuffer(data: Self.png), filename: "a.png")
                 try req.content.encode(ImageUploadPayload(image: file, alt: "A photo"), as: .formData)
             }) { res async in
                 #expect(res.status == .ok)
-                #expect(res.body.string.hasPrefix("![A photo](\(address)"), "\(res.body.string)")
+                markdown = res.body.string
+            }
+            #expect(markdown.hasPrefix("![A photo](/gallery/data/"), "\(markdown)")
+
+            let post = Post(authorID: image.$owner.id, content: markdown, state: .published, title: "A post", type: .essay)
+            post.publishedAt = .now
+            try await post.save(on: app.db)
+            try await app.testing().test(.GET, "/posts/\(try post.requireID())") { res async in
+                #expect(res.body.string.contains("src=\"/gallery/data/"))
+            }
+            try await app.testing().test(.GET, "/rss.xml") { res async in
+                #expect(res.body.string.contains("https://tmbr.me/gallery/data/"))
             }
         }
     }

@@ -122,9 +122,9 @@ Write a dedicated command when there is more to it: the permission filters a que
 
 ### Gallery: Image Addresses
 
-Use `image.path` and `image.thumbnailPath` in view models and responses. They are relative to the origin of the site, so never build image addresses from the request's host. The native app resolves them against its `apiBaseURL`.
+Use `image.path` and `image.thumbnailPath` in view models and responses. They are relative to the origin of the site, so never build image addresses from the request's host. The Markdown of posts and notes has the path too.
 
-Markdown is the exception: links inserted in posts and notes have the full address, because feeds show them too.
+Whatever is read outside the site adds the address: the native app resolves paths against its `apiBaseURL`, and the RSS feeds use `MarkdownFormatter.feed(siteURL:)`. Older posts have images with the full address, which still work.
 
 An editor submits the ID of an image that is already in the gallery. `artwork-source-url` is only for addresses on other sites, which are downloaded on save.
 

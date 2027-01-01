@@ -346,13 +346,13 @@ test.describe('images', () => {
         document.querySelector(selector).dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
     }, { selector, base64: png.buffer.toString('base64') });
 
-    test('an image picked from the gallery has its full address in the text', async ({ page, baseURL }) => {
+    test('an image picked from the gallery has its path in the text', async ({ page, baseURL }) => {
         const upload = await page.request.post('/gallery', { headers: { Origin: baseURL }, multipart: { image: png, alt: 'A photo' } });
         expect(upload.status()).toBe(200);
         await page.goto('/posts/new');
         await page.click('#gallery-open');
         await page.locator('.gallery-item').first().click();
-        await expect(page.locator('#editor-post-body')).toHaveValue(new RegExp(`!\\[.*\\]\\(${baseURL}/gallery/data/[^)]+\\)`));
+        await expect(page.locator('#editor-post-body')).toHaveValue(/!\[.*\]\(\/gallery\/data\/[^)]+\)/);
     });
 
     test('an untyped item keeps its image when it is saved again, and can lose it', async ({ page }) => {
