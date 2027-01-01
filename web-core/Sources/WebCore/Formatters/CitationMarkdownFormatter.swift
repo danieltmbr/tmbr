@@ -77,9 +77,14 @@ public struct CitationMarkdownFormatter: Sendable {
         let source = hardLineBreaks
             ? MarkdownWhitespace(preserving: .lineBreaks).rewrite(source)
             : source
+        return render(source).replacingOccurrences(of: "<br />\n", with: "<br />")
+    }
+
+    private func render(_ source: String) -> String {
+        var images = ImageRenderer()
         var walker = HTMLFormatter()
-        walker.visit(Document(parsing: source))
-        return walker.result.replacingOccurrences(of: "<br />\n", with: "<br />")
+        images.visit(Document(parsing: source)).map { walker.visit($0) }
+        return walker.result
     }
 }
 
@@ -130,9 +135,7 @@ private extension CitationMarkdownFormatter {
     /// Renders raw markdown as HTML inline — strips the outer `<p>…</p>` so it embeds
     /// cleanly inside block elements like `<li>`.
     func inlineHTML(_ markdown: String) -> String {
-        var walker = HTMLFormatter()
-        walker.visit(Document(parsing: markdown))
-        return walker.result
+        render(markdown)
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "<p>", with: "")
             .replacingOccurrences(of: "</p>", with: "")

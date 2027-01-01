@@ -8,7 +8,9 @@
     <section id="image-detail" aria-label="Image details">
         <img src="#(url)" alt="#(alt)">
         <div>
+            #if(alt != ""):
             <p>#(alt)</p>
+            #endif
             <p><strong>Size:</strong> #(width) x #(height)</p>
             <p><strong>URL:</strong> <a href="#(url)">#(url)</a></p>
             <p><strong>Thumbnail:</strong> <a href="#(thumbnailURL)">#(thumbnailURL)</a></p>
