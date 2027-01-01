@@ -25,7 +25,7 @@ extension Commands {
 
         let query: CommandFactory<QueryNotesInput, [Note]>
 
-        let search: CommandFactory<NoteQueryPayload, [Note]>
+        let search: CommandFactory<SearchNotesInput, [Note]>
 
         let sync: CommandFactory<SyncNotesInput, [Note]>
 
@@ -33,12 +33,12 @@ extension Commands {
             grouped: CommandFactory<GroupedNotesInput, [PreviewID: [Note]]> = .groupedNotes,
             batchCreate: CommandFactory<BatchCreateNoteInput, [Note]> = .createNotes,
             create: CommandFactory<CreateNoteInput, Note> = .createNote,
-            delete: CommandFactory<NoteID, Void> = .deleteNote,
+            delete: CommandFactory<NoteID, Void> = .delete(\.notes, permission: \.delete),
             edit: CommandFactory<EditNoteInput, Note> = .editNote,
             fetch: CommandFactory<NoteID, Note> = .fetchNote,
             fetchByAttachment: CommandFactory<PreviewID, [Note]> = .fetchNotesByAttachment,
             query: CommandFactory<QueryNotesInput, [Note]> = .queryNotes,
-            search: CommandFactory<NoteQueryPayload, [Note]> = .searchNote,
+            search: CommandFactory<SearchNotesInput, [Note]> = .searchNote,
             sync: CommandFactory<SyncNotesInput, [Note]> = .syncNotes
         ) {
             self.grouped = grouped

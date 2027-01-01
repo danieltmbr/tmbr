@@ -49,11 +49,12 @@ struct PostsWebController: RouteCollection {
                     ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
                     : Abort(.unauthorized)
             }
+            let input = PostInput(payload: payload)
             let post = switch mode {
             case .create:
-                try await req.commands.posts.create(payload)
+                try await req.commands.posts.create(input)
             case .update(let postID):
-                try await req.commands.posts.edit(payload.edit(id: postID))
+                try await req.commands.posts.edit(input.edit(id: postID))
             }
             req.session.data["csrf.editor"] = nil
             return req.redirect(to: "/posts/\(post.id!)".addingClearDraft(payload.draftKey))

@@ -44,18 +44,6 @@ struct PostPayload: Decodable, Sendable {
     }
 }
 
-extension PostPayload {
-    // TODO: This could also follow functional patterns like Permissions and Commands
-    func validate() throws {
-        guard !title.trimmed.isEmpty else {
-            throw Abort(.badRequest, reason: "Title is required")
-        }
-        guard state != .published || !body.trimmed.isEmpty else {
-            throw Abort(.badRequest, reason: "Sorry, can't publish an empty post.")
-        }
-    }
-}
-
 extension String {
     var trimmed: String {
         trimmingCharacters(in: .whitespacesAndNewlines)
@@ -63,11 +51,5 @@ extension String {
 
     var nonBlank: String? {
         trimmed.isEmpty ? nil : trimmed
-    }
-}
-
-private extension Optional<String> {
-    var trimmed: String {
-        self?.trimmed ?? ""
     }
 }

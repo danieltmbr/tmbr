@@ -39,7 +39,7 @@ struct PostsAPIController: RouteCollection {
         // POST /api/posts
         protectedRoutes.post { req async throws -> PostResponse in
             let payload = try req.content.decode(PostPayload.self)
-            let post = try await req.commands.posts.create(payload)
+            let post = try await req.commands.posts.create(PostInput(payload: payload))
             return try await response(for: post, on: req)
         }
         
@@ -49,8 +49,8 @@ struct PostsAPIController: RouteCollection {
                 throw Abort(.badRequest, reason: "Invalid post ID")
             }
             let payload = try req.content.decode(PostPayload.self)
-            let editPayload = payload.edit(id: postID)
-            let post = try await req.commands.posts.edit(editPayload)
+            let input = PostInput(payload: payload)
+            let post = try await req.commands.posts.edit(input.edit(id: postID))
             return try await response(for: post, on: req)
         }
         

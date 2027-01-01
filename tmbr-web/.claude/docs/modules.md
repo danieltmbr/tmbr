@@ -103,6 +103,23 @@ The transaction sets `CommandContext.database` (a `@TaskLocal`) to the transacti
 
 Commands define their own `Input` types, not API payloads. The same command is reused by both API and Web controllers. The caller maps its endpoint-specific payload into the command's input type.
 
+### Generic Commands
+
+`Sources/App/Commands/` has generic fetch, edit and delete commands. Use them when a command only finds the model, checks the permission and does the one thing:
+
+```swift
+delete: CommandFactory<PostID, Void> = .delete(\.posts, permission: \.delete)
+
+PlainCommand.fetch(
+    database: request.commandDB,
+    readPermission: request.permissions.posts.access,
+    writePermission: request.permissions.posts.edit,
+    load: \.$attachment, \.$quotes
+)
+```
+
+Write a dedicated command when there is more to it: the permission filters a query (`fetchNote`, `fetchQuote`), needs a relation loaded first (`fetchPreview`), or other data has to go too (`deleteImage`).
+
 ### Gallery: Resolving External Artwork
 
 When an editor receives an external image URL (e.g. from metadata autofill), always
@@ -113,7 +130,7 @@ private func resolveArtwork(url: String, on req: Request) async throws -> ImageI
     if let existing = try await req.commands.gallery.lookup(url) {
         return try existing.requireID()
     }
-    let image = try await req.commands.gallery.addFromURL(ImageURLPayload(url: url, alt: "..."))
+    let image = try await req.commands.gallery.addFromURL(AddImageFromURLInput(url: url, alt: "..."))
     return try image.requireID()
 }
 ```

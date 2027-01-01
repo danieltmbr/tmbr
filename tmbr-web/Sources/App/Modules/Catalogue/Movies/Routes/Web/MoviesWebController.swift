@@ -151,7 +151,7 @@ struct MoviesWebController: RouteCollection {
         }
         let alt = payload.title.isEmpty ? "Movie cover" : payload.title
         let newImage = try await req.commands.gallery.addFromURL(
-            ImageURLPayload(url: coverURL, alt: alt)
+            AddImageFromURLInput(url: coverURL, alt: alt)
         )
         return try newImage.requireID()
     }

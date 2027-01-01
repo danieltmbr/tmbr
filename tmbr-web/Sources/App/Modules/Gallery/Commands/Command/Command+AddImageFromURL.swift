@@ -5,12 +5,28 @@ import Logging
 import Fluent
 import WebAuth
 
+struct AddImageFromURLInput: Sendable {
+
+    let alt: String?
+
+    let url: String
+
+    init(url: String, alt: String?) {
+        self.alt = alt
+        self.url = url
+    }
+
+    init(payload: ImageURLPayload) {
+        self.init(url: payload.url, alt: payload.alt)
+    }
+}
+
 /// Downloads an image from an external URL, stores the file
 /// (plus thumbnail), and saves an `Image` record with `sourceURL` set for deduplication.
 /// If the database save fails, stored files are deleted to prevent orphaned data.
 struct AddImageFromURLCommand: Command {
 
-    typealias Input = ImageURLPayload
+    typealias Input = AddImageFromURLInput
 
     typealias Output = Image
 
@@ -38,10 +54,10 @@ struct AddImageFromURLCommand: Command {
         self.storage = storage
     }
 
-    func execute(_ payload: ImageURLPayload) async throws -> Image {
+    func execute(_ input: AddImageFromURLInput) async throws -> Image {
         let user = try await permission.grant()
 
-        guard let url = URL(string: payload.url) else {
+        guard let url = URL(string: input.url) else {
             throw Abort(.badRequest, reason: "Invalid image URL")
         }
 
@@ -58,12 +74,12 @@ struct AddImageFromURLCommand: Command {
         let meta = try await storage.store(Data(buffer: body))
 
         let image = Image(
-            alt: payload.alt,
+            alt: input.alt,
             key: meta.key,
             thumbnailKey: meta.thumbnailKey,
             size: meta.size,
             ownerID: user.id!,
-            sourceURL: payload.url
+            sourceURL: input.url
         )
 
         do {
@@ -78,7 +94,7 @@ struct AddImageFromURLCommand: Command {
     }
 }
 
-extension CommandFactory<ImageURLPayload, Image> {
+extension CommandFactory<AddImageFromURLInput, Image> {
 
     static var addImageFromURL: Self {
         CommandFactory { request in

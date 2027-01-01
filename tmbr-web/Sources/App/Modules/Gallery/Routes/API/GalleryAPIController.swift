@@ -24,7 +24,7 @@ struct GalleryAPIController: RouteCollection {
 
         galleryRoute.on(.POST, "images", body: .collect(maxSize: "10mb")) { req async throws -> ImageResponse in
             let payload = try req.content.decode(ImageUploadPayload.self)
-            let image = try await req.commands.gallery.add(payload)
+            let image = try await req.commands.gallery.add(AddImageInput(payload: payload))
             return makeResponse(from: image, req: req)
         }
         
@@ -48,7 +48,7 @@ struct GalleryAPIController: RouteCollection {
 
         galleryRoute.post("images", "from-url") { req async throws -> ImageResponse in
             let payload = try req.content.decode(ImageURLPayload.self)
-            let image = try await req.commands.gallery.addFromURL(payload)
+            let image = try await req.commands.gallery.addFromURL(AddImageFromURLInput(payload: payload))
             return makeResponse(from: image, req: req)
         }
 

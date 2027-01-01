@@ -9,20 +9,20 @@ extension Commands {
 extension Commands {
     struct Posts: CommandCollection, Sendable {
                 
-        let create: CommandFactory<PostPayload, Post>
+        let create: CommandFactory<PostInput, Post>
         
         let delete: CommandFactory<PostID, Void>
                 
-        let edit: CommandFactory<EditPostPayload, Post>
+        let edit: CommandFactory<EditPostInput, Post>
         
         let fetch: CommandFactory<FetchParameters<PostID>, Post>
         
         let list: CommandFactory<ListPostsInput, [Post]>
 
         init(
-            create: CommandFactory<PostPayload, Post> = .createPost,
-            delete: CommandFactory<PostID, Void> = .deletePost,
-            edit: CommandFactory<EditPostPayload, Post> = .editPost,
+            create: CommandFactory<PostInput, Post> = .createPost,
+            delete: CommandFactory<PostID, Void> = .delete(\.posts, permission: \.delete),
+            edit: CommandFactory<EditPostInput, Post> = .editPost,
             fetch: CommandFactory<FetchParameters<PostID>, Post> = .fetchPost,
             list: CommandFactory<ListPostsInput, [Post]> = .listPosts
         ) {

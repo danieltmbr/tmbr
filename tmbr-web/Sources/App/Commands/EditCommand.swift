@@ -9,9 +9,9 @@ import TmbrCore
 struct EditInput<Model, Parameters>: Sendable
 where Model: Fluent.Model & Sendable, Parameters: Sendable {
     
-    fileprivate let id: Model.IDValue
+    let id: Model.IDValue
     
-    fileprivate let parameters: Parameters
+    let parameters: Parameters
     
     init(id: Model.IDValue, parameters: Parameters) {
         self.id = id

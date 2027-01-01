@@ -5,9 +5,25 @@ import Logging
 import Fluent
 import WebAuth
 
+struct AddImageInput: Sendable {
+
+    let alt: String?
+
+    let data: Data
+
+    init(alt: String?, data: Data) {
+        self.alt = alt
+        self.data = data
+    }
+
+    init(payload: ImageUploadPayload) {
+        self.init(alt: payload.alt, data: Data(buffer: payload.image.data))
+    }
+}
+
 struct AddImageCommand: Command {
     
-    typealias Input = ImageUploadPayload
+    typealias Input = AddImageInput
     
     typealias Output = Image
 
@@ -31,11 +47,11 @@ struct AddImageCommand: Command {
         self.storage = storage
     }
 
-    func execute(_ payload: ImageUploadPayload) async throws -> Image {
+    func execute(_ input: AddImageInput) async throws -> Image {
         let user = try await permission.grant()
-        let meta = try await storage.store(Data(buffer: payload.image.data))
+        let meta = try await storage.store(input.data)
         let image = Image(
-            alt: payload.alt,
+            alt: input.alt,
             key: meta.key,
             thumbnailKey: meta.thumbnailKey,
             size: meta.size,
@@ -52,7 +68,7 @@ struct AddImageCommand: Command {
     }
 }
 
-extension CommandFactory<ImageUploadPayload, Image> {
+extension CommandFactory<AddImageInput, Image> {
 
     static var addImage: Self {
         CommandFactory { request in

@@ -56,7 +56,7 @@ extension Command where Self == PlainCommand<CatalogueSearchInput, CatalogueSear
     /// `createdAt desc`, takes `limit` items, and returns the oldest item's `createdAt` as the next
     /// cursor. When `limit` is nil (web page path): fetches with no cap and returns all results.
     static func searchCatalogue(
-        noteSearch: CommandResolver<NoteQueryPayload, [Note]>,
+        noteSearch: CommandResolver<SearchNotesInput, [Note]>,
         previewSearch: CommandResolver<PreviewQueryInput, [Preview]>
     ) -> Self {
         PlainCommand { input in
@@ -69,7 +69,7 @@ extension Command where Self == PlainCommand<CatalogueSearchInput, CatalogueSear
                 before: input.before,
                 limit: fetchLimit
             )
-            let noteInput = NoteQueryPayload(
+            let noteInput = SearchNotesInput(
                 term: input.term,
                 categoryIDs: input.categoryIDs,
                 languages: input.languages,

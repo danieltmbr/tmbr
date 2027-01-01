@@ -9,10 +9,10 @@ extension Commands {
 
     struct Music: CommandCollection, Sendable {
 
-        let search: CommandFactory<CatalogueQueryPayload, MusicSearchResult>
+        let search: CommandFactory<MusicSearchInput, MusicSearchResult>
 
         init(
-            search: CommandFactory<CatalogueQueryPayload, MusicSearchResult> = .searchMusic
+            search: CommandFactory<MusicSearchInput, MusicSearchResult> = .searchMusic
         ) {
             self.search = search
         }

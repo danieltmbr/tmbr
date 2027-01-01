@@ -150,7 +150,7 @@ struct PodcastsWebController: RouteCollection {
         }
         let alt = payload.episodeTitle.isEmpty ? "Podcast artwork" : payload.episodeTitle
         let newImage = try await req.commands.gallery.addFromURL(
-            ImageURLPayload(url: artworkURL, alt: alt)
+            AddImageFromURLInput(url: artworkURL, alt: alt)
         )
         return try newImage.requireID()
     }

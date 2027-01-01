@@ -39,7 +39,7 @@ struct QuotesAPIController: RouteCollection {
     @Sendable
     private func random(request: Request) async throws -> QuoteResponse {
         let payload = try request.query.decode(QuoteQueryPayload.self)
-        let quote = try await request.commands.quotes.random(payload)
+        let quote = try await request.commands.quotes.random(RandomQuoteInput(categoryIDs: payload.categoryIDs))
         return try QuoteResponse(quote: quote, baseURL: request.baseURL)
     }
 }

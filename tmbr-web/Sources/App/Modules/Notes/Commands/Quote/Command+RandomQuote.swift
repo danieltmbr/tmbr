@@ -5,7 +5,17 @@ import Logging
 import Fluent
 import WebAuth
 
-extension Command where Self == PlainCommand<QuoteQueryPayload, Quote> {
+struct RandomQuoteInput: Sendable {
+
+    /// `nil` picks from every quote, including the ones in posts.
+    let categoryIDs: Set<Int>?
+
+    init(categoryIDs: Set<Int>? = nil) {
+        self.categoryIDs = categoryIDs
+    }
+}
+
+extension Command where Self == PlainCommand<RandomQuoteInput, Quote> {
 
     static func randomQuote(
         database: Database,
@@ -43,7 +53,7 @@ extension Command where Self == PlainCommand<QuoteQueryPayload, Quote> {
     }
 }
 
-extension CommandFactory<QuoteQueryPayload, Quote> {
+extension CommandFactory<RandomQuoteInput, Quote> {
 
     static var randomQuote: Self {
         CommandFactory { request in

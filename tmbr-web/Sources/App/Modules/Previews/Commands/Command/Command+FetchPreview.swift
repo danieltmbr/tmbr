@@ -44,7 +44,7 @@ struct FetchPreviewCommand: Command {
     
     func execute(_ params: FetchParameters<PreviewID>) async throws -> Preview {
         guard let preview = try await Preview.find(params.itemID, on: database) else {
-            throw Abort(.notFound, reason: "Post not found")
+            throw Abort(.notFound, reason: "Catalogue item not found")
         }
         try await preview.$parentOwner.load(on: database)
         try await permission.grant((preview, params.reason))

@@ -6,7 +6,40 @@ import Fluent
 import WebAuth
 import TmbrCore
 
-extension Command where Self == PlainCommand<NoteQueryPayload, [Note]> {
+struct SearchNotesInput: Sendable {
+
+    let term: String?
+
+    let categoryIDs: Set<Int>?
+
+    let categorySlug: String?
+
+    let languages: Set<String>?
+
+    /// "Return only notes created before this date" — used for cursor-based pagination.
+    let before: Date?
+
+    /// Maximum number of notes to return; `nil` means no limit.
+    let limit: Int?
+
+    init(
+        term: String? = nil,
+        categoryIDs: Set<Int>? = nil,
+        categorySlug: String? = nil,
+        languages: Set<String>? = nil,
+        before: Date? = nil,
+        limit: Int? = nil
+    ) {
+        self.term = term
+        self.categoryIDs = categoryIDs
+        self.categorySlug = categorySlug
+        self.languages = languages
+        self.before = before
+        self.limit = limit
+    }
+}
+
+extension Command where Self == PlainCommand<SearchNotesInput, [Note]> {
     static func searchNote(
         database: Database,
         permission: BasePermissionResolver<QueryBuilder<Note>>
@@ -44,7 +77,7 @@ extension Command where Self == PlainCommand<NoteQueryPayload, [Note]> {
     }
 }
 
-extension CommandFactory<NoteQueryPayload, [Note]> {
+extension CommandFactory<SearchNotesInput, [Note]> {
     
     static var searchNote: Self {
         CommandFactory { request in
