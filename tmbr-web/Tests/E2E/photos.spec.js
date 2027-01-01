@@ -246,3 +246,37 @@ for (const width of [1200, 390]) {
         expect(await layout()).toEqual(before);
     });
 }
+
+test('a large photo has a smaller version on the page, and the viewer loads the original', async ({ page }) => {
+    await page.goto('/posts/new');
+    await page.evaluate(async () => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 2400, height: 1800 });
+        canvas.getContext('2d').fillRect(0, 0, 2400, 1800);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg'));
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File([blob], 'a.jpg', { type: 'image/jpeg' }));
+        window.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+    });
+    await expect(page.locator('#editor-post-body')).toHaveValue(/gallery\/data/);
+    await page.fill('#editor-post-title', 'Large');
+
+    let load;
+    const loading = new Promise(resolve => load = resolve);
+    await page.route('**/gallery/data/*', async route => {
+        const url = new URL(new URL(route.request().url()).pathname, page.url()).href;
+        if (!url.includes('/page-')) await loading;
+        await route.fulfill({ response: await route.fetch({ url }) });
+    });
+    await page.click('#editor-post-save');
+    const photo = page.locator('.writing img');
+    const loadedWidth = image => image.evaluate(image => image.naturalWidth);
+    await expect.poll(() => loadedWidth(photo)).toBe(1200);
+
+    await photo.click();
+    const large = page.locator('#photo-viewer-strip img');
+    await expect.poll(() => loadedWidth(large)).toBe(1200);
+    const before = await large.boundingBox();
+    load();
+    await expect.poll(() => loadedWidth(large)).toBe(2400);
+    expect(await large.boundingBox()).toEqual(before);
+});

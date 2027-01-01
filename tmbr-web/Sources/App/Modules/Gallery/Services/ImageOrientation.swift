@@ -7,28 +7,20 @@ struct ImageOrientation {
     /// 1 to 8, as defined by EXIF.
     private let value: Int
 
+    var isUpright: Bool { value == 1 }
+
     /// Whether the photo is shown on its side compared to its pixels, so its width is their height.
-    var swapsSides: Bool { value >= 5 }
+    private var swapsSides: Bool { value >= 5 }
 
-    /// `nil` when it isn't a JPEG, or doesn't say.
-    init?(jpeg data: Data) {
-        let bytes = [UInt8](data.prefix(256 * 1024))
-        guard bytes.starts(with: [0xFF, 0xD8]) else { return nil }
+    static let upright = ImageOrientation(value: 1)
 
-        // A JPEG is a list of segments: FF, type, two bytes of length, content. The pixels start at DA.
-        var index = 2
-        while index + 4 <= bytes.count, bytes[index] == 0xFF, bytes[index + 1] != 0xDA {
-            let length = Int(bytes[index + 2]) << 8 | Int(bytes[index + 3])
-            let end = index + 2 + length
-            guard length >= 2, end <= bytes.count else { return nil }
-            let content = bytes[(index + 4)..<end]
-            if bytes[index + 1] == 0xE1, content.starts(with: Array("Exif\0\0".utf8)) {
-                self.init(tiff: Array(content.dropFirst(6)))
-                return
-            }
-            index = end
-        }
-        return nil
+    private init(value: Int) {
+        self.value = value
+    }
+
+    /// Upright when it isn't a JPEG, or doesn't say.
+    init(of data: Data) {
+        self = JPEGHeader(data)?.exif.flatMap(ImageOrientation.init(tiff:)) ?? .upright
     }
 
     private init?(tiff: [UInt8]) {
@@ -44,10 +36,42 @@ struct ImageOrientation {
             guard let tag = number(at: start, bytes: 2) else { return nil }
             if tag == 0x0112 {
                 guard let value = number(at: start + 8, bytes: 2), (1...8).contains(value) else { return nil }
-                self.value = value
+                self.init(value: value)
                 return
             }
         }
         return nil
+    }
+
+    /// The size the photo is shown at, from the size of its pixels.
+    func upright(_ size: CGSize) -> CGSize {
+        swapsSides ? CGSize(width: size.height, height: size.width) : size
+    }
+
+    /// Turns pixels of four bytes each.
+    func upright(_ pixels: Data, width: Int, height: Int) -> Data {
+        guard !isUpright else { return pixels }
+        let (newWidth, newHeight) = swapsSides ? (height, width) : (width, height)
+        var result = Data(count: newWidth * newHeight * 4)
+        result.withUnsafeMutableBytes { target in
+            pixels.withUnsafeBytes { source in
+                for y in 0..<newHeight {
+                    for x in 0..<newWidth {
+                        let (oldX, oldY) = switch value {
+                        case 2: (width - 1 - x, y)
+                        case 3: (width - 1 - x, height - 1 - y)
+                        case 4: (x, height - 1 - y)
+                        case 5: (y, x)
+                        case 6: (y, height - 1 - x)
+                        case 7: (width - 1 - y, height - 1 - x)
+                        default: (width - 1 - y, x)
+                        }
+                        let pixel = source.loadUnaligned(fromByteOffset: (oldY * width + oldX) * 4, as: UInt32.self)
+                        target.storeBytes(of: pixel, toByteOffset: (y * newWidth + x) * 4, as: UInt32.self)
+                    }
+                }
+            }
+        }
+        return result
     }
 }

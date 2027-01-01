@@ -1,24 +1,25 @@
 import Foundation
 @preconcurrency import Markdown
-import TmbrCore
 
 /// Replaces the images of a document with their HTML. `HTMLFormatter` leaves out the description,
 /// so screen readers would get nothing.
 struct ImageRenderer: MarkupRewriter {
 
-    /// By address. The browser keeps the place of images with a known size, and only loads them when
-    /// they are about to be seen.
-    let sizes: [String: ImageSize]
+    /// By the address in the text. The browser keeps the place of these images, and only loads them
+    /// when they are about to be seen.
+    let images: [String: PageImage]
 
     mutating func visitImage(_ image: Image) -> Markup? {
+        let source = image.source ?? ""
+        let pageImage = images[source]
         var attributes = [
-            ("src", image.source ?? ""),
+            ("src", pageImage?.source ?? source),
             ("alt", description(of: image)),
         ]
         if let title = image.title, !title.isEmpty {
             attributes.append(("title", title))
         }
-        if let size = image.source.flatMap({ sizes[$0] }), size.width >= 1, size.height >= 1 {
+        if let size = pageImage?.size, size.width >= 1, size.height >= 1 {
             let (width, height) = (Int(size.width), Int(size.height))
             attributes += [
                 ("width", "\(width)"),
@@ -26,6 +27,9 @@ struct ImageRenderer: MarkupRewriter {
                 ("style", "--ratio: \(width) / \(height)"), // the stylesheet limits the height with it
                 ("loading", "lazy"),
             ]
+        }
+        if let pageImage, pageImage.source != source {
+            attributes.append(("data-original", source)) // for the photo viewer
         }
         let html = attributes.map { " \($0)=\"\($1.escapedForHTML)\"" }.joined()
         return InlineHTML("<img\(html) />")

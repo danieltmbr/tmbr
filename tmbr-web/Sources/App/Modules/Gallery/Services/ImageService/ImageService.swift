@@ -5,8 +5,15 @@ struct ImageMetadata: Sendable {
     let key: String
 
     let thumbnailKey: String
-    
+
+    /// A smaller version for pages. `nil` when the image itself is small enough.
+    let pageKey: String?
+
+    /// The size it is shown at, which can have the sides of its pixels swapped.
     let size: CGSize
+
+    /// Everything that is stored for the image.
+    var keys: Set<String> { Set([key, thumbnailKey, pageKey].compactMap(\.self)) }
 }
 
 protocol ImageService: Sendable {
@@ -19,4 +26,7 @@ protocol ImageService: Sendable {
 
     /// The image's type is read from its content, whatever type the sender declared.
     func store(_ data: Data) async throws -> ImageMetadata
+
+    /// For photos that were stored before there were page versions.
+    func makePageVersion(of image: ImageMetadata) async throws -> ImageMetadata
 }

@@ -32,14 +32,24 @@ struct MarkdownFormatterImageTests {
 
     @Test("Images with a known size keep their place and load when needed")
     func sizes() {
-        let formatter = MarkdownFormatter.html(imageSizes: [
-            "/a.jpg": ImageSize(width: 3024, height: 4032),
-            "/empty.svg": ImageSize(width: 0, height: 0),
+        let formatter = MarkdownFormatter.html(images: [
+            "/a.jpg": PageImage(source: "/a.jpg", size: ImageSize(width: 3024, height: 4032)),
+            "/empty.svg": PageImage(source: "/empty.svg", size: ImageSize(width: 0, height: 0)),
         ])
         let html = formatter.format("^[![](/a.jpg)\n![](/b.jpg)\n![](/empty.svg)](gallery: 3)")
         #expect(html.contains("<img src=\"/a.jpg\" alt=\"\" width=\"3024\" height=\"4032\" style=\"--ratio: 3024 / 4032\" loading=\"lazy\" />"))
         #expect(html.contains("<img src=\"/b.jpg\" alt=\"\" />"))
         #expect(html.contains("<img src=\"/empty.svg\" alt=\"\" />"))
+    }
+
+    @Test("A smaller version is shown, and the original stays known")
+    func pageVersion() {
+        let formatter = MarkdownFormatter.html(images: [
+            "/a.jpg": PageImage(source: "/page.jpg", size: ImageSize(width: 3024, height: 4032))
+        ])
+        #expect(formatter.format("![Fog](/a.jpg)").contains(
+            "<img src=\"/page.jpg\" alt=\"Fog\" width=\"3024\" height=\"4032\" style=\"--ratio: 3024 / 4032\" loading=\"lazy\" data-original=\"/a.jpg\" />"
+        ))
     }
 
     @Test("Finds the addresses of images wherever they are")

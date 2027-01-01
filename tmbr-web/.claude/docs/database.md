@@ -29,9 +29,10 @@ Previewable Entity (book/song/movie/podcast/any future type)
 
 Image (images)
   ├── key: String             (storage path for the full-size file)
-  ├── thumbnailKey: String?   (storage path for the resized thumbnail)
-  ├── alt: String             (alt text)
-  ├── size: Int               (bytes)
+  ├── thumbnailKey: String    (storage path for the resized thumbnail)
+  ├── pageKey: String?        (storage path for the version in texts, at most 1200 x 1600; nil = the file itself is small enough)
+  ├── alt: String?            (description for screen readers)
+  ├── size: width, height     (in pixels, as shown: sides swapped for photos stored on their side)
   ├── owner: User             (@Parent, key: "owner_id")
   └── sourceURL: String?      (original external URL — used for deduplication; see Gallery commands)
 

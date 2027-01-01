@@ -7,10 +7,10 @@ import TmbrCore
 final class Size: Fields, @unchecked Sendable, Codable {
 
     @Field(key: "width")
-    private(set) var width: Int
+    fileprivate(set) var width: Int
     
     @Field(key: "height")
-    private(set) var height: Int
+    fileprivate(set) var height: Int
     
     init() {
         self.width = 0
@@ -40,6 +40,10 @@ final class Image: Model, @unchecked Sendable {
     
     @Field(key: "thumbnail_key")
     private(set) var thumbnailKey: String
+
+    /// A smaller version for pages. `nil` when the image itself is small enough.
+    @OptionalField(key: "page_key")
+    private(set) var pageKey: String?
     
     @Group(key: "size")
     private(set) var size: Size
@@ -60,6 +64,9 @@ final class Image: Model, @unchecked Sendable {
     /// Where the site serves the thumbnail. See `path`.
     var thumbnailPath: String { "/gallery/data/\(thumbnailKey)" }
 
+    /// Where the site serves the smaller version for pages, if there is one. See `path`.
+    var pagePath: String? { pageKey.map { "/gallery/data/\($0)" } }
+
     init() {}
 
     convenience init(
@@ -67,6 +74,7 @@ final class Image: Model, @unchecked Sendable {
         alt: String?,
         key: String,
         thumbnailKey: String,
+        pageKey: String? = nil,
         width: Int,
         height: Int,
         ownerID: UserID,
@@ -78,6 +86,7 @@ final class Image: Model, @unchecked Sendable {
             alt: alt,
             key: key,
             thumbnailKey: thumbnailKey,
+            pageKey: pageKey,
             size: CGSize(width: width, height: height),
             ownerID: ownerID,
             sourceURL: sourceURL
@@ -89,6 +98,7 @@ final class Image: Model, @unchecked Sendable {
         alt: String?,
         key: String,
         thumbnailKey: String,
+        pageKey: String? = nil,
         size: CGSize,
         ownerID: UserID,
         uploadedAt: Date? = nil,
@@ -98,9 +108,27 @@ final class Image: Model, @unchecked Sendable {
         self.alt = alt
         self.key = key
         self.thumbnailKey = thumbnailKey
+        self.pageKey = pageKey
         self.size = Size(width: Int(size.width), height: Int(size.height))
         self.$owner.id = ownerID
         self.uploadedAt = uploadedAt
         self.sourceURL = sourceURL
+    }
+
+    var metadata: ImageMetadata {
+        ImageMetadata(
+            key: key,
+            thumbnailKey: thumbnailKey,
+            pageKey: pageKey,
+            size: CGSize(width: size.width, height: size.height)
+        )
+    }
+
+    func update(_ metadata: ImageMetadata) {
+        key = metadata.key
+        thumbnailKey = metadata.thumbnailKey
+        pageKey = metadata.pageKey
+        size.width = Int(metadata.size.width)
+        size.height = Int(metadata.size.height)
     }
 }

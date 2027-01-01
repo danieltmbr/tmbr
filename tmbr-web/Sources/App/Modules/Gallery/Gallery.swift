@@ -23,6 +23,8 @@ struct Gallery: Module {
 
     func configure(_ app: Vapor.Application) async throws {
         app.migrations.add(AddSourceURLToImage())
+        app.migrations.add(AddPageKeyToImage())
+        app.asyncCommands.use(PreparePhotosCommand(), as: "prepare-photos")
         // Tests run without AWS credentials; everywhere else missing S3 settings are a startup error.
         if app.environment != .testing || Environment.get("AWS_S3_BUCKET") != nil {
             let storage = S3FileStorage(

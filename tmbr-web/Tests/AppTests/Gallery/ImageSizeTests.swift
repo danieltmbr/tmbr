@@ -41,14 +41,14 @@ struct ImageSizeTests {
         let littleEndian: [UInt8] = [0x49, 0x49, 42, 0, 8, 0, 0, 0, 1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0]
         for tiff in [bigEndian, littleEndian] {
             let file = Data([0xFF, 0xD8, 0xFF, 0xE1, 0, UInt8(tiff.count + 8)] + Array("Exif\0\0".utf8) + tiff)
-            #expect(ImageOrientation(jpeg: file)?.swapsSides == true)
+            #expect(ImageOrientation(of: file).upright(CGSize(width: 2, height: 1)) == CGSize(width: 1, height: 2))
             for length in 0..<file.count {
-                #expect(ImageOrientation(jpeg: file.prefix(length)) == nil)
+                #expect(ImageOrientation(of: file.prefix(length)).isUpright)
             }
         }
         var endless = bigEndian
         endless.replaceSubrange(4..<8, with: [0xFF, 0xFF, 0xFF, 0xFF])
-        #expect(ImageOrientation(jpeg: Data([0xFF, 0xD8, 0xFF, 0xE1, 0, 30] + Array("Exif\0\0".utf8) + endless)) == nil)
+        #expect(ImageOrientation(of: Data([0xFF, 0xD8, 0xFF, 0xE1, 0, 30] + Array("Exif\0\0".utf8) + endless)).isUpright)
     }
 
     @Test("Photos in posts and notes have their size, other images don't")

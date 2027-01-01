@@ -54,14 +54,14 @@ struct AddImageCommand: Command {
             alt: input.alt,
             key: meta.key,
             thumbnailKey: meta.thumbnailKey,
+            pageKey: meta.pageKey,
             size: meta.size,
             ownerID: user.id!
         )
         do {
             try await image.save(on: database)
         } catch {
-            try await storage.delete(meta.key)
-            try await storage.delete(meta.thumbnailKey)
+            for key in meta.keys { try await storage.delete(key) }
             throw error
         }
         return image

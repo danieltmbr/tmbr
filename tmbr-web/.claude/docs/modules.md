@@ -122,7 +122,7 @@ Write a dedicated command when there is more to it: the permission filters a que
 
 ### Gallery: Image Addresses
 
-Use `image.path` and `image.thumbnailPath` in view models and responses. They are relative to the origin of the site, so never build image addresses from the request's host. The Markdown of posts and notes has the path too.
+Use `image.path`, `image.thumbnailPath` and `image.pagePath` (the smaller version for pages, if there is one) in view models and responses. They are relative to the origin of the site, so never build image addresses from the request's host. The Markdown of posts and notes has the path too.
 
 Whatever is read outside the site adds the address: the native app resolves paths against its `apiBaseURL`, and the RSS feeds use `MarkdownFormatter.feed(siteURL:)`. Older posts have images with the full address, which still work.
 
@@ -147,7 +147,7 @@ This pattern must be replicated in every catalogue editor that supports external
 
 ### Gallery: Photos in Text
 
-Pages render posts and notes with `request.markdownFormatter(for: texts)`, not `MarkdownFormatter.html`. It looks up the sizes of all their photos in one query, so the text doesn't move when they load.
+Pages render posts and notes with `request.markdownFormatter(for: texts)`, not `MarkdownFormatter.html`. It looks up all their photos in one query, shows their page version, and keeps their place so the text doesn't move when they load.
 
 ### Adding Commands to a Module
 
