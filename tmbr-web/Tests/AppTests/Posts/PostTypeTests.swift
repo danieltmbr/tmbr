@@ -10,7 +10,6 @@ import WebAuth
 struct PostTypeTests {
 
     private struct Payload: Content {
-        var _csrf: String?
         var title = "A post"
         var body = "The body"
         var language = Language.en
@@ -97,25 +96,18 @@ struct PostTypeTests {
     @Test("The web editor starts with an essay, and a failed save keeps the text and the type")
     func editor() async throws {
         try await withAuthenticatedApp(role: .author) { app, headers in
-            var csrf = ""
-            func readToken(_ body: String) {
-                csrf = body.components(separatedBy: "name=\"_csrf\" value=\"").dropFirst().first?
-                    .components(separatedBy: "\"").first ?? ""
-            }
             try await app.testing().test(.GET, "/posts/new", headers: headers) { res async in
                 #expect(res.body.string.contains("<option value=\"essay\" selected>"))
-                readToken(res.body.string)
             }
             try await app.testing().test(.POST, "/posts", headers: headers, beforeRequest: { req in
-                try req.content.encode(Payload(_csrf: csrf, title: "Empty", body: "", state: .published, type: "poem"), as: .urlEncodedForm)
+                try req.content.encode(Payload(title: "Empty", body: "", state: .published, type: "poem"), as: .urlEncodedForm)
             }) { res async in
                 #expect(res.body.string.contains("publish an empty post"))
                 #expect(res.body.string.contains("value=\"Empty\""))
                 #expect(res.body.string.contains("<option value=\"poem\" selected>"))
-                readToken(res.body.string)
             }
             try await app.testing().test(.POST, "/posts", headers: headers, beforeRequest: { req in
-                try req.content.encode(Payload(_csrf: csrf, title: "Typed", type: "poem"), as: .urlEncodedForm)
+                try req.content.encode(Payload(title: "Typed", type: "poem"), as: .urlEncodedForm)
             }) { res async in #expect(res.status == .seeOther) }
 
             let post = try #require(try await Post.query(on: app.db).first())

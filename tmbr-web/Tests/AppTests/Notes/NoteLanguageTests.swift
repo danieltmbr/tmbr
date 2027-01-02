@@ -79,17 +79,8 @@ struct NoteLanguageTests {
         app: Application,
         headers: HTTPHeaders
     ) async throws -> String {
-        var token: String?
-        try await app.testing().test(.GET, editor.path, headers: headers) { res async in
-            token = res.body.string
-                .components(separatedBy: "name=\"_csrf\" value=\"").dropFirst().first?
-                .components(separatedBy: "\"").first
-        }
-
         var form = URLComponents()
-        // The catalogue item editor has no token.
-        form.queryItems = (token.map { [URLQueryItem(name: "_csrf", value: $0)] } ?? [])
-            + [URLQueryItem(name: "access", value: "private"), URLQueryItem(name: "notes[0][access]", value: "private")]
+        form.queryItems = [URLQueryItem(name: "access", value: "private"), URLQueryItem(name: "notes[0][access]", value: "private")]
             + editor.fields.map { URLQueryItem(name: $0.key, value: $0.value) }
             + note.map { URLQueryItem(name: "notes[0][\($0.key)]", value: $0.value) }
         let body = try #require(form.percentEncodedQuery)

@@ -14,10 +14,6 @@
     <form id="post-form" method="#(submit.method)" action="#(submit.action)">
         <input id="editor-post-id" type="hidden" name="id" value="#(id)" />
         <input id="editor-draft-key" type="hidden" name="draftKey" value="" />
-        #if(_csrf):
-            <input type="hidden" name="_csrf" value="#(_csrf)" />
-        #endif
-
         <header>
             <input
                 id="editor-post-title"
@@ -103,9 +99,6 @@
     </form>
 
     <form id="preview-form" method="post" action="/posts/preview" target="_blank" hidden>
-        #if(_csrf):
-            <input type="hidden" name="_csrf" value="#(_csrf)" />
-        #endif
         <input type="hidden" name="title" id="preview-title" />
         <input type="hidden" name="body" id="preview-body" />
     </form>

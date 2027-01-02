@@ -6,8 +6,6 @@ import TmbrCore
 
 struct MoviePayload: Decodable, Sendable {
     
-    let _csrf: String?
-
     let access: Access
     
     let cover: ImageID?

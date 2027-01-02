@@ -156,7 +156,6 @@ Podcasts/Routes/Web/PodcastEditorPayload.swift
 ```
 
 Each is `Decodable, Sendable`. Contains:
-- `_csrf: String?`
 - `access: Access`
 - All model fields (matching the HTML form field names via `CodingKeys`)
 - `notes: [NoteEntry]` (same `NoteEntry` nested struct as `SongEditorPayload`)
@@ -244,10 +243,9 @@ Contains `XEditorViewModel: Encodable, Sendable` with:
 - `NoteViewModel` nested struct (same as `SongEditorViewModel.NoteViewModel`)
 - `artworkId`, `artworkSourceURL`, `artworkThumbnailURL`
 - `submit: Form.Submit`
-- `_csrf: String?`
 - `error: String?`
 
-Two `Page` statics: `createX` and `editX`. Both generate a CSRF token, store in session under `"csrf.editor"`.
+Two `Page` statics: `createX` and `editX`.
 
 **Movie-specific editor:** `releaseDate` is now optional on the model, same as Book. No special handling needed.
 
@@ -285,11 +283,10 @@ POST /books/:bookID/notes → createNote handler
 The `handleEditorSubmission` private method centralises create/update logic. Pattern is identical to `SongsWebController.handleEditorSubmission`. Key parts:
 
 1. Decode `XEditorPayload`
-2. Validate CSRF
-3. `resolveArtwork` — same logic as Songs (check `artworkId` → check `artworkSourceURL` via gallery lookup → upload from URL)
-4. Transaction: create/edit item → batch-create or sync notes
-5. Redirect to `"/books/\(book.id!)"` on success
-6. `renderEditorWithError` on failure — re-render editor with submitted values + error string
+2. `resolveArtwork` — same logic as Songs (check `artworkId` → check `artworkSourceURL` via gallery lookup → upload from URL)
+3. Transaction: create/edit item → batch-create or sync notes
+4. Redirect to `"/books/\(book.id!)"` on success
+5. `renderEditorWithError` on failure — re-render editor with submitted values + error string
 
 `editorErrorHTML` — same cases as Songs; customise the `badRequest` message (e.g., "Title and author are required.")
 
@@ -332,7 +329,6 @@ Use `#if(info): <p>#(info)</p> #endif` to display the secondary info string. Nev
 #### Editor template (`book-editor.leaf` / `movie-editor.leaf` / `podcast-editor.leaf`)
 
 Extends `Shared/page`. Closely mirrors `song-editor.leaf`. Include:
-- CSRF hidden field
 - `access` toggle (public/private)
 - All type-specific text fields (label + input)
 - Artwork picker (reuse `#include("Catalogue/artwork-picker")` or equivalent shared fragment — matches Songs exactly)
@@ -410,7 +406,6 @@ Use the same localStorage draft key convention as Songs: `"editor:book:{id}"` / 
 - Never register routes from `configure()`. Routes go in `boot()`.
 - `request.commandDB` everywhere — never `application.db`.
 - `XEditorPayload` is only for web form POST submissions. `XPayload` (existing) is for API POST/PUT.  
-- CSRF token: generate in the `Page` static, store in session, validate in `handleEditorSubmission` before any database work.
 - Artwork resolution: always check gallery `lookup(url)` before `addFromURL` to avoid duplicate image uploads.
 - `NoteInput` `access` must be AND-ed with the parent item's access (`entry.access && payload.access`) on create, to avoid a private item having a public note.
 - For `sync` (edit path), pass `SyncNotesInput` with the parent's access — the sync command handles AND-ing access internally.

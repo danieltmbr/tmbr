@@ -64,4 +64,3 @@ Before marking this done:
 - [ ] `tmbr-core` builds standalone
 - [ ] At least one command test written (create + ownership check)
 - [ ] Artwork resolution uses gallery lookup before upload (no duplicate images)
-- [ ] CSRF token generated in `Page` static, validated before DB work in editor handler

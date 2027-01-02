@@ -38,8 +38,6 @@ struct SongEditorViewModel: Encodable, Sendable {
 
     private let title: String
 
-    let _csrf: String?
-
     private let error: String?
 
     init(
@@ -57,7 +55,6 @@ struct SongEditorViewModel: Encodable, Sendable {
         resourceURLs: [String] = [],
         submit: Form.Submit,
         title: String = "",
-        csrf: String? = nil,
         error: String? = nil
     ) {
         self.id = id
@@ -74,14 +71,12 @@ struct SongEditorViewModel: Encodable, Sendable {
         self.resourceURLs = resourceURLs
         self.submit = submit
         self.title = title
-        self._csrf = csrf
         self.error = error
     }
 
     init(
         song: Song,
-        notes: [Note],
-        csrf: String?
+        notes: [Note]
     ) throws {
         let id = try song.requireID()
         let artworkId = song.$artwork.id
@@ -104,8 +99,7 @@ struct SongEditorViewModel: Encodable, Sendable {
                 action: "/songs/\(id)",
                 label: "Save"
             ),
-            title: song.title,
-            csrf: csrf
+            title: song.title
         )
     }
 }
@@ -122,9 +116,7 @@ extension Page {
                 action: "/songs/new",
                 label: "Save"
             )
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
-            return SongEditorViewModel(pageTitle: "New song", submit: submit, csrf: csrf)
+            return SongEditorViewModel(pageTitle: "New song", submit: submit)
         }
         .noStore()
     }
@@ -136,12 +128,9 @@ extension Page {
             }
             async let song = request.commands.songs.fetch(songID, for: .write)
             async let notes = request.commands.notes.query(id: songID, of: Song.previewType)
-            let csrf = UUID().uuidString
-            request.session.data["csrf.editor"] = csrf
             return try await SongEditorViewModel(
                 song: song,
-                notes: notes,
-                csrf: csrf
+                notes: notes
             )
         }
         .noStore()

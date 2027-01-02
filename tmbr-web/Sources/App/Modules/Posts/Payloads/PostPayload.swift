@@ -18,8 +18,6 @@ struct PostPayload: Decodable, Sendable {
     /// Required for a new post. Missing leaves the stored type of an existing one unchanged.
     let type: PostType?
 
-    let _csrf: String?
-
     /// Where the browser keeps the editor's draft, so it can be cleared once the post is saved.
     let draftKey: String?
 
@@ -30,7 +28,6 @@ struct PostPayload: Decodable, Sendable {
         state: Post.State = .draft,
         summary: String? = nil,
         type: PostType? = nil,
-        _csrf: String? = nil,
         draftKey: String? = nil
     ) {
         self.title = title
@@ -39,7 +36,6 @@ struct PostPayload: Decodable, Sendable {
         self.state = state
         self.summary = summary
         self.type = type
-        self._csrf = _csrf
         self.draftKey = draftKey
     }
 }

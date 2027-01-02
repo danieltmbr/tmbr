@@ -40,8 +40,6 @@ struct PodcastEditorViewModel: Encodable, Sendable {
 
     private let title: String
 
-    let _csrf: String?
-
     private let error: String?
 
     init(
@@ -60,7 +58,6 @@ struct PodcastEditorViewModel: Encodable, Sendable {
         seasonNumber: String = "",
         submit: Form.Submit,
         title: String = "",
-        csrf: String? = nil,
         error: String? = nil
     ) {
         self.id = id
@@ -78,14 +75,12 @@ struct PodcastEditorViewModel: Encodable, Sendable {
         self.seasonNumber = seasonNumber
         self.submit = submit
         self.title = title
-        self._csrf = csrf
         self.error = error
     }
 
     init(
         podcast: Podcast,
-        notes: [Note],
-        csrf: String?
+        notes: [Note]
     ) throws {
         let id = try podcast.requireID()
         let artworkId = podcast.$artwork.id
@@ -105,8 +100,7 @@ struct PodcastEditorViewModel: Encodable, Sendable {
             resourceURLs: podcast.resourceURLs,
             seasonNumber: podcast.seasonNumber.map(String.init) ?? "",
             submit: Form.Submit(action: "/podcasts/\(id)", label: "Save"),
-            title: podcast.title,
-            csrf: csrf
+            title: podcast.title
         )
     }
 }
@@ -120,9 +114,7 @@ extension Page {
         Page(template: .podcastEditor) { req in
             try await req.permissions.podcasts.create()
             let submit = Form.Submit(action: "/podcasts/new", label: "Save")
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
-            return PodcastEditorViewModel(pageTitle: "New podcast", submit: submit, csrf: csrf)
+            return PodcastEditorViewModel(pageTitle: "New podcast", submit: submit)
         }
         .noStore()
     }
@@ -134,12 +126,9 @@ extension Page {
             }
             async let podcast = request.commands.podcasts.fetch(podcastID, for: .write)
             async let notes = request.commands.notes.query(id: podcastID, of: Podcast.previewType)
-            let csrf = UUID().uuidString
-            request.session.data["csrf.editor"] = csrf
             return try await PodcastEditorViewModel(
                 podcast: podcast,
-                notes: notes,
-                csrf: csrf
+                notes: notes
             )
         }
         .noStore()

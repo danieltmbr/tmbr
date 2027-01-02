@@ -4,8 +4,6 @@ import TmbrCore
 
 struct ImageEditorViewModel: Encodable, Sendable {
         
-    let _csrf: String?
-    
     private let error: String?
     
     private let image: ImageViewModel
@@ -13,13 +11,11 @@ struct ImageEditorViewModel: Encodable, Sendable {
     private let submit: Form.Submit
     
     init(
-        _csrf: String?,
         error: String? = nil,
         image: ImageViewModel,
         submit: Form.Submit
     ) {
         self.image = image
-        self._csrf = _csrf
         self.error = error
         self.submit = submit
     }
@@ -38,7 +34,6 @@ extension Page {
             }
             let image = try await request.commands.gallery.fetch(imageID, for: .write)
             let model = ImageEditorViewModel(
-                _csrf: UUID().uuidString,
                 image: ImageViewModel(
                     imageID: imageID,
                     image: image
@@ -48,7 +43,6 @@ extension Page {
                     label: "Save"
                 )
             )
-            request.session.data["csrf.image-editor"] = model._csrf
             return model
         }
         .noStore()

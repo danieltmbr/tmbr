@@ -153,7 +153,8 @@ This pattern must be replicated in every catalogue editor that supports external
 
 ## Requests In and Out
 
-- **Writes come from this site.** `SameOriginMiddleware` rejects a signed-in `POST`, `PUT`, `PATCH` or `DELETE` that another site made. It covers every route, so new ones need nothing. Forms still carry their `_csrf` token.
+- **Writes come from this site.** `SameOriginMiddleware` rejects a signed-in `POST`, `PUT`, `PATCH` or `DELETE` that another site made. It covers every route, so new ones need nothing. Don't add `_csrf` tokens to new forms: an editor that is open for a long time, or in two tabs, must still be able to save. (Comments and the profile page still have one.)
+- **Sessions are database rows.** `DatabaseSessionDriver` keeps them for 30 days after they were last used. Only use `request.session` for signed-in people: anything stored for a visitor adds a row for every visitor and bot.
 - **Addresses people enter are loaded with `request.publicWebClient`**, never `request.client`. It only reaches the public internet.
 - **Search terms and addresses are values.** Use `query.filter(\.$title, contains: term)` or `\(bind:)`, never `.sql(unsafeRaw:)` with input.
 

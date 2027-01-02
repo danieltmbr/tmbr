@@ -30,10 +30,6 @@ struct GalleryWebController: RouteCollection {
         }
         
         do {
-            guard let csrf = try? request.content.get(String.self, at: "_csrf"),
-                  csrf == request.session.data["csrf.image-editor"] else {
-                throw Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
-            }
             try await request.commands.gallery.delete(imageID)
             return request.redirect(to: "/gallery")
         } catch {
@@ -52,15 +48,8 @@ struct GalleryWebController: RouteCollection {
         }
         do {
             let payload = try request.content.decode(ImageEditPayload.self)
-            guard let submittedCSRF = payload._csrf, submittedCSRF == request.session.data["csrf.image-editor"] else {
-                // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
-                throw request.auth.has(User.self)
-                    ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
-                    : Abort(.unauthorized)
-            }
             let input = EditImageInput(imageID: imageID, alt: payload.alt)
             _ = try await request.commands.gallery.edit(input)
-            request.session.data["csrf.image-editor"] = nil
             return request.redirect(to: "/gallery/\(imageID)")
         } catch {
             return try await recoverEditor(
@@ -128,7 +117,6 @@ struct GalleryWebController: RouteCollection {
     ) async throws -> Response {
         let image = try await request.commands.gallery.fetch(imageID, for: .write)
         let model = ImageEditorViewModel(
-            _csrf: UUID().uuidString,
             error: error.localizedDescription,
             image: ImageViewModel(
                 imageID: imageID,
@@ -141,7 +129,6 @@ struct GalleryWebController: RouteCollection {
         )
         let view = try await Template.imageEditor.render(model, with: request.view)
         let response = try await view.encodeResponse(for: request)
-        request.session.data["csrf.image-editor"] = model._csrf
         return response
     }
 }

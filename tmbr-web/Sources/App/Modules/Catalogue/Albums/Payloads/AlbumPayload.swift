@@ -6,8 +6,6 @@ import TmbrCore
 
 struct AlbumPayload: Decodable, Sendable {
 
-    let _csrf: String?
-
     let access: Access
 
     let artist: String

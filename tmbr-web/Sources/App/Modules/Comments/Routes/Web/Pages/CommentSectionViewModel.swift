@@ -58,7 +58,7 @@ struct CommentSectionViewModel: Encodable {
 
     private let count: Int
 
-    private let csrf: String
+    private let csrf: String?
 
     private let displayNameAction: String
 
@@ -125,13 +125,19 @@ struct CommentSectionViewModel: Encodable {
             )
         }
 
-        let session = request.session
-        let csrf = session.data[Self.csrfKey] ?? UUID().uuidString
-        session.data[Self.csrfKey] = csrf
-        let error = session.data[Self.errorKey]
-        let draft = session.data[Self.draftKey]
-        session.data[Self.errorKey] = nil
-        session.data[Self.draftKey] = nil
+        // Only signed-in people get forms. A session for anyone else would add a database row per visitor.
+        var csrf: String?
+        var draft: String?
+        var error: String?
+        if request.auth.has(User.self) {
+            let session = request.session
+            csrf = session.data[Self.csrfKey] ?? UUID().uuidString
+            draft = session.data[Self.draftKey]
+            error = session.data[Self.errorKey]
+            session.data[Self.csrfKey] = csrf
+            session.data[Self.draftKey] = nil
+            session.data[Self.errorKey] = nil
+        }
 
         let returnPath = "\(page)#comments"
         var signIn = URLComponents()

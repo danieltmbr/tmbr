@@ -76,13 +76,6 @@ struct PodcastsWebController: RouteCollection {
     private func handleEditorSubmission(_ req: Request, mode: EditorMode) async throws -> Response {
         do {
             let payload = try req.content.decode(PodcastEditorPayload.self)
-            guard let submittedCSRF = payload._csrf,
-                  submittedCSRF == req.session.data["csrf.editor"] else {
-                // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
-                throw req.auth.has(User.self)
-                    ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
-                    : Abort(.unauthorized)
-            }
 
             let artworkId = try await resolveArtwork(payload: payload, on: req)
 
@@ -131,7 +124,6 @@ struct PodcastsWebController: RouteCollection {
                 }
             }
 
-            req.session.data["csrf.editor"] = nil
             return req.redirect(to: "/podcasts/\(podcast.id!)".addingClearDraft(payload.draftKey))
         } catch {
             return try await renderEditorWithError(req, mode: mode, error: error)
@@ -180,7 +172,6 @@ struct PodcastsWebController: RouteCollection {
             NoteEditorViewModel(id: $0.id, body: $0.body, access: $0.access, language: $0.language ?? .en)
         }
 
-        let csrf = UUID().uuidString
         let model = PodcastEditorViewModel(
             id: podcastID,
             pageTitle: pageTitle,
@@ -197,13 +188,11 @@ struct PodcastsWebController: RouteCollection {
             seasonNumber: submitted.seasonNumber.map(String.init) ?? "",
             submit: submit,
             title: submitted.title,
-            csrf: csrf,
             error: editorErrorHTML(for: error, on: req)
         )
 
         let view = try await Template.podcastEditor.render(model, with: req.view)
         let response = try await view.encodeResponse(for: req)
-        req.session.data["csrf.editor"] = csrf
         return response
     }
 

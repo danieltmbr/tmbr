@@ -83,7 +83,7 @@ async function parseErrorResponse(response) {
 
 Browsers use the Back/Forward Cache (bfcache) on HTTPS pages. When a user navigates away and presses Back, the page is restored from bfcache — scripts do not re-run, `DOMContentLoaded` does not fire. This breaks any pattern that defers work to "the next page load."
 
-**Rule:** any page that relies on a deferred side-effect on load (e.g. `clearIfPending` for localStorage drafts, CSRF token refresh) must opt out of bfcache.
+**Rule:** any page that relies on a deferred side-effect on load (e.g. `clearIfPending` for localStorage drafts) must opt out of bfcache.
 
 Use `Page.noStore()` when registering the route:
 

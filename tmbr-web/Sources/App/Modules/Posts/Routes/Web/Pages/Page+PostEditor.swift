@@ -25,8 +25,6 @@ struct PostEditorViewModel: Encodable, Sendable {
 
     private let submit: Form.Submit
 
-    let _csrf: String?
-
     private let error: String?
 
     init(
@@ -39,8 +37,7 @@ struct PostEditorViewModel: Encodable, Sendable {
         summary: String = "",
         type: PostType = .essay,
         submit: Form.Submit,
-        error: String? = nil,
-        csrf: String? = nil
+        error: String? = nil
     ) {
         self.id = id
         self.pageTitle = pageTitle
@@ -52,10 +49,9 @@ struct PostEditorViewModel: Encodable, Sendable {
         self.type = type
         self.submit = submit
         self.error = error
-        self._csrf = csrf
     }
 
-    init(post: Post, csrf: String?) throws {
+    init(post: Post) throws {
         let id = try post.requireID()
         self.init(
             id: id,
@@ -69,8 +65,7 @@ struct PostEditorViewModel: Encodable, Sendable {
             submit: Form.Submit(
                 action: "/posts/\(id)",
                 label: "Save"
-            ),
-            csrf: csrf
+            )
         )
     }
 }
@@ -87,9 +82,7 @@ extension Page {
                 action: "/posts",
                 label: "Save"
             )
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
-            return PostEditorViewModel(pageTitle: "New post", submit: submit, csrf: csrf)
+            return PostEditorViewModel(pageTitle: "New post", submit: submit)
         }
         .noStore()
     }
@@ -100,9 +93,7 @@ extension Page {
                 throw Abort(.badRequest, reason: "Post ID is incorrect or missing.")
             }
             let post = try await req.commands.posts.fetch(postID, for: .write)
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
-            return try PostEditorViewModel(post: post, csrf: csrf)
+            return try PostEditorViewModel(post: post)
         }
         .noStore()
     }

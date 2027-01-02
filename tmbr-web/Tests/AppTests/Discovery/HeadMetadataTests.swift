@@ -127,7 +127,7 @@ struct HeadMetadataTests {
 
     @Test("The web editor shows the summary, saves it and can clear it")
     func editorForm() async throws {
-        struct PostForm: Content { let _csrf, title, body, language, state, summary: String }
+        struct PostForm: Content { let title, body, language, state, summary: String }
         try await withTestApp { app in
             let (author, headers) = try await makeTestUser(role: .author, on: app)
             let id = try await makePost(by: author, summary: "Mine", title: "Post", on: app).requireID()
@@ -136,9 +136,8 @@ struct HeadMetadataTests {
                 let editor = try await fetch("/posts/\(id)/edit", headers: headers, on: app)
                 #expect(editor.contains("name=\"summary\""))
                 expectNoMetadata(in: editor)
-                let csrf = try #require(editor.components(separatedBy: "name=\"_csrf\" value=\"").dropFirst().first?.components(separatedBy: "\"").first)
                 try await app.testing().test(.POST, "/posts/\(id)", headers: headers, beforeRequest: { req in
-                    try req.content.encode(PostForm(_csrf: csrf, title: "Post", body: "B", language: "en", state: "published", summary: summary), as: .urlEncodedForm)
+                    try req.content.encode(PostForm(title: "Post", body: "B", language: "en", state: "published", summary: summary), as: .urlEncodedForm)
                 }) { res async in
                     #expect(res.status == .seeOther)
                 }

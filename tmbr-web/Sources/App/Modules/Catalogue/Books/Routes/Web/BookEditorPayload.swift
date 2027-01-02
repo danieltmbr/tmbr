@@ -5,8 +5,6 @@ import TmbrCore
 
 struct BookEditorPayload: Decodable, Sendable {
 
-    let _csrf: String?
-
     let access: Access
 
     let author: String
@@ -42,7 +40,6 @@ struct BookEditorPayload: Decodable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case _csrf
         case access
         case author
         case coverIdRaw = "cover-id"
@@ -56,7 +53,6 @@ struct BookEditorPayload: Decodable, Sendable {
     }
 
     init(
-        _csrf: String? = nil,
         access: Access = .private,
         author: String = "",
         coverIdRaw: String? = nil,
@@ -68,7 +64,6 @@ struct BookEditorPayload: Decodable, Sendable {
         resourceURLs: [String] = [],
         title: String = ""
     ) {
-        self._csrf = _csrf
         self.access = access
         self.author = author
         self.coverIdRaw = coverIdRaw

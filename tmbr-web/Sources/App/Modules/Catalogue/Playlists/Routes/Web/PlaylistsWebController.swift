@@ -55,13 +55,6 @@ struct PlaylistsWebController: RouteCollection {
     private func handleEditorSubmission(_ req: Request, mode: EditorMode) async throws -> Response {
         do {
             let payload = try req.content.decode(PlaylistEditorPayload.self)
-            guard let submittedCSRF = payload._csrf,
-                  submittedCSRF == req.session.data["csrf.editor"] else {
-                // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
-                throw req.auth.has(User.self)
-                    ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
-                    : Abort(.unauthorized)
-            }
 
             let artworkId = try await resolveArtwork(payload: payload, on: req)
 
@@ -122,7 +115,6 @@ struct PlaylistsWebController: RouteCollection {
                 }
             }
 
-            req.session.data["csrf.editor"] = nil
             return req.redirect(to: "/playlists/\(playlist.id!)".addingClearDraft(payload.draftKey))
         } catch {
             return try await renderEditorWithError(req, mode: mode, error: error)
@@ -185,7 +177,6 @@ struct PlaylistsWebController: RouteCollection {
             NoteEditorViewModel(id: $0.id, body: $0.body, access: $0.access, language: $0.language ?? .en)
         }
 
-        let csrf = UUID().uuidString
         let model = PlaylistEditorViewModel(
             id: playlistID,
             pageTitle: pageTitle,
@@ -198,34 +189,20 @@ struct PlaylistsWebController: RouteCollection {
             resourceURLs: submitted.resourceURLs,
             submit: submit,
             title: submitted.title,
-            csrf: csrf,
             error: editorErrorHTML(for: error, on: req)
         )
 
         let view = try await Template.playlistEditor.render(model, with: req.view)
         let response = try await view.encodeResponse(for: req)
-        req.session.data["csrf.editor"] = csrf
         return response
     }
 
-    private struct SyncTracksPayload: Decodable {
-        let _csrf: String?
-    }
 
     @Sendable
     private func syncTracks(_ request: Request) async throws -> Response {
         guard let playlistID = request.parameters.get("playlistID", as: Int.self) else {
             return Response(status: .badRequest)
         }
-        let payload = try? request.content.decode(SyncTracksPayload.self)
-        guard let submittedCSRF = payload?._csrf,
-              submittedCSRF == request.session.data["csrf.sync"] else {
-            // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
-            throw request.auth.has(User.self)
-                ? Abort(.forbidden, reason: "Invalid form token. Please reload the page and try again.")
-                : Abort(.unauthorized)
-        }
-        request.session.data["csrf.sync"] = nil
         let playlist = try await request.commands.playlists.fetch(playlistID, for: .write)
         let platform = Platform<PlaylistMetadata>.playlist
         let platformURL = playlist.resourceURLs.compactMap { URL(string: $0) }.first { platform.name(for: $0) != nil }
