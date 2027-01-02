@@ -38,6 +38,14 @@ public struct MarkdownFormatter: Sendable {
         return collector.sources
     }
 
+    /// The descriptions of the images in the text, by their address. Images without one are left out.
+    public static func imageDescriptions(in markdown: String) -> [String: String] {
+        guard markdown.contains("![") else { return [:] }
+        var collector = ImageSourceCollector()
+        collector.visit(Document(parsing: markdown))
+        return collector.descriptions
+    }
+
     /// Renders markdown to HTML for RSS readers: it keeps its line breaks without our stylesheet, and
     /// images of this site, which posts refer to by their path, get their full address.
     /// - Parameter siteURL: Public origin of the site, without a slash at the end.
@@ -77,8 +85,13 @@ private struct ImageSourceCollector: MarkupWalker {
 
     private(set) var sources: [String] = []
 
+    /// The first one counts when an image is in the text more than once.
+    private(set) var descriptions: [String: String] = [:]
+
     mutating func visitImage(_ node: Image) {
-        if let source = node.source { sources.append(source) }
+        guard let source = node.source else { return }
+        sources.append(source)
+        if descriptions[source] == nil { descriptions[source] = node.writtenDescription }
     }
 }
 

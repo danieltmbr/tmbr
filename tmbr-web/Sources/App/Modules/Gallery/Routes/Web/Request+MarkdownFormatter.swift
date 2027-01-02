@@ -9,7 +9,7 @@ extension Request {
     func markdownFormatter(for texts: [String]) async throws -> MarkdownFormatter {
         let keys = Dictionary(
             texts.flatMap(MarkdownFormatter.imageSources).compactMap { source in
-                source.range(of: "/gallery/data/").map { (source, String(source[$0.upperBound...])) }
+                Image.key(inAddress: source).map { (source, $0) }
             },
             uniquingKeysWith: { first, _ in first }
         )

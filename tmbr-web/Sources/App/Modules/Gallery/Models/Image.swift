@@ -67,6 +67,11 @@ final class Image: Model, @unchecked Sendable {
     /// Where the site serves the smaller version for pages, if there is one. See `path`.
     var pagePath: String? { pageKey.map { "/gallery/data/\($0)" } }
 
+    /// The key in an address of the site, either a path or a full address. See `path`.
+    static func key(inAddress address: String) -> String? {
+        address.range(of: "/gallery/data/").map { String(address[$0.upperBound...]) }
+    }
+
     init() {}
 
     convenience init(
