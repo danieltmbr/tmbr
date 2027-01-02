@@ -40,6 +40,7 @@ struct Notes: Module {
         app.migrations.add(FixQuoteCitationClass())
         app.migrations.add(DeferQuoteNoteForeignKey())
         app.databases.middleware.use(NoteModelMiddleware())
+        app.databases.middleware.use(ImageDescriptionMiddleware<Note>(text: { $0.body }, ownerID: { $0.$author.id }))
         app.databases.middleware.use(DeletionMiddleware<Note>(
             deletionType: .note,
             itemID: { $0.id?.uuidString },

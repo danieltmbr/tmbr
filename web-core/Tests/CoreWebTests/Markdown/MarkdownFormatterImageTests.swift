@@ -58,6 +58,12 @@ struct MarkdownFormatterImageTests {
         #expect(sources == ["/a.jpg", "/b.jpg", "/c.jpg"])
     }
 
+    @Test("Finds the descriptions writers gave, and the first one of an image")
+    func descriptions() {
+        let text = "![Fog](/a.jpg)\n\n^[![ Two *boats* ](/b.jpg)\n![](/c.jpg)](gallery: 2)\n\n![IMG_2881](/d.jpg)\n\n![e.jpg](/e.jpg)\n\n![Rain](/a.jpg)"
+        #expect(MarkdownFormatter.imageDescriptions(in: text) == ["/a.jpg": "Fog", "/b.jpg": "Two boats"])
+    }
+
     @Test("Images in links, galleries, quotes and the feed have their description too")
     func nested() {
         let source = "[![One](/a.jpg)](/b)\n\n^[![Two](/a.jpg)\n![Three](/b.jpg)](gallery: 2)\n\n> ![Four](/a.jpg)\n> ^[Someone](cite: book)"

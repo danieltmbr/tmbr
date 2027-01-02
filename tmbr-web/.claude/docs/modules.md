@@ -149,6 +149,8 @@ This pattern must be replicated in every catalogue editor that supports external
 
 Pages render posts and notes with `request.markdownFormatter(for: texts)`, not `MarkdownFormatter.html`. It looks up all their photos in one query, shows their page version, and keeps their place so the text doesn't move when they load.
 
+`ImageDescriptionMiddleware` saves the description a photo gets in a post or note (`![A description](/gallery/data/…)`) in the gallery too, if the photo belongs to the writer and has no description there yet. It never replaces one.
+
 ### Adding Commands to a Module
 
 1. Define command structs with `Input` types
