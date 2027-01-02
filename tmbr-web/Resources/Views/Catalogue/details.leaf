@@ -54,6 +54,7 @@
 
         </article>
         #extend("Comments/section")
+        #extend("Shared/photo-viewer")
     #endexport
 
     #export("styles"):
@@ -64,6 +65,7 @@
     <script src="#asset("/Scripts/Shared/persistence.js")"></script>
     <script src="#asset("/Scripts/Notes/note-detail.js")"></script>
     <script src="#asset("/Scripts/Comments/comments.js")"></script>
+    <script src="#asset("/Scripts/Shared/photo-viewer.js")"></script>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         new ShortcutsController([ShortcutsController.login, ShortcutsController.edit]).init();
@@ -74,6 +76,10 @@
         }
         const commentsSection = document.getElementById('comments');
         if (commentsSection) new CommentsController({ section: commentsSection }).init();
+        new PhotoViewer({
+            root: document.querySelector('main > article'),
+            dialog: document.getElementById('photo-viewer'),
+        }).init();
     });
     </script>
     #import("detail-scripts")

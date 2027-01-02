@@ -289,9 +289,13 @@ class DragAndDropController {
         const entries = imageFiles.map((file) => {
             const filename = file.name;
             const placeholder = `![Uploading...](${filename})`;
-            this.editor.insertAtCaret(placeholder);
             return { file, filename, placeholder };
         });
+
+        // Several photos at once belong together: two or three side by side, more in rows of that.
+        const lines = entries.map((entry) => entry.placeholder).join('\n');
+        const columns = entries.length % 3 === 0 ? 3 : 2;
+        this.editor.insertAtCaret(entries.length > 1 ? `^[${lines}](gallery: ${columns})` : lines);
 
         const uploadTasks = entries.map(async ({ file, filename, placeholder }) => {
             try {
