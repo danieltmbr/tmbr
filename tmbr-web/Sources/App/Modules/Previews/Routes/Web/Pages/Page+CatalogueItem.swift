@@ -55,6 +55,7 @@ struct CatalogueItemViewModel: Encodable, Sendable {
     init(
         preview: Preview,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel?
     ) throws {
@@ -62,7 +63,7 @@ struct CatalogueItemViewModel: Encodable, Sendable {
             title: preview.primaryInfo,
             subtitle: preview.secondaryInfo,
             artwork: preview.image.flatMap { ImageViewModel(image: $0) },
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/catalogue/item/\(preview.id!)/notes",
             resources: preview.externalLinks.compactMap { urlString in
                 guard let url = URL(string: urlString) else { return nil }
@@ -93,7 +94,7 @@ extension Page {
         Page(template: .cataloguePreview) { request in
             try await request.permissions.previews.create.grant()
             let payload = try request.content.decode(CataloguePreviewPayload.self)
-            let formatter = MarkdownFormatter.html
+            let formatter = try await request.markdownFormatter(for: [payload.notes])
             let notes: [NoteViewModel] = payload.notes.isEmpty ? [] : [
                 NoteViewModel(
                     id: UUID(),
@@ -134,9 +135,11 @@ extension Page {
             let comments = resolvedPreview.catalogueCategory?.kind.isShallow == true
                 ? nil
                 : try await CommentSectionViewModel(target: .catalogueItem(previewID), request: request)
+            let resolvedNotes = try await notes
             let model = try CatalogueItemViewModel(
                 preview: resolvedPreview,
-                notes: try await notes,
+                notes: resolvedNotes,
+                markdownFormatter: try await request.markdownFormatter(for: resolvedNotes.map(\.body)),
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

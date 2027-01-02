@@ -155,7 +155,7 @@ extension Page {
         Page(template: .book) { req in
             try await req.permissions.books.create.grant()
             let payload = try req.content.decode(BookPreviewPayload.self)
-            let formatter = MarkdownFormatter.html
+            let formatter = try await req.markdownFormatter(for: [payload.notes])
             let notes: [NoteViewModel] = payload.notes.isEmpty ? [] : [
                 NoteViewModel(
                     id: UUID(),

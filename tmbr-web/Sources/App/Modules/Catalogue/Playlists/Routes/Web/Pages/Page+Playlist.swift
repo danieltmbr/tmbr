@@ -75,6 +75,7 @@ struct PlaylistViewModel: Encodable, Sendable {
     init(
         playlist: Playlist,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         tracks: [TrackViewModel],
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
@@ -100,7 +101,7 @@ struct PlaylistViewModel: Encodable, Sendable {
             platformCreatedAt: playlist.platformCreatedAt.map { $0.formatted(.releaseDate) },
             description: playlist.description,
             metadataEndpoint: metadataEndpoint,
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/playlists/\(playlistID)/notes",
             post: try playlist.post.map(PostItemViewModel.init),
             resources: resources,
@@ -142,9 +143,11 @@ extension Page {
                 csrf = nil
             }
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedPlaylist.$preview.id), request: request)
+            let notes = try await playlistNotes
             return try PlaylistViewModel(
                 playlist: resolvedPlaylist,
-                notes: await playlistNotes,
+                notes: notes,
+                markdownFormatter: try await request.markdownFormatter(for: notes.map(\.body)),
                 tracks: tracks,
                 allowsNewNote: allowsNewNote,
                 comments: comments,

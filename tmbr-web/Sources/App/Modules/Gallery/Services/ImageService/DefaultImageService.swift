@@ -81,10 +81,12 @@ actor DefaultImageService: ImageService {
             thumbnailFileName = fileName
         }
 
+        let pixels = resizer.dimensions(of: imageData)
+        let isOnItsSide = ImageOrientation(jpeg: imageData)?.swapsSides ?? false
         return ImageMetadata(
             key: fileName,
             thumbnailKey: thumbnailFileName,
-            size: resizer.dimensions(of: imageData)
+            size: isOnItsSide ? CGSize(width: pixels.height, height: pixels.width) : pixels
         )
     }
 }

@@ -21,7 +21,11 @@ struct NotesWebController: RouteCollection {
         }
         do {
             let note = try await request.commands.notes.edit(noteID, with: payload)
-            let model = try NoteViewModel(note: note, isEditable: true)
+            let model = try NoteViewModel(
+                note: note,
+                markdownFormatter: try await request.markdownFormatter(for: [note.body]),
+                isEditable: true
+            )
             let view = try await Template.noteItem.render(NoteItemContext(note: model), with: request.view)
             return try await view.encodeResponse(for: request)
         } catch {

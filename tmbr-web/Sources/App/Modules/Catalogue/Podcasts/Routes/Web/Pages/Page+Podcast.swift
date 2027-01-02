@@ -97,6 +97,7 @@ struct PodcastViewModel: Encodable, Sendable {
     init(
         podcast: Podcast,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<PodcastMetadata> = .podcast
@@ -110,7 +111,7 @@ struct PodcastViewModel: Encodable, Sendable {
             },
             episodeNumber: podcast.episodeNumber,
             genre: podcast.genre,
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/podcasts/\(podcastID)/notes",
             episodeTitle: podcast.episodeTitle,
             post: try podcast.post.map(PostItemViewModel.init),
@@ -139,9 +140,11 @@ extension Page {
             let resolvedPodcast = try await podcastTask
             let allowsNewNote = (try? await request.permissions.podcasts.edit.grant(resolvedPodcast)) != nil
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedPodcast.$preview.id), request: request)
+            let notes = try await notesTask
             return try PodcastViewModel(
                 podcast: resolvedPodcast,
-                notes: await notesTask,
+                notes: notes,
+                markdownFormatter: try await request.markdownFormatter(for: notes.map(\.body)),
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

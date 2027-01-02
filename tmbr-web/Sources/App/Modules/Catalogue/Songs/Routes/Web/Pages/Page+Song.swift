@@ -90,6 +90,7 @@ struct SongViewModel: Encodable, Sendable {
     init(
         song: Song,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<SongMetadata> = .song
@@ -104,7 +105,7 @@ struct SongViewModel: Encodable, Sendable {
             },
             allowsNewNote: allowsNewNote,
             genre: song.genre,
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/songs/\(songID)/notes",
             post: try song.post.map(PostItemViewModel.init),
             releaseDate: song.releaseDate?.formatted(.releaseDate),
@@ -131,9 +132,11 @@ extension Page {
             let resolvedSong = try await song
             let allowsNewNote = (try? await request.permissions.songs.edit.grant(resolvedSong)) != nil
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedSong.$preview.id), request: request)
+            let resolvedNotes = try await notes
             return try SongViewModel(
                 song: resolvedSong,
-                notes: await notes,
+                notes: resolvedNotes,
+                markdownFormatter: try await request.markdownFormatter(for: resolvedNotes.map(\.body)),
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

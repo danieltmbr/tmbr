@@ -84,6 +84,7 @@ struct MovieViewModel: Encodable, Sendable {
     init(
         movie: Movie,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<MovieMetadata> = .movie
@@ -95,7 +96,7 @@ struct MovieViewModel: Encodable, Sendable {
             cover: movie.cover.flatMap { ImageViewModel(image: $0) },
             director: movie.director,
             genre: movie.genre,
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/movies/\(movieID)/notes",
             post: try movie.post.map(PostItemViewModel.init),
             releaseDate: movie.releaseDate?.formatted(.releaseDate),
@@ -122,9 +123,11 @@ extension Page {
             let resolvedMovie = try await movieTask
             let allowsNewNote = (try? await request.permissions.movies.edit.grant(resolvedMovie)) != nil
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedMovie.$preview.id), request: request)
+            let notes = try await notesTask
             return try MovieViewModel(
                 movie: resolvedMovie,
-                notes: await notesTask,
+                notes: notes,
+                markdownFormatter: try await request.markdownFormatter(for: notes.map(\.body)),
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )

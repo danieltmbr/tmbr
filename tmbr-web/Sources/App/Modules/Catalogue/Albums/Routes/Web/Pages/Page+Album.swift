@@ -95,6 +95,7 @@ struct AlbumViewModel: Encodable, Sendable {
     init(
         album: Album,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         tracks: [TrackViewModel],
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
@@ -109,7 +110,7 @@ struct AlbumViewModel: Encodable, Sendable {
             },
             allowsNewNote: allowsNewNote,
             genre: album.genre,
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/albums/\(albumID)/notes",
             post: try album.post.map(PostItemViewModel.init),
             releaseDate: album.releaseDate?.formatted(.releaseDate),
@@ -142,9 +143,11 @@ extension Page {
                 TrackViewModel(preview: preview, position: index + 1)
             }
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedAlbum.$preview.id), request: request)
+            let notes = try await albumNotes
             return try AlbumViewModel(
                 album: resolvedAlbum,
-                notes: await albumNotes,
+                notes: notes,
+                markdownFormatter: try await request.markdownFormatter(for: notes.map(\.body)),
                 tracks: tracks,
                 allowsNewNote: allowsNewNote,
                 comments: comments

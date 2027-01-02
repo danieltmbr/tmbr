@@ -155,7 +155,7 @@ extension Page {
         Page(template: .movie) { req in
             try await req.permissions.movies.create.grant()
             let payload = try req.content.decode(MoviePreviewPayload.self)
-            let formatter = MarkdownFormatter.html
+            let formatter = try await req.markdownFormatter(for: [payload.notes])
             let notes: [NoteViewModel] = payload.notes.isEmpty ? [] : [
                 NoteViewModel(
                     id: UUID(),

@@ -49,10 +49,6 @@ struct NoteViewModel: Encodable, Sendable {
             error: error
         )
     }
-
-    init(note: Note, isEditable: Bool = false, error: String? = nil) throws {
-        try self.init(note: note, markdownFormatter: .html, isEditable: isEditable, error: error)
-    }
 }
 
 struct NoteItemContext: Encodable, Sendable {

@@ -15,7 +15,7 @@ extension Page {
         Page(template: .post) { req in
             let user = try await req.permissions.posts.create.grant()
             let payload = try req.content.decode(PostPreviewPayload.self)
-            let markdownFormatter = MarkdownFormatter.html
+            let markdownFormatter = try await req.markdownFormatter(for: [payload.body])
             let nameFormatter: NameFormatter = .author
             return PostViewModel(
                 attachment: nil,

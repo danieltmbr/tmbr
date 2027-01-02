@@ -16,7 +16,11 @@ extension Request {
             language: payload.language ?? .en
         )
         let note = try await commands.notes.create(input)
-        let model = try NoteViewModel(note: note, isEditable: true)
+        let model = try NoteViewModel(
+            note: note,
+            markdownFormatter: try await markdownFormatter(for: [note.body]),
+            isEditable: true
+        )
         let view = try await Template.noteItem.render(
             NoteItemContext(note: model),
             with: self.view

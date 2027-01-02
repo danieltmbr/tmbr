@@ -44,7 +44,7 @@ struct PostViewModel: Encodable {
     
     init(
         post: Post,
-        markdownFormatter formatter: MarkdownFormatter = .html,
+        markdownFormatter formatter: MarkdownFormatter,
         nameFormatter: NameFormatter = .author,
         attachment: PreviewResponse? = nil,
         comments: CommentSectionViewModel? = nil
@@ -82,7 +82,12 @@ extension Page {
                 PreviewResponse(preview: $0)
             }
             let comments = try await CommentSectionViewModel(target: .post(postID), request: req)
-            return try PostViewModel(post: post, attachment: attachment, comments: comments)
+            return try PostViewModel(
+                post: post,
+                markdownFormatter: try await req.markdownFormatter(for: [post.content]),
+                attachment: attachment,
+                comments: comments
+            )
         }
     }
 }

@@ -89,6 +89,7 @@ struct BookViewModel: Encodable, Sendable {
     init(
         book: Book,
         notes: [Note],
+        markdownFormatter formatter: MarkdownFormatter,
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
         platform: Platform<BookMetadata> = .book
@@ -105,7 +106,7 @@ struct BookViewModel: Encodable, Sendable {
                 let parts = [book.genre, book.releaseDate?.formatted(.releaseDate)].compactMap(\.self).filter { !$0.isEmpty }
                 return parts.isEmpty ? nil : parts.joined(separator: ", ")
             }(),
-            notes: try notes.map { try NoteViewModel(note: $0, isEditable: allowsNewNote) },
+            notes: try notes.map { try NoteViewModel(note: $0, markdownFormatter: formatter, isEditable: allowsNewNote) },
             notesEndpoint: "/books/\(bookID)/notes",
             post: try book.post.map(PostItemViewModel.init),
             resources: book.resourceURLs.compactMap(platform.hyperlink),
@@ -131,9 +132,11 @@ extension Page {
             let resolvedBook = try await bookTask
             let allowsNewNote = (try? await request.permissions.books.edit.grant(resolvedBook)) != nil
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedBook.$preview.id), request: request)
+            let notes = try await notesTask
             return try BookViewModel(
                 book: resolvedBook,
-                notes: await notesTask,
+                notes: notes,
+                markdownFormatter: try await request.markdownFormatter(for: notes.map(\.body)),
                 allowsNewNote: allowsNewNote,
                 comments: comments
             )
