@@ -6,8 +6,6 @@ import TmbrCore
 
 struct BookPayload: Decodable, Sendable {
     
-    let _csrf: String?
-
     let access: Access
     
     let author: String

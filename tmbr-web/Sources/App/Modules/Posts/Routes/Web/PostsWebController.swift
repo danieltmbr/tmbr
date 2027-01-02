@@ -43,12 +43,6 @@ struct PostsWebController: RouteCollection {
     private func handleEditorSubmission(_ req: Request, mode: EditorMode) async throws -> Response {
         do {
             let payload = try req.content.decode(PostPayload.self)
-            guard let submittedCSRF = payload._csrf, submittedCSRF == req.session.data["csrf.editor"] else {
-                // A signed-out user (e.g. expired session) has no valid token either: ask them to sign in.
-                throw req.auth.has(User.self)
-                    ? Abort(.forbidden, reason: "Invalid form token. Please reload the editor and try again.")
-                    : Abort(.unauthorized)
-            }
             let input = PostInput(payload: payload)
             let post = switch mode {
             case .create:
@@ -56,7 +50,6 @@ struct PostsWebController: RouteCollection {
             case .update(let postID):
                 try await req.commands.posts.edit(input.edit(id: postID))
             }
-            req.session.data["csrf.editor"] = nil
             return req.redirect(to: "/posts/\(post.id!)".addingClearDraft(payload.draftKey))
         } catch {
             // TODO: Clean this up a bit
@@ -86,13 +79,11 @@ struct PostsWebController: RouteCollection {
                 summary: submitted.summary ?? "",
                 type: submitted.type ?? .essay,
                 submit: submit,
-                error: editorErrorHTML(for: error, on: req),
-                csrf: UUID().uuidString
+                error: editorErrorHTML(for: error, on: req)
             )
             
             let view = try await Template.postEditor.render(model, with: req.view)
             let response = try await view.encodeResponse(for: req)
-            req.session.data["csrf.editor"] = model._csrf
             return response
         }
     }

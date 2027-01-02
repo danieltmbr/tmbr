@@ -25,8 +25,8 @@ struct AlbumTests {
     func unauthenticated_createPost_asksToSignIn() async throws {
         try await withTestApp { app in
             try await app.testing().test(.POST, "/albums/new", beforeRequest: { req in
-                struct AlbumForm: Content { let _csrf: String; let title: String; let artist: String; let access: String }
-                try req.content.encode(AlbumForm(_csrf: "expired", title: "Kind of Blue", artist: "Miles Davis", access: "private"), as: .urlEncodedForm)
+                struct AlbumForm: Content { let title: String; let artist: String; let access: String }
+                try req.content.encode(AlbumForm(title: "Kind of Blue", artist: "Miles Davis", access: "private"), as: .urlEncodedForm)
             }) { res async in
                 #expect(res.status == .ok)
                 let body = res.body.string
@@ -46,7 +46,6 @@ struct AlbumTests {
                 let body = res.body.string
                 #expect(body.contains("id=\"editor-title\""))
                 #expect(body.contains("id=\"editor-artist\""))
-                #expect(body.contains("name=\"_csrf\""))
             }
         }
     }
@@ -56,34 +55,17 @@ struct AlbumTests {
     @Test("Authenticated POST /albums/new with valid input creates album and redirects")
     func authenticated_createAlbum_succeeds() async throws {
         try await withAuthenticatedApp(role: .author) { app, headers in
-            // Step 1: GET editor to seed CSRF into the session
-            var csrf = ""
-            try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
-                #expect(res.status == .ok)
-                // Extract CSRF from hidden input
-                let body = res.body.string
-                if let range = body.range(of: "name=\"_csrf\" value=\"") {
-                    let start = body.index(range.upperBound, offsetBy: 0)
-                    let end = body[start...].firstIndex(of: "\"") ?? body.endIndex
-                    csrf = String(body[start..<end])
-                }
-            }
-            #expect(!csrf.isEmpty, "CSRF token must be present in the form")
-
-            // Step 2: POST with CSRF token and album data
             var redirectLocation = ""
             try await app.testing().test(
                 .POST, "/albums/new",
                 headers: headers,
                 beforeRequest: { req in
                     struct AlbumForm: Content {
-                        let _csrf: String
                         let title: String
                         let artist: String
                         let access: String
                     }
                     try req.content.encode(AlbumForm(
-                        _csrf: csrf,
                         title: "Kind of Blue",
                         artist: "Miles Davis",
                         access: "private"
@@ -101,27 +83,16 @@ struct AlbumTests {
     @Test("POST /albums/new missing title returns editor with error")
     func createAlbum_missingTitle_returnsEditorWithError() async throws {
         try await withAuthenticatedApp(role: .author) { app, headers in
-            var csrf = ""
-            try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
-                let body = res.body.string
-                if let range = body.range(of: "name=\"_csrf\" value=\"") {
-                    let start = body.index(range.upperBound, offsetBy: 0)
-                    let end = body[start...].firstIndex(of: "\"") ?? body.endIndex
-                    csrf = String(body[start..<end])
-                }
-            }
-
             try await app.testing().test(
                 .POST, "/albums/new",
                 headers: headers,
                 beforeRequest: { req in
                     struct AlbumForm: Content {
-                        let _csrf: String
                         let title: String
                         let artist: String
                         let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "", artist: "", access: "private"), as: .urlEncodedForm)
+                    try req.content.encode(AlbumForm(title: "", artist: "", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     // Should re-render the editor, not redirect
@@ -140,24 +111,15 @@ struct AlbumTests {
             // Create owner and their album
             let (owner, ownerHeaders) = try await makeTestUser(role: .author, on: app)
             var albumLocation = ""
-            var csrf = ""
 
-            try await app.testing().test(.GET, "/albums/new", headers: ownerHeaders) { res async in
-                let body = res.body.string
-                if let range = body.range(of: "name=\"_csrf\" value=\"") {
-                    let start = body.index(range.upperBound, offsetBy: 0)
-                    let end = body[start...].firstIndex(of: "\"") ?? body.endIndex
-                    csrf = String(body[start..<end])
-                }
-            }
             try await app.testing().test(
                 .POST, "/albums/new",
                 headers: ownerHeaders,
                 beforeRequest: { req in
                     struct AlbumForm: Content {
-                        let _csrf: String; let title: String; let artist: String; let access: String
+                        let title: String; let artist: String; let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test", artist: "Tester", access: "private"), as: .urlEncodedForm)
+                    try req.content.encode(AlbumForm(title: "Test", artist: "Tester", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in
                     albumLocation = res.headers.first(name: "Location") ?? ""
@@ -178,24 +140,15 @@ struct AlbumTests {
     @Test("POST /albums/:id/notes preserves submitted language")
     func createNote_withNonDefaultLanguage_savesLanguage() async throws {
         try await withAuthenticatedApp(role: .author) { app, headers in
-            var csrf = ""
-            try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
-                let body = res.body.string
-                if let range = body.range(of: "name=\"_csrf\" value=\"") {
-                    let start = body.index(range.upperBound, offsetBy: 0)
-                    let end = body[start...].firstIndex(of: "\"") ?? body.endIndex
-                    csrf = String(body[start..<end])
-                }
-            }
             var albumLocation = ""
             try await app.testing().test(
                 .POST, "/albums/new",
                 headers: headers,
                 beforeRequest: { req in
                     struct AlbumForm: Content {
-                        let _csrf: String; let title: String; let artist: String; let access: String
+                        let title: String; let artist: String; let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test Album", artist: "Tester", access: "private"), as: .urlEncodedForm)
+                    try req.content.encode(AlbumForm(title: "Test Album", artist: "Tester", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in albumLocation = res.headers.first(name: "Location") ?? "" }
             )
@@ -237,24 +190,15 @@ struct AlbumTests {
     @Test("GET /albums/:id detail page returns 200")
     func getAlbumDetail_returnsOK() async throws {
         try await withAuthenticatedApp(role: .author) { app, headers in
-            var csrf = ""
-            try await app.testing().test(.GET, "/albums/new", headers: headers) { res async in
-                let body = res.body.string
-                if let range = body.range(of: "name=\"_csrf\" value=\"") {
-                    let start = body.index(range.upperBound, offsetBy: 0)
-                    let end = body[start...].firstIndex(of: "\"") ?? body.endIndex
-                    csrf = String(body[start..<end])
-                }
-            }
             var albumLocation = ""
             try await app.testing().test(
                 .POST, "/albums/new",
                 headers: headers,
                 beforeRequest: { req in
                     struct AlbumForm: Content {
-                        let _csrf: String; let title: String; let artist: String; let access: String
+                        let title: String; let artist: String; let access: String
                     }
-                    try req.content.encode(AlbumForm(_csrf: csrf, title: "Test Album", artist: "Tester", access: "private"), as: .urlEncodedForm)
+                    try req.content.encode(AlbumForm(title: "Test Album", artist: "Tester", access: "private"), as: .urlEncodedForm)
                 },
                 afterResponse: { res async in albumLocation = res.headers.first(name: "Location") ?? "" }
             )

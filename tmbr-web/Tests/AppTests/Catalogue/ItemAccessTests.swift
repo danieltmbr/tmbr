@@ -178,18 +178,14 @@ struct ItemAccessTests {
 
     private func submitEditor(for book: Book, access: Access, headers: HTTPHeaders, on app: Application) async throws {
         let path = "/books/\(try book.requireID())"
-        var editor = ""
-        try await app.testing().test(.GET, "\(path)/edit", headers: headers) { res async in editor = res.body.string }
-        let field = try #require(editor.firstMatch(of: #/<input[^>]*name="_csrf"[^>]*value="([^"]+)"/#))
         struct Form: Content {
-            let _csrf: String
             let access: Access
             let author: String
             let notes: [String]
             let resourceURLs: [String]
             let title: String
         }
-        let form = Form(_csrf: String(field.1), access: access, author: "Someone", notes: [], resourceURLs: [], title: "An item")
+        let form = Form(access: access, author: "Someone", notes: [], resourceURLs: [], title: "An item")
         try await app.testing().test(.POST, path, headers: headers, beforeRequest: { req in
             try req.content.encode(form, as: .json)
         }) { res async in

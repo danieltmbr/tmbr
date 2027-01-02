@@ -34,8 +34,6 @@ struct MovieEditorViewModel: Encodable, Sendable {
 
     private let title: String
 
-    let _csrf: String?
-
     private let error: String?
 
     init(
@@ -52,7 +50,6 @@ struct MovieEditorViewModel: Encodable, Sendable {
         resourceURLs: [String] = [],
         submit: Form.Submit,
         title: String = "",
-        csrf: String? = nil,
         error: String? = nil
     ) {
         self.id = id
@@ -68,14 +65,12 @@ struct MovieEditorViewModel: Encodable, Sendable {
         self.resourceURLs = resourceURLs
         self.submit = submit
         self.title = title
-        self._csrf = csrf
         self.error = error
     }
 
     init(
         movie: Movie,
-        notes: [Note],
-        csrf: String?
+        notes: [Note]
     ) throws {
         let id = try movie.requireID()
         let coverId = movie.$cover.id
@@ -96,8 +91,7 @@ struct MovieEditorViewModel: Encodable, Sendable {
                 action: "/movies/\(id)",
                 label: "Save"
             ),
-            title: movie.title,
-            csrf: csrf
+            title: movie.title
         )
     }
 }
@@ -114,9 +108,7 @@ extension Page {
                 action: "/movies/new",
                 label: "Save"
             )
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
-            return MovieEditorViewModel(pageTitle: "New movie", submit: submit, csrf: csrf)
+            return MovieEditorViewModel(pageTitle: "New movie", submit: submit)
         }
         .noStore()
     }
@@ -128,12 +120,9 @@ extension Page {
             }
             async let movie = request.commands.movies.fetch(movieID, for: .write)
             async let notes = request.commands.notes.query(id: movieID, of: Movie.previewType)
-            let csrf = UUID().uuidString
-            request.session.data["csrf.editor"] = csrf
             return try await MovieEditorViewModel(
                 movie: movie,
-                notes: notes,
-                csrf: csrf
+                notes: notes
             )
         }
         .noStore()

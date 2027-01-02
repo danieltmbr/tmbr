@@ -10,9 +10,6 @@
         <img src="#(image.url)" alt="#(image.alt)">
         <form id="image-form" method="#(submit.method)" action="#(submit.action)">
             <input id="editor-image-id" type="hidden" name="id" value="#(image.id)" />
-            #if(_csrf):
-            <input type="hidden" name="_csrf" value="#(_csrf)" />
-            #endif
             <input
                 id="editor-image-alt"
                 class="text-input"
@@ -40,9 +37,6 @@
         </form>
 
         <form id="image-delete-form" method="post" action="/gallery/#(image.id)/delete" hidden>
-            #if(_csrf):
-            <input type="hidden" name="_csrf" value="#(_csrf)"/>
-            #endif
             <input type="hidden" name="id" value="#(image.id)"/>
         </form>
     </section>

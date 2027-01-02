@@ -38,8 +38,6 @@ struct AlbumEditorViewModel: Encodable, Sendable {
 
     private let tracks: [TrackViewModel]
 
-    let _csrf: String?
-
     private let error: String?
 
     init(
@@ -57,7 +55,6 @@ struct AlbumEditorViewModel: Encodable, Sendable {
         submit: Form.Submit,
         title: String = "",
         tracks: [TrackViewModel] = [],
-        csrf: String? = nil,
         error: String? = nil
     ) {
         self.id = id
@@ -74,15 +71,13 @@ struct AlbumEditorViewModel: Encodable, Sendable {
         self.submit = submit
         self.title = title
         self.tracks = tracks
-        self._csrf = csrf
         self.error = error
     }
 
     init(
         album: Album,
         notes: [Note],
-        tracks: [TrackViewModel] = [],
-        csrf: String?
+        tracks: [TrackViewModel] = []
     ) throws {
         let id = try album.requireID()
         let artworkId = album.$artwork.id
@@ -104,8 +99,7 @@ struct AlbumEditorViewModel: Encodable, Sendable {
                 label: "Save"
             ),
             title: album.title,
-            tracks: tracks,
-            csrf: csrf
+            tracks: tracks
         )
     }
 }
@@ -122,9 +116,7 @@ extension Page {
                 action: "/albums/new",
                 label: "Save"
             )
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
-            return AlbumEditorViewModel(pageTitle: "New album", submit: submit, csrf: csrf)
+            return AlbumEditorViewModel(pageTitle: "New album", submit: submit)
         }
         .noStore()
     }
@@ -137,16 +129,13 @@ extension Page {
             async let album = request.commands.albums.fetch(albumID, for: .write)
             async let notes = request.commands.notes.query(id: albumID, of: Album.previewType)
             async let trackPreviews = request.commands.previews.listContainerPreviews("album", albumID)
-            let csrf = UUID().uuidString
-            request.session.data["csrf.editor"] = csrf
             let tracks = try await trackPreviews.enumerated().map { index, preview in
                 TrackViewModel(preview: preview, position: index + 1)
             }
             return try await AlbumEditorViewModel(
                 album: album,
                 notes: notes,
-                tracks: tracks,
-                csrf: csrf
+                tracks: tracks
             )
         }
         .noStore()

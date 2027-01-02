@@ -5,8 +5,6 @@ import TmbrCore
 
 struct PlaylistEditorPayload: Decodable, Sendable {
 
-    let _csrf: String?
-
     let access: Access
 
     private let artworkIdRaw: String?
@@ -60,7 +58,6 @@ struct PlaylistEditorPayload: Decodable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case _csrf
         case access
         case artworkIdRaw = "artwork-id"
         case artworkSourceURLRaw = "artwork-source-url"
@@ -75,7 +72,6 @@ struct PlaylistEditorPayload: Decodable, Sendable {
     }
 
     init(
-        _csrf: String? = nil,
         access: Access = .private,
         artworkIdRaw: String? = nil,
         artworkSourceURLRaw: String? = nil,
@@ -88,7 +84,6 @@ struct PlaylistEditorPayload: Decodable, Sendable {
         resourceURLs: [String] = [],
         title: String = ""
     ) {
-        self._csrf = _csrf
         self.access = access
         self.artworkIdRaw = artworkIdRaw
         self.artworkSourceURLRaw = artworkSourceURLRaw

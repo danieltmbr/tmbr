@@ -5,8 +5,6 @@ import Foundation
 
 struct MusicEditorViewModel: Encodable, Sendable {
 
-    let _csrf: String?
-    
     let error: String? = nil
     
     let id: Int? = nil
@@ -34,10 +32,7 @@ extension Page {
                     ? Abort(.forbidden, reason: "You don't have permission to add music.")
                     : Abort(.unauthorized)
             }
-            let csrf = UUID().uuidString
-            req.session.data["csrf.editor"] = csrf
             return MusicEditorViewModel(
-                _csrf: csrf,
                 pageTitle: "New music",
                 submit: Form.Submit(action: "/songs/new", label: "Save")
             )

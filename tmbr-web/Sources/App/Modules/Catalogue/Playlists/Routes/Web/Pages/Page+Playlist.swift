@@ -36,8 +36,6 @@ struct PlaylistViewModel: Encodable, Sendable {
 
     private let title: String
 
-    let _csrf: String?
-
     private let tracks: [TrackViewModel]
 
     init(
@@ -53,8 +51,7 @@ struct PlaylistViewModel: Encodable, Sendable {
         resources: [Hyperlink],
         syncEndpoint: String?,
         title: String,
-        tracks: [TrackViewModel] = [],
-        csrf: String? = nil
+        tracks: [TrackViewModel] = []
     ) {
         self.id = id
         self.artwork = artwork
@@ -69,7 +66,6 @@ struct PlaylistViewModel: Encodable, Sendable {
         self.syncEndpoint = syncEndpoint
         self.title = title
         self.tracks = tracks
-        self._csrf = csrf
     }
 
     init(
@@ -78,7 +74,6 @@ struct PlaylistViewModel: Encodable, Sendable {
         tracks: [TrackViewModel],
         allowsNewNote: Bool,
         comments: CommentSectionViewModel,
-        csrf: String? = nil,
         platform: Platform<PlaylistMetadata> = .playlist
     ) throws {
         let playlistID = try playlist.requireID()
@@ -106,8 +101,7 @@ struct PlaylistViewModel: Encodable, Sendable {
             resources: resources,
             syncEndpoint: syncEndpoint,
             title: playlist.title,
-            tracks: tracks,
-            csrf: csrf
+            tracks: tracks
         )
         self.comments = comments
         meta = try HeadMetadata(item: playlist, title: playlist.title, subtitle: nil, route: "playlists")
@@ -133,22 +127,13 @@ extension Page {
             let tracks = resolvedTrackPreviews.enumerated().compactMap { index, preview -> TrackViewModel? in
                 TrackViewModel(preview: preview, position: index + 1)
             }
-            let csrf: String?
-            if allowsNewNote {
-                let token = UUID().uuidString
-                request.session.data["csrf.sync"] = token
-                csrf = token
-            } else {
-                csrf = nil
-            }
             let comments = try await CommentSectionViewModel(target: .catalogueItem(resolvedPlaylist.$preview.id), request: request)
             return try PlaylistViewModel(
                 playlist: resolvedPlaylist,
                 notes: await playlistNotes,
                 tracks: tracks,
                 allowsNewNote: allowsNewNote,
-                comments: comments,
-                csrf: csrf
+                comments: comments
             )
         }
     }

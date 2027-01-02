@@ -5,8 +5,6 @@ import TmbrCore
 
 struct MovieEditorPayload: Decodable, Sendable {
 
-    let _csrf: String?
-
     let access: Access
 
     private let coverIdRaw: String?
@@ -42,7 +40,6 @@ struct MovieEditorPayload: Decodable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case _csrf
         case access
         case coverIdRaw = "cover-id"
         case coverSourceURLRaw = "cover-source-url"
@@ -56,7 +53,6 @@ struct MovieEditorPayload: Decodable, Sendable {
     }
 
     init(
-        _csrf: String? = nil,
         access: Access = .private,
         coverIdRaw: String? = nil,
         coverSourceURLRaw: String? = nil,
@@ -68,7 +64,6 @@ struct MovieEditorPayload: Decodable, Sendable {
         resourceURLs: [String] = [],
         title: String = ""
     ) {
-        self._csrf = _csrf
         self.access = access
         self.coverIdRaw = coverIdRaw
         self.coverSourceURLRaw = coverSourceURLRaw

@@ -24,13 +24,14 @@ struct Authentication: Module {
         app.migrations.add(CreateAccess())
         app.migrations.add(AddUserDisplayName())
         app.migrations.add(AddUserDisplayNameChangedAt())
+        app.migrations.add(CreateStoredSession())
         
-        app.sessions.use(.memory)
+        app.sessions.use { _ in DatabaseSessionDriver() }
         app.sessions.configuration.cookieFactory = { sessionID in
                 .init(
                     string: sessionID.string,
                     expires: nil,
-                    maxAge: nil,
+                    maxAge: Int(DatabaseSessionDriver.lifetime),
                     domain: nil,
                     path: "/",
                     isSecure: true,
