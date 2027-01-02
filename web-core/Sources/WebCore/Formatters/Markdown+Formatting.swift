@@ -21,12 +21,12 @@ public struct MarkdownFormatter: Sendable {
     }()
 
     /// Renders markdown to HTML with the given citation placement.
-    /// - Parameter imageSizes: The sizes of images by their address, see `imageSources(in:)`.
+    /// - Parameter images: What to show for images, by their address in the text, see `imageSources(in:)`.
     public static func html(
         citationPlacement: CitationPlacement = .endOfDocument,
-        imageSizes: [String: ImageSize] = [:]
+        images: [String: PageImage] = [:]
     ) -> MarkdownFormatter {
-        let formatter = CitationMarkdownFormatter(placement: citationPlacement, imageSizes: imageSizes)
+        let formatter = CitationMarkdownFormatter(placement: citationPlacement, images: images)
         return MarkdownFormatter { markdown in formatter.format(markdown) }
     }
 

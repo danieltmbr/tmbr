@@ -604,6 +604,13 @@ html:has(#photo-viewer[open]) {
     object-fit: contain;
 }
 
+/* Photos with a smaller version on the page: both have the same size here, so nothing moves when the
+   original replaces it. */
+#photo-viewer-strip img[style] {
+    inline-size: min(100%, (100dvh - 2 * (var(--control-width) + 8px)) * (var(--ratio)));
+    block-size: auto;
+}
+
 #photo-viewer > .icon {
     position: absolute;
     display: grid;

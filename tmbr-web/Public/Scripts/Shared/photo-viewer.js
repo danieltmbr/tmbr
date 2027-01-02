@@ -95,6 +95,10 @@ class PhotoViewer {
             const image = slide.querySelector('img');
             image.src = photo.currentSrc || photo.src;
             image.alt = photo.alt;
+            if (photo.dataset.original) {
+                image.dataset.original = photo.dataset.original;
+                image.style.setProperty('--ratio', photo.style.getPropertyValue('--ratio'));
+            }
             return slide;
         }));
         this.dialog.toggleAttribute('data-single', photos.length === 1);
@@ -114,6 +118,22 @@ class PhotoViewer {
         this.count.textContent = `${index + 1} / ${this.length}`;
         this.previousButton.disabled = index === 0;
         this.nextButton.disabled = index === this.length - 1;
+        this.loadOriginal(this.strip.children[index].querySelector('img'));
+    }
+
+    // The page has a smaller version. It stays until the original is ready, and if that can't be loaded.
+    async loadOriginal(image) {
+        const { original } = image.dataset;
+        if (!original) return;
+        delete image.dataset.original;
+        const loader = new Image();
+        loader.src = original;
+        try {
+            await loader.decode();
+            image.src = original;
+        } catch {
+            image.dataset.original = original;
+        }
     }
 
     onScroll() {

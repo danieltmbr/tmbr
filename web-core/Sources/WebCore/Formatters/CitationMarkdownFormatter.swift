@@ -32,16 +32,16 @@ public struct CitationMarkdownFormatter: Sendable {
     /// Turns single newlines into `<br />` for readers without our stylesheet, such as feeds.
     private let hardLineBreaks: Bool
 
-    private let imageSizes: [String: ImageSize]
+    private let images: [String: PageImage]
 
     public init(
         placement: CitationPlacement = .endOfDocument,
         hardLineBreaks: Bool = false,
-        imageSizes: [String: ImageSize] = [:]
+        images: [String: PageImage] = [:]
     ) {
         self.placement = placement
         self.hardLineBreaks = hardLineBreaks
-        self.imageSizes = imageSizes
+        self.images = images
     }
 
     public func format(_ markdown: String) -> String {
@@ -88,9 +88,9 @@ public struct CitationMarkdownFormatter: Sendable {
     }
 
     private func render(_ source: String) -> String {
-        var images = ImageRenderer(sizes: imageSizes)
+        var renderer = ImageRenderer(images: images)
         var walker = HTMLFormatter()
-        images.visit(Document(parsing: source)).map { walker.visit($0) }
+        renderer.visit(Document(parsing: source)).map { walker.visit($0) }
         return walker.result
     }
 }
