@@ -8,8 +8,8 @@ struct MarkdownFormatterGalleryTests {
     func grid(separator: String) {
         let html = MarkdownFormatter.html.format("^[![](/a.jpg)\(separator)![](/b.jpg)](gallery: 2)")
         #expect(html.components(separatedBy: "<span").count == 2)
-        #expect(html.contains("gallery=\"2\"><img src=\"/a.jpg\" />"))
-        #expect(html.contains("<img src=\"/b.jpg\" /></span></p>"))
+        #expect(html.contains("gallery=\"2\"><img src=\"/a.jpg\" alt=\"\" />"))
+        #expect(html.contains("<img src=\"/b.jpg\" alt=\"\" /></span></p>"))
     }
 
     @Test("A gallery can have another layout on a phone")
@@ -24,8 +24,8 @@ struct MarkdownFormatterGalleryTests {
     @Test("The feed keeps the photos of a gallery")
     func feed() {
         let html = MarkdownFormatter.feed(siteURL: "https://tmbr.test").format("^[![](/a.jpg)\n![](/b.jpg)](gallery: row)")
-        #expect(html.contains("<img src=\"https://tmbr.test/a.jpg\" />"))
-        #expect(html.contains("<img src=\"https://tmbr.test/b.jpg\" />"))
+        #expect(html.contains("<img src=\"https://tmbr.test/a.jpg\" alt=\"\" />"))
+        #expect(html.contains("<img src=\"https://tmbr.test/b.jpg\" alt=\"\" />"))
         #expect(!html.contains("\\"))
     }
 }

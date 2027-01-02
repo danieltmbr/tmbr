@@ -162,6 +162,27 @@ struct GalleryAccessTests {
         }
     }
 
+    @Test("A photo uploaded without a description has none, instead of its file name")
+    func missingDescription() async throws {
+        try await withGallery { app in
+            let (_, headers) = try await makeTestUser(role: .author, on: app)
+            try await upload(Self.png, named: "IMG_2881.png", to: "/gallery", as: headers, app: app) { res async in
+                #expect(res.status == .ok)
+                #expect(res.body.string.hasPrefix("![]("))
+            }
+            for path in ["/gallery", "/gallery?embedded=true"] {
+                try await app.testing().test(.GET, path, headers: headers) { res async in
+                    #expect(res.status == .ok)
+                    #expect(res.body.string.contains("aria-label=\"Photo without description\""), "\(path)")
+                }
+            }
+            let image = try #require(try await Image.query(on: app.db).first())
+            try await app.testing().test(.GET, "/gallery/\(try image.requireID())", headers: headers) { res async in
+                #expect(res.body.string.contains("alt=\"\""))
+            }
+        }
+    }
+
     private func expectSandbox(_ response: TestingHTTPResponse) {
         let policy = response.headers.first(name: "Content-Security-Policy") ?? ""
         #expect(policy.contains("default-src 'none'"))

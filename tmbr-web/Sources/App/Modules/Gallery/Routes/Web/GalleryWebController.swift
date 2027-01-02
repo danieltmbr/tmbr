@@ -116,8 +116,7 @@ struct GalleryWebController: RouteCollection {
     private func upload(_ req: Request) async throws -> Response {
         let payload = try req.content.decode(ImageUploadPayload.self)
         let image = try await req.commands.gallery.add(AddImageInput(payload: payload))
-        let alt = image.alt ?? image.key
-        return Response(markdown: "![\(alt)](\(image.path))")
+        return Response(markdown: "![\(image.alt ?? "")](\(image.path))")
     }
 
     @Sendable

@@ -52,7 +52,7 @@ struct ImageViewModel: Encodable, Sendable {
             id: imageID,
             key: image.key,
             thumbnailKey: image.thumbnailKey,
-            alt: image.alt ?? image.key,
+            alt: image.alt ?? "",
             url: image.path,
             thumbnailURL: image.thumbnailPath,
             width: image.size.width,

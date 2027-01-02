@@ -2,7 +2,6 @@ class UploadsController {
     async uploadImageFile(file) {
         const form = new FormData();
         form.append('image', file, file.name);
-        form.append('alt', file.name.replace(/\.[^.]+$/, ''));
         const res = await fetch('/gallery', { method: 'POST', body: form });
         if (!res.ok) {
             const body = await res.json().catch(() => null);
